@@ -228,3 +228,14 @@
 
 /* Destaques de renovação */
 .renov-destaques{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 24px}.renov-destaques article{background:#112d47;border:1px solid #365b78;border-radius:10px;padding:18px 20px}.renov-destaques article:nth-child(2){border-top:3px solid #d7a654}.renov-destaques span{display:block;color:#a9c9e1;font-size:12px}.renov-destaques strong{display:block;font-size:28px;color:#b9dff5;margin:8px 0}.renov-destaques p{color:#d1dfeb;font-size:13px;line-height:1.5;margin:0}.pe-detalhes summary{cursor:pointer;color:#b9dff5;font-weight:600;padding:8px 0}.pe-detalhes summary:focus-visible{outline:2px solid #b9dff5;outline-offset:4px}@media(max-width:650px){.renov-destaques{grid-template-columns:1fr}}
+
+/* 01/12/2026 | Identidade visual aprovada */
+.pe-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:20px}
+.pe-kpi{background:transparent;border-radius:10px;padding:14px 15px;box-shadow:none}
+.pe-kpi .v{font-size:clamp(22px,2vw,28px);font-weight:700;line-height:1.15}.pe-kpi .d{line-height:1.45}
+.pe-card{border-radius:12px;box-shadow:none}.pe-eyebrow{letter-spacing:normal;text-transform:none;font-size:12px;font-weight:600}
+#bloco-geral .visao-leitura{background:var(--painel2);border:1px solid var(--linha);padding:18px 20px;box-shadow:none}
+.visao-valor,.geral-unidade b,.af-unidade strong{font-size:24px;font-variant-numeric:tabular-nums;font-weight:700}
+.pe-hbar .trk{height:7px}.pe .res-table th,.pe .res-table td,.pe td.n{font-variant-numeric:tabular-nums}
+.geral-kpi:focus-visible,.visao-link:focus-visible,.af-unidade:focus-visible{outline:2px solid #8cc8f9;outline-offset:2px}
+@media(max-width:560px){.pe-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pe-kpi{padding:12px}.pe-kpi .d{overflow-wrap:anywhere}}

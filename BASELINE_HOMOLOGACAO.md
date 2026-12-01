@@ -156,3 +156,7 @@ O seletor era limitado às competências com avaliações territoriais. O commit
 - **DTE / frota:** as fontes públicas de coleta domiciliar e seletiva continuaram respondendo HTTP 404 no navegador. O painel usou 912 e 427 registros de contingência. O restabelecimento depende dos endpoints de publicação dessas abas.
 - **Desktop:** em 1363 px, os 11 destinos diretos da Home renderizaram com título, configuração de viewport e sem rolagem horizontal do documento. Foram conferidos os nomes e o contexto dos gráficos principais de IPL, Chamados, Ouvidorias e Território. Em Receita, os gráficos foram associados aos respectivos títulos dinâmicos na árvore de acessibilidade pelo commit `ce58269`. A inspeção individual de cada rótulo interno em canvas não está coberta por esse teste.
 - **Celular:** a sessão de navegador usada não expõe emulação de viewport. A presença da configuração de viewport foi conferida; a validação de layout e interação em largura móvel permanece em aberto.
+
+### Receita: confirmação na publicação
+
+A versão publicada em `balanco-receita/index.html?v=ce58269` foi testada com 2026 e Anteriores. O gráfico de concentração referenciou “Onde está o débito”; o gráfico de tendência mudou de “Faturamento mês a mês” para “Débito por ano”. Ambos expõem o papel de imagem e acompanham os títulos exibidos. A URL de diretório ainda entregou a versão anterior nesta sessão.

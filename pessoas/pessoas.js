@@ -21,7 +21,8 @@
   const pct = (a, b, d = 1) => (a === null || b === null || a === undefined || b === undefined || !b ? null : (100 * a) / b);
   const pf = (p, d = 1) => (p === null ? "•" : p.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%");
   const SUPR = '<span class="supr" title="Suprimido para proteção estatística">•</span>';
-  const garisDe = (u) => (u.fam[0] === null || u.fam[1] === null ? null : u.fam[0] + u.fam[1]);
+  const garisDe = (u) => (Number.isFinite(u.fam?.[0]) && Number.isFinite(u.fam?.[1]) ? u.fam[0] + u.fam[1] : null);
+  const detalheGaris = (u) => `${nf(u.fam?.[0] ?? null)} efetivos · ${nf(u.fam?.[1] ?? null)} temporários`;
   const cellN = (v) => (v === null ? SUPR : nf(v));
   const COR_SIT = ["var(--st-ativo)", "var(--st-ferias)", "var(--st-restricao)", "var(--st-afastado)"];
   const SEQ = ["var(--seq-1)", "var(--seq-2)", "var(--seq-3)", "var(--seq-4)", "var(--seq-5)", "var(--seq-6)", "#cfe2f5"];
@@ -121,18 +122,20 @@
   function renderKpis(n) {
     const af = n.sit[3], rs = n.sit[2];
     const k = [
-      ["Quadro", nf(n.n), "Empregados distintos no recorte", ""],
+      ["Quadro total de pessoal", nf(n.n), "Empregados distintos no recorte", ""],
+      ["Total de garis", nf(garisDe(n)), detalheGaris(n), ""],
       ["Afastados", nf(af), af !== null ? `${pf(pct(af, n.n))} do quadro${n.nat ? ` · doença/acidente ${nf(n.nat[0])} · suspensos ${nf(n.nat[1])}` : ""}` : "Suprimido neste recorte", "var(--st-afastado)"],
       ["Com restrição", nf(rs), rs !== null ? `${pf(pct(rs, n.n))} do quadro · situação cadastral` : "Suprimido neste recorte", "var(--st-restricao)"],
-      ["Garis temporários", nf(n.vinc[3]), n.vinc[3] !== null && garisDe(n) ? `${pf(pct(n.vinc[3], garisDe(n)))} dos garis do recorte` : "Regime por tempo determinado", "var(--ent-temporario)"],
+      ["Garis temporários", nf(n.fam[1]), n.fam[1] !== null && garisDe(n) ? `${pf(pct(n.fam[1], garisDe(n)))} dos garis do recorte` : "Regime por tempo determinado", "var(--ent-temporario)"],
     ];
     $("peKpis").innerHTML = k.map(([t, v, d, c]) => `<article class="pe-kpi"><div class="k">${c ? `<i style="background:${c}"></i>` : ""}${t}</div><div class="v">${v}</div><div class="d">${d}</div></article>`).join("");
   }
 
   function renderGeral() {
-    const n = ROOT, af = n.sit[3], rs = n.sit[2], temp = n.vinc[3];
+    const n = ROOT, af = n.sit[3], rs = n.sit[2], temp = n.fam[1];
     const indicadores = [
-      ["Quadro total", nf(n.n), "empregados", "quadro"],
+      ["Quadro total de pessoal", nf(n.n), "empregados", "quadro"],
+      ["Total de garis", nf(garisDe(n)), detalheGaris(n) + (garisDe(n) !== null && n.n > 0 ? " · " + pf(pct(garisDe(n),n.n)) + " do quadro" : ""), "quadro"],
       ["Afastados", nf(af), af !== null ? pf(pct(af,n.n)) + " do quadro" : "Dado protegido", "afast"],
       ["Com restrição", nf(rs), rs !== null ? pf(pct(rs,n.n)) + " do quadro na situação de restrição" : "Dado protegido", "restr"],
       ["Garis temporários", nf(temp), temp !== null && garisDe(n) ? pf(pct(temp,garisDe(n))) + " dos garis" : "Regime por tempo determinado", "tmp"]

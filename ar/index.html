@@ -229,6 +229,21 @@
 .arVerDetalhes{align-self:flex-start;padding:4px 0;background:none;border:0;color:#9acbf2;font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .arVerDetalhes:hover{text-decoration:underline}
 .arLinhaDetalhe{padding-top:12px;margin-top:14px;border-top:1px solid var(--linha);color:#b3c6dd;overflow-wrap:anywhere}
+
+/* Padrões visuais aprovados 11.1–11.7 | 01/12/2026. */
+.bigNumber{font-size:clamp(36px,4vw,56px);font-weight:700;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums}
+.summaryHero{min-height:0;box-shadow:none}.summaryHero .body{min-height:0;gap:20px;padding:12px 24px 20px}
+.heroText h2{font-size:clamp(19px,1.6vw,25px);letter-spacing:normal}
+.statusMini{min-height:0;border-radius:12px;padding:14px}.statusMini small,.bonusCard .label,.placarCard .pcLabel,.metricCell small,.e06Mini small,.e06HistoryInfo small{font-weight:600;letter-spacing:normal;text-transform:none;font-size:12px}
+.statusMini b{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.bonusCard{background:transparent;border-color:var(--linha);border-radius:10px}.bonusCard .valor{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.placarCard{border-radius:12px;padding:16px;box-shadow:none}.placarCard .pcPlacar{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.placarCard.bonus .pcPlacar{font-size:clamp(36px,4vw,52px);font-weight:700;letter-spacing:-.025em;line-height:1.1}.placarCard.bonus .pcPlacar span{font-size:22px}
+.arReguaNota{font-size:clamp(30px,4vw,44px)}.arRequisitoValores strong{font-size:22px}
+.arLinhaMeta{border-radius:10px;box-shadow:none}.arCardResumo{gap:9px;padding:14px 16px}.arPrioridades{border-radius:10px}.arPrioridade{padding:12px 16px}
+.metricCell b{font-variant-numeric:tabular-nums;font-weight:650}.tag,.pcStatus{font-weight:600}.indicatorRow{border-radius:10px}.casadoWrap{border-radius:12px}.casadoLabel{font-weight:650;letter-spacing:normal;text-transform:none}
+.e06Mini{border-radius:8px;background:transparent}.e06Mini b,.subprefVal{font-variant-numeric:tabular-nums;font-weight:700}.subprefCard{border-radius:8px}.subprefName{font-weight:650}
+.arVerDetalhes:focus-visible,.subprefCard:focus-visible,.indicatorRow.drillable:focus-visible{outline:2px solid #8cc8f9;outline-offset:2px}
+@media(max-width:760px){.summaryHero .body{padding:12px 16px;gap:12px}.placarCard.bonus .pcPlacar{font-size:36px}}
 </style>
 </head>
 <body>
@@ -606,12 +621,12 @@ function desenharHistoricoAR(canvas,nome,serie,unidade,meta,limites={},rotuloMet
     :fmtValor(v,unidade);
   const fim=serie.findLastIndex(Number.isFinite)+1;
   const meses=MESES.slice(0,fim);
-  const datasets=[{label:nome,data:serie.slice(0,fim),borderColor:'#49a9ee',backgroundColor:'#49a9ee',borderWidth:2.2,tension:.28,spanGaps:false,pointRadius:3,pointHoverRadius:5}];
+  const datasets=[{label:nome,data:serie.slice(0,fim),borderColor:'#49a9ee',backgroundColor:'#49a9ee',borderWidth:2.2,tension:.25,cubicInterpolationMode:'monotone',spanGaps:false,pointRadius:3,pointHoverRadius:5}];
   if(Number.isFinite(meta))datasets.push({label:rotuloMeta+' '+formatar(meta),data:meses.map(()=>meta),borderColor:'#f0809c',backgroundColor:'#f0809c',hubReferencia:true,borderWidth:1.5,borderDash:[5,5],pointRadius:0});
   E06_CHART=new Chart(canvas,{type:'line',data:{labels:meses,datasets},plugins:[HUBChartLabels.criar(formatar)],options:{
     responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     plugins:{legend:HUBChartLabels.legenda(Chart),tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y==null?'Sem dado':formatar(c.parsed.y)}`}}},
-    scales:{x:{grid:{display:false},ticks:{color:'#8fa6bf',font:{size:10}}},y:{...limites,grid:{color:'rgba(41,72,102,.35)'},ticks:{color:'#8fa6bf',font:{size:10},callback:formatar}}}
+    scales:{x:{grid:{display:false},ticks:{color:'#8fa6bf',font:{size:10}}},y:{...limites,grid:{color:'rgba(41,72,102,.15)'},ticks:{color:'#8fa6bf',font:{size:10},callback:formatar}}}
   }});
 }
 function mostrarHistoricoIndicador(dialog,codigo){

@@ -31,3 +31,9 @@ Versão de referência em 23/11/2026: [commit 813dbca](https://github.com/urbanf
 ## Para retomar
 
 Ler este registro e conferir a versão atual da main antes de editar. Verificar no painel público a competência, os cartões e o histórico regional contra o SARC. Não confundir a leitura do andamento com a apuração anual da premiação.
+
+## Decisão aprovada em 01/12/2026 — Modelo 14 e nomenclatura
+- Boletim, Acordo de Resultados: modelo 14, duas colunas, sem barras de produção ou de regiões, valores realizados/metas e média mensal/necessário por mês; desempenho em linhas, um único insight de fechamento, sem repetição da competência no cabeçalho. Nomes completos dos indicadores.
+- Meta atingida: resultado dentro ou acima da meta, indicando acumulado quando o exercício está aberto. Meta alcançável: possibilidade matemática demonstrada. Meta em risco: exige aceleração relevante (ritmo necessário superior ao realizado é sinal gerencial, não impossibilidade). Meta inviável: impossibilidade matemática comprovada; substitui a expressão “Meta perdida”. Não alterar apuração oficial ou bônus por cenário.
+- Performance de atendimento e recuperação: acompanhar somente os números oficiais enquanto a metodologia do acumulado não estiver comprovada. Usar laranja e “Abaixo da meta” quando pertinente, sem estimar percentual necessário nem classificar inviabilidade. E06 mantém regra 12/12, sem compensação. No fechamento definitivo, distinguir meta não atingida de inviabilidade antecipada.
+- Implementação visual do boletim: commit 1432555d6c9d888ca65996446a9a2d62060f92bb. Revisão dos demais painéis e teste visual publicado ainda pendentes.

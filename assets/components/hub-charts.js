@@ -61,7 +61,7 @@ HUB.charts = {
     scales: {
       x: {
         grid: {
-          color: "rgba(41,72,102,0.3)",
+          color: "rgba(41,72,102,0.15)",
           borderColor: "#294866"
         },
         ticks: {
@@ -71,7 +71,7 @@ HUB.charts = {
       },
       y: {
         grid: {
-          color: "rgba(41,72,102,0.3)",
+          color: "rgba(41,72,102,0.15)",
           borderColor: "#294866"
         },
         ticks: {
@@ -192,10 +192,13 @@ HUB.charts = {
           data: data.values,
           borderColor: options.color || this.colors.blue,
           backgroundColor: `${options.color || this.colors.blue}33`,
-          borderWidth: 3,
-          tension: 0.4,
-          fill: true,
-          pointRadius: 5,
+          borderWidth: 2.2,
+          tension: 0.25,
+          cubicInterpolationMode: "monotone",
+          spanGaps: false,
+          fill: false,
+          pointRadius: 3,
+          pointHoverRadius: 5,
           pointBackgroundColor: options.color || this.colors.blue,
           pointBorderColor: "#06111f",
           pointBorderWidth: 2

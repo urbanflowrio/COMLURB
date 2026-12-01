@@ -91,3 +91,6 @@ button.serviceDetailRow:hover{background:rgba(91,155,213,.08)}
 .detailArrow{color:#7ec3f5;font-size:22px}
 .serviceDetail h3{font-size:18px;margin:12px 0}
 @media(max-width:820px){.serviceUnitList{grid-template-columns:1fr}.serviceDetail{padding:16px}}
+
+/* Padrões 11.1–11.7 | 01/12/2026 */
+.receitaKpis .kpi{min-height:120px;padding:16px;border-radius:10px;box-shadow:none}.receitaKpis .value{font-size:clamp(24px,2.1vw,32px)!important;font-weight:700;font-variant-numeric:tabular-nums}.receitaKpis .kpi .label{min-height:0;font-weight:600;letter-spacing:normal;text-transform:none}.insightList li{background:transparent;border-left:0;border-top:1px solid var(--linha);border-radius:0;padding:12px 2px}.insightList b{font-size:12px;font-weight:600;letter-spacing:normal;text-transform:none;color:#8cc8f9}.detailTable th{letter-spacing:normal;text-transform:none;font-weight:600}.detailTable td{font-variant-numeric:tabular-nums}.interactiveKpi:hover{transform:none}.interactiveKpi:focus-visible{outline:2px solid #8cc8f9!important;outline-offset:2px}

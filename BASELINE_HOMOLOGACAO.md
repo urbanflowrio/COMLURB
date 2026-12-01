@@ -160,3 +160,9 @@ O seletor era limitado às competências com avaliações territoriais. O commit
 ### Receita: confirmação na publicação
 
 A versão publicada em `balanco-receita/index.html?v=ce58269` foi testada com 2026 e Anteriores. O gráfico de concentração referenciou “Onde está o débito”; o gráfico de tendência mudou de “Faturamento mês a mês” para “Débito por ano”. Ambos expõem o papel de imagem e acompanham os títulos exibidos. A URL de diretório ainda entregou a versão anterior nesta sessão.
+
+### Inspeção visual de rótulos no navegador
+
+- **Receita:** a URL canônica passou a mostrar os títulos acessíveis dos gráficos.
+- **Chamados e Ouvidoria:** as séries mensais foram inspecionadas visualmente em desktop. Em Ouvidoria, a barra negativa de Remoção Gratuita no recorte de outubro encostava o valor no nome da categoria. O commit `e8552f6` limita a posição horizontal do texto à área de plotagem.
+- **IPL:** a série de janeiro a outubro exibiu a linha de meta de 80% e o ponto final destacado. O eixo vertical ajustado aparecia com legenda de escala fixa. O commit `a310ccb` corrigiu a legenda para descrever o eixo ajustado ao recorte.

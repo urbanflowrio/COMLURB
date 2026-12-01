@@ -87,4 +87,29 @@ Primeira rodada no Chrome em nuvem, desktop 1363 × 936. Foram abertas 15 págin
 | Território Operacional | Camada Gerências DSU abriu com mapa Leaflet e seis feições. | Demais camadas, hierarquia, filtros e interação com feições. |
 | Boletim Executivo | Aba Acordo de Resultados abriu. O painel exibiu o requisito de 12 subprefeituras para Remoção em Logradouro e os mesmos volumes mensais de outubro do 1746. | Conferir os demais eixos, todos os detalhes do Modelo 14 e a conciliação intermodular completa. |
 
-Outubro de 2026 coincidiu nos painéis operacionais, Resumo 1746 e Boletim Executivo: 24.120 chamados e 2.267 ouvidorias operacionais. A série recalculada da extração de 11/11 exibe 24.672 chamados e 2.463 ouvidorias em setembro, contra 24.695 e 2.476 na referência anterior de fechamento. O acumulado publicado de outubro (278.807 e 32.587) difere em 85 chamados e 29 ouvidorias da soma do acumulado anterior de setembro com os volumes publicados de outubro. Os diferentes cortes requerem conciliação antes de alterar qualquer base. Os commits de interface preservaram os dados e as fórmulas.
+Outubro de 2026 coincidiu nos painéis operacionais, Resumo 1746 e Boletim Executivo: 24.120 chamados e 2.267 ouvidorias operacionais. A série recalculada da extração de 11/11 exibe 24.672 chamados e 2.463 ouvidorias em setembro, contra 24.695 e 2.476 na referência anterior de fechamento. O acumulado publicado de outubro (278.807 e 32.587) difere em 85 chamados e 29 ouvidorias da soma do acumulado anterior de setembro com os volumes publicados de outubro. A segunda rodada conciliou os dois cortes com a versão oficial vigente, conforme o registro abaixo. Os commits de interface preservaram os dados e as fórmulas.
+
+## Continuação da verificação publicada em 01/12/2026
+
+### 1746: conciliação concluída
+
+A aba **Aprovação do histórico**, na planilha **Auditoria HUB 1746 - 2026-10**, registra como referência oficial a republicação de 16/11/2026, aprovada em 17/11/2026, abrangendo os meses anteriores recalculados a partir da extração de 11/11. Os arquivos de corte de Chamados e Ouvidorias registram essa mesma decisão. O histórico publicado deve permanecer congelado até outubro; revisões posteriores exigem registro e avaliação de impacto.
+
+| Período ou versão | Chamados | Ouvidorias operacionais |
+|---|---:|---:|
+| Jan–Set, fechamento anterior | 254.772 | 30.349 |
+| Jan–Set, soma da série republicada de 11/11 | 254.687 | 30.320 |
+| Diferença entre versões até setembro | −85 | −29 |
+| Outubro na série republicada | 24.120 | 2.267 |
+| Jan–Out, soma da série republicada | 278.807 | 32.587 |
+| Diferença para o acumulado publicado, no mesmo corte | 0 | 0 |
+
+### Interações adicionais no Chrome em nuvem
+
+- **Receita.** O filtro combinado SME e outubro respondeu. Limpar filtro voltou a todas as secretarias, serviços e meses.
+- **Território Operacional.** As camadas Gerências DSU, Bairros DLU e Unidades COMLURB renderizaram mapa. O filtro de diretoria mudou para DLU e a limpeza retornou a Todos.
+- **Pessoas.** As sete abas responderam ao acionamento por Enter e refletiram seleção em `aria-selected`.
+- **1746.** As abas territoriais de Chamados e Ouvidorias renderizaram feições e tiles. O zoom e a troca para outubro responderam. Limpar filtros permaneceu desabilitado no estado sem filtro adicional.
+- **Operação Urbana.** As abas Destinação e Biogás, Coleta Seletiva, Equipamentos e Infraestrutura e Resumo Executivo responderam. O gráfico em canvas do Resumo Executivo foi observado. A conferência de todos os gráficos das abas segue pendente.
+
+O endereço canônico da Home ainda mostrou a versão anterior. As revisões de interface permanecem verificadas no endereço versionado. A sessão de navegador disponível não permitiu executar o teste móvel pretendido. A homologação visual integral permanece pendente.

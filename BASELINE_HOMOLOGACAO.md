@@ -172,3 +172,9 @@ A versão publicada em `balanco-receita/index.html?v=ce58269` foi testada com 20
 A versão publicada do IPL exibiu a indicação de eixo ajustado ao recorte e renderizou o gráfico. Na Ouvidoria, a inspeção da versão publicada com outubro selecionado confirmou separação do rótulo −316 e da categoria Remoção Gratuita. As duas correções visuais estão confirmadas em desktop.
 
 As fontes públicas da frota foram retestadas em produção. Coleta domiciliar e seletiva retornaram HTTP 404 e falharam em JSONP; o painel carregou 912 e 427 registros locais de contingência. A recuperação da carga ao vivo depende de uma publicação válida das abas de origem. O navegador em nuvem disponibilizado não oferece emulação de viewport móvel. Esses dois pontos mantêm o aceite geral em aberto.
+
+### Conciliação da contingência de frota
+
+Os arquivos de contingência vigentes no repositório foram conciliados com as abas oficiais de Utilização da Frota, aplicando a regra do painel para competências codificadas e registros com capacidade positiva. As 912 linhas de coleta domiciliar e as 547 linhas válidas de coleta seletiva conferiram por competência, gerência, tipo de veículo, superintendência, peso e capacidade. O commit `0c82188` versiona os dois scripts de contingência para evitar o reaproveitamento de cópias anteriores no navegador. Os endpoints públicos continuam retornando 404 nesta rodada.
+
+A tentativa de validação móvel independente em cópia local do código também ficou bloqueada. O pacote de testes estava disponível, mas os executáveis do Chromium do ambiente estavam ausentes. A homologação móvel continua pendente.

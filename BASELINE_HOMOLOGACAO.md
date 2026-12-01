@@ -136,3 +136,9 @@ A aba geral da planilha oficial foi lida com valores brutos e comparada com o ac
 O subtítulo fixo da DLU foi substituído pela identificação da unidade oficial selecionada no commit `dbde243`. A seleção de filtros continua usando a mesma regra oficial.
 
 A tentativa de ler valores integrais pela rota de visualização pública da planilha do DTE redirecionou para autenticação. Uma rota pública com precisão integral continua sem confirmação; permanecem válidas as ressalvas sobre arredondamento e contingência registradas acima.
+
+### Validação mensal e competências oficiais no IPL
+
+O subtítulo dinâmico do commit `dbde243` foi validado no navegador publicado passando por DLU, LRB, BG16F e retorno a DLU ao limpar os filtros. Os oito meses de janeiro a agosto selecionáveis para a DLU coincidiram com a planilha oficial (81,6%; 84,0%; 80,0%; 80,6%; 84,2%; 83,8%; 84,1%; 84,0%).
+
+O seletor era limitado às competências com avaliações territoriais. O commit `f4e188f` inclui competências, superintendências e gerências com resultado oficial disponível, mantendo o bairro dependente das avaliações territoriais. Para recortes sem avaliações, o painel de concentração informa a ausência de base. O teste isolado confirmou a inclusão de meses com nota oficial, preservação de nota zero, exclusão de mês futuro sem valor, dependência da gerência em relação à superintendência e ausência de bairros no recorte territorial vazio.

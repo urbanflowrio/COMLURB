@@ -2225,7 +2225,12 @@ const barEndLabels={
       const v=Number(data[i]);if(!Number.isFinite(v))return;
       const pos=bar.tooltipPosition();
       const horizontal=chart.options.indexAxis==='y';
-      if(horizontal){ctx.textAlign=v>=0?'left':'right';ctx.fillText(signed(v),pos.x+(v>=0?7:-7),pos.y);}
+      if(horizontal){
+        const label=signed(v),width=ctx.measureText(label).width;
+        ctx.textAlign='left';
+        const x=v>=0?pos.x+7:Math.max(chart.chartArea.left+4,pos.x-width-7);
+        ctx.fillText(label,x,pos.y);
+      }
     });ctx.restore();
   }
 };

@@ -67,3 +67,9 @@ Indicador é taxa cadastral, não absenteísmo oficial. A hierarquia vem do cada
 
 ## V9 – complementação executiva (26/10/2026)
 Incluídas leituras calculadas diretamente do agregado V8, sem dados pessoais: exposição proporcional, concentração absoluta, desvios da média corporativa e faixa etária 48+. A fonte atual não possui contagem de GARI TEMPORARIO; o painel não estima essa informação. Novo arquivo insights-estrategicos.js. Não homologado para publicação sem conferência visual e institucional.
+
+## Decisão aprovada em 01/12/2026 — Total de garis e identidade visual
+- Total de garis = garis efetivos + garis temporários, no mesmo universo e data de referência. Apresentar o total e discriminar ambas as parcelas. Participação dos garis no quadro = total de garis / quadro total de pessoal × 100. Não confundir todos os empregados temporários com garis temporários. Não estimar categoria ausente; se uma parcela não estiver disponível, não apresentar a soma como total validado.
+- Garis efetivos com restrição permanece indicador específico: numerador de garis efetivos com registro de restrição / total de garis efetivos × 100. Não ampliar o denominador para temporários. Preservar conciliação dos desligados, categorias cadastrais, privacidade e supressão estatística.
+- Padrões visuais 11.1 a 11.7 aprovados e registrados em [PADRAO_IDENTIDADE_VISUAL.md](../PADRAO_IDENTIDADE_VISUAL.md). Aplicação seletiva, sem alterar funcionalidades ou modelos aprovados. Demais propostas da consolidação pendentes de aprovação.
+- Registro de decisão não equivale a recálculo da base, alteração dos painéis ou homologação. A incorporação dos agregados de garis e a aplicação visual nos painéis devem ser verificadas na etapa de implementação.

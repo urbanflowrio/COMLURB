@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  function criar(formatar) {
+  function criar(formatar, options = {}) {
     return {
       id: "hubMonthlyLabels",
       afterDatasetsDraw(chart) {
@@ -22,14 +22,14 @@
           const valores = serie.data;
           const metaFixa = serie.hubReferencia && valores.every(valor => valor === valores[0]);
           const indices = metaFixa ? [valores.length - 1] : valores.map((_, i) => i);
-          ctx.fillStyle = serie.hubReferencia ? '#f7a9bd' : '#e6f4ff';
+          ctx.fillStyle = serie.hubReferencia ? (options.referenceColor || '#f7a9bd') : '#e6f4ff';
 
           indices.forEach(i => {
             const ponto = pontos[i];
             if (!Number.isFinite(valores[i]) || !ponto || ponto.skip) return;
             const { x, y } = ponto.getProps(['x', 'y']);
             if (y < area.top || y > area.bottom || x < area.left || x > area.right) return;
-            const texto = formatar(valores[i]);
+            const texto = metaFixa && options.referenceLabel ? serie.label : formatar(valores[i]);
             const meiaLargura = ctx.measureText(texto).width / 2 + 3;
             const fixarX = v => Math.max(area.left + meiaLargura, Math.min(area.right - meiaLargura, v));
             const candidatos = [

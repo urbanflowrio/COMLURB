@@ -473,6 +473,8 @@
 
 /* Identidade visual aprovada 11.1–11.7: ajustes locais sem alteração de dados. */
 .insightList li{padding-left:0;font-size:13px;line-height:1.55}.insightList li::before,.insightList li.flag::before{content:none}.chartInsight{font-size:13px;line-height:1.55}.infraEquipRow{border:0;border-bottom:1px solid var(--linha);border-radius:0;background:transparent;padding:12px 8px;box-shadow:none}.infraEquipRow.active{background:rgba(91,147,232,.08);box-shadow:inset 2px 0 #8cc8f9}.infraEquipRow:focus-visible{outline:2px solid #8cc8f9;outline-offset:2px}.infraEquipName{font-weight:600;font-size:13px}.infraEquipValue{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.fleetServiceCard .serviceValue{font-weight:700;font-size:24px;font-variant-numeric:tabular-nums}.fleetTable th{letter-spacing:normal;text-transform:none}.fleetTable td.num{font-variant-numeric:tabular-nums}
+
+.dte-chart-headline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 0}.dte-chart-headline strong{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums;color:#edf4fd}.dte-chart-headline span{font-size:12px;color:#b3c6dd}.dte-chart-headline[hidden]{display:none}
 </style>
 </head>
 
@@ -853,7 +855,7 @@ Chart.register(DTEValueLabelsPlugin);
 <script src="../assets/components/hub-utils.js"></script>
 <script src="../assets/components/hub-cards.js"></script>
 <script src="../assets/components/hub-charts.js"></script>
-<script src="../assets/components/hub-chart-labels.js?v=1"></script>
+<script src="../assets/components/hub-chart-labels.js?v=2"></script>
 <script src="../assets/components/hub-layout.js"></script>
 <script src="fleet-snapshot.js"></script>
 <script src="fleet-snapshot-complemento.js"></script>
@@ -2432,16 +2434,17 @@ function renderFleetDetail(){
     const iYoYTrend=iUlt-12;
     const trendLabels=trend.map(x=>fleetPrettyMonth(x.name));
     const filtroAtivo=[FLEET_STATE.gerencia||"",FLEET_STATE.veiculo?fleetLabel(FLEET_STATE.veiculo):""].filter(Boolean).join(" · ")||"sem filtro adicional";
-    fleetTrendChart=new Chart(c.getContext("2d"),{type:"line",data:{labels:trendLabels,datasets:[{label:"Utilização",data:vals,borderColor:HUB.charts.colors.blue,backgroundColor:"transparent",borderWidth:2.5,tension:.28,pointRadius:vals.map((_,i)=>(i===iUlt||i===iYoYTrend)?4:0),pointHoverRadius:5,pointBorderWidth:1.5}]},options:{...HUB.charts.baseConfig,layout:{padding:{top:22}},onClick:(evt,items)=>{
+    fleetTrendChart=new Chart(c.getContext("2d"),{type:"line",plugins:[HUBChartLabels.criar(v=>v.toFixed(1).replace(".",",")+"%")],data:{labels:trendLabels,datasets:[{label:"Utilização",data:vals,borderColor:HUB.charts.colors.blue,backgroundColor:"transparent",borderWidth:2.3,tension:.25,cubicInterpolationMode:"monotone",spanGaps:false,pointRadius:vals.map((_,i)=>i===iUlt?4:2.5),pointHoverRadius:5,pointBorderWidth:1.5}]},options:{...HUB.charts.baseConfig,layout:{padding:{top:22}},onClick:(evt,items)=>{
       const idx=dteClickIndex(items); if(idx<0)return;
       dteShowDetalheCompetencia({titulo:"Evolução mensal · "+serviceName,meses:trendLabels,serie:vals,idx,fonte:"Base detalhada DTE · peso ÷ capacidade estimada",fmt:v=>v.toFixed(1).replace(".",",")+"%",extraLinhas:["Filtros ativos: "+filtroAtivo]});
-    },plugins:{...HUB.charts.baseConfig.plugins,legend:{display:false},dteValueLabels:{display:true,fontSize:11,color:"#d5e1ee",offset:8,formatter:(v,i)=>(i===iUlt||i===iYoYTrend)?v.toFixed(1).replace(".",",")+"%":""},tooltip:{callbacks:{label:ctx=>`Utilização: ${Number(ctx.raw).toFixed(1).replace(".",",")}%`}}},scales:{x:{...HUB.charts.baseConfig.scales.x,grid:{display:false}},y:{...HUB.charts.baseConfig.scales.y,grid:{color:"rgba(120,150,180,.08)"},ticks:{...HUB.charts.baseConfig.scales.y.ticks,maxTicksLimit:6,callback:v=>v+"%"}}}}});
+    },plugins:{...HUB.charts.baseConfig.plugins,legend:{display:false},dteValueLabels:{display:false},tooltip:{callbacks:{label:ctx=>`Utilização: ${Number(ctx.raw).toFixed(1).replace(".",",")}%`}}},scales:{x:{...HUB.charts.baseConfig.scales.x,grid:{display:false}},y:{...HUB.charts.baseConfig.scales.y,grid:{color:"rgba(120,150,180,.08)"},ticks:{...HUB.charts.baseConfig.scales.y.ticks,maxTicksLimit:6,callback:v=>v+"%"}}}}});
   }
   const hint=document.getElementById("fleetTrendHint");
   if(hint){
     const filtros=[FLEET_STATE.gerencia||"",FLEET_STATE.veiculo?fleetLabel(FLEET_STATE.veiculo):""].filter(Boolean).join(" · ");
     const periodo=trend.length?`${fleetPrettyMonth(trend[0].name)} a ${fleetPrettyMonth(trend.at(-1).name)}`:"Sem dados para a seleção";
-    hint.textContent=`${serviceName} · ${periodo}${filtros?" · "+filtros:""}`;
+    const ultimoVal=trend.findLast(x=>Number.isFinite(x.pct));
+    hint.textContent=`${serviceName} · ${periodo}${filtros?" · "+filtros:""}`+(ultimoVal?` · ${ultimoVal.pct.toFixed(1).replace(".",",")}% em ${fleetPrettyMonth(ultimoVal.name)}`:"");
   }
 
   const vehicleBase=fleetBaseFiltered(rows,{ignoreVeh:true});
@@ -3176,14 +3179,14 @@ function execBuildPanelChart(canvas, panel, isMobile, resumo=false) {
   panel = {...panel, data:panel.data.slice(0,fim), meses:panel.meses.slice(0,fim)};
   const iAtual = panel.iAtual;
   const iYoY = iAtual - 12;
-  const pointRadius = panel.data.map((_,i)=> (i===iAtual||i===iYoY) ? 4 : 0);
+  const pointRadius = panel.data.map((_,i)=> i===iAtual ? 4 : 2.5);
   const pointColor = panel.data.map((_,i)=> i===iAtual ? panel.color : (i===iYoY ? "rgba(200,210,222,.75)" : panel.color));
   const chart = new Chart(canvas.getContext("2d"), {
     type:"line",
     data:{ labels: panel.meses, datasets:[{
       data: panel.data, borderColor: panel.color, backgroundColor:resumo?(ctx=>{const {chart}=ctx; const a=chart.chartArea;if(!a)return "transparent";const g=chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,"rgba(73,169,238,.16)");g.addColorStop(1,"rgba(73,169,238,0)");return g;}):"transparent",
-      borderWidth:resumo?2.8:2.2, tension:resumo?.38:.25, cubicInterpolationMode:resumo?"monotone":"default", spanGaps:false,
-      fill:resumo?"origin":false,
+      borderWidth:2.3, tension:.25, cubicInterpolationMode:"monotone", spanGaps:false,
+      fill:false,
       pointRadius:resumo?panel.data.map((_,i)=>i===iAtual?5:2.8):pointRadius, pointHoverRadius:6, pointBackgroundColor: pointColor, pointBorderColor:"#14263a",pointBorderWidth:1.5
     }]},
     plugins:resumo?[{
@@ -3212,7 +3215,7 @@ function execBuildPanelChart(canvas, panel, isMobile, resumo=false) {
     }]:window.HUBChartLabels?[HUBChartLabels.criar(v=>execFormatPanelValue(v,panel.unit))]:[],
     options:{
       responsive:true, maintainAspectRatio:false,
-      layout:resumo?{padding:{top:24,right:12,left:4,bottom:2}}:undefined,
+      layout:{padding:{top:24,right:12,left:4,bottom:2}},
       interaction:{mode:"index",intersect:false},
       plugins:{
         legend:{ display:false },
@@ -3224,7 +3227,7 @@ function execBuildPanelChart(canvas, panel, isMobile, resumo=false) {
       },
       scales:{
         x:{ grid:{display:false}, border:{display:false}, ticks:{ color:"#9fb3ca", font:{size:isMobile?11:12}, maxRotation:resumo||isMobile?0:38, minRotation:resumo||isMobile?0:38, autoSkip:true, maxTicksLimit:isMobile?4:13 } },
-        y:resumo?{ticks:{color:"#9fb3ca",maxTicksLimit:5,callback:v=>execFormatPanelValue(v,panel.unit)},grace:"12%",border:{display:false},grid:{color:"rgba(120,150,180,.09)",drawTicks:false}}:{display:false}
+        y:{ticks:{color:"#9fb3ca",maxTicksLimit:5,callback:v=>execFormatPanelValue(v,panel.unit)},grace:"12%",border:{display:false},grid:{color:"rgba(120,150,180,.09)",drawTicks:false}}
       }
     }
   });
@@ -3527,7 +3530,12 @@ function execRenderAreas(root, data, isMobile, assunto="") {
     const metodo=dialog.querySelector("[data-dte-method]");
     metodo.hidden=p.name!=="Índice Potencial Reciclável";
     metodo.innerHTML=metodo.hidden?"":document.querySelector("#screenReciclagem .dte-method-note").outerHTML;
-    dialog.querySelector("[data-dte-chart-wrap]").hidden=i<0;
+    const chartWrap=dialog.querySelector("[data-dte-chart-wrap]");
+    chartWrap.hidden=i<0;
+    let resumo=dialog.querySelector("[data-dte-chart-headline]");
+    if(!resumo){resumo=document.createElement("div");resumo.setAttribute("data-dte-chart-headline","");resumo.className="dte-chart-headline";chartWrap.before(resumo);}
+    resumo.hidden=i<0;
+    resumo.innerHTML=i>=0?`<strong>${esc(execFormatPanelValue(p.data[i],p.unit))}</strong><span>${esc(p.meses[i])} · Última competência disponível</span>`:"";
     dialog.showModal();
     if(i>=0)chart=execBuildPanelChart(dialog.querySelector("[data-dte-chart]"),p,isMobile);
   });

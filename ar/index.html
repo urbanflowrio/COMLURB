@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../assets/css/hub-premium.css">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="../assets/components/hub-chart-labels.js?v=1"></script>
+  <script src="../assets/components/hub-chart-labels.js?v=2"></script>
 <script src="../assets/components/hub-core.js"></script>
 <script src="../assets/components/hub-sources.js"></script>
 <script src="../assets/components/hub-utils.js"></script>
@@ -244,6 +244,9 @@
 .e06Mini{border-radius:8px;background:transparent}.e06Mini b,.subprefVal{font-variant-numeric:tabular-nums;font-weight:700}.subprefCard{border-radius:8px}.subprefName{font-weight:650}
 .arVerDetalhes:focus-visible,.subprefCard:focus-visible,.indicatorRow.drillable:focus-visible{outline:2px solid #8cc8f9;outline-offset:2px}
 @media(max-width:760px){.summaryHero .body{padding:12px 16px;gap:12px}.placarCard.bonus .pcPlacar{font-size:36px}}
+
+/* Composição de evolução temporal 11.3 aprovada */
+.e06History.open{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:#0c1e30;border:1px solid var(--linha);border-radius:12px;padding:16px}.e06HistoryInfo{padding:0;background:none;border:0;display:block}.e06HistoryInfo h4{color:#8cc8f9;font-size:13px;font-weight:650;margin:0 0 12px}.arChartHeadline{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.arChartHeadline>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.arChartHeadline strong{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}.arChartHeadline .arChartGood{color:#79cbb0}.arChartHeadline .arChartAttention{color:#e6ae79}.arChartHeadline span,.arChartNote{font-size:12px;color:#b3c6dd;margin:0}.e06ChartWrap{height:270px}.arChartNote{line-height:1.5}@media(max-width:620px){.e06History.open{padding:12px}.e06ChartWrap{height:235px}}
 </style>
 </head>
 <body>
@@ -596,7 +599,7 @@ function renderE06Drill(d){
       <div class="e06Mini"><small>Menor acumulado</small><b>${esc(fmtValor(menor,'%'))}</b></div>
     </div>
     <div class="subprefGrid">${cards}</div>
-    <div class="e06History" id="e06History"><div class="e06ChartWrap"><canvas id="e06HistoryChart"></canvas></div><div class="e06HistoryInfo" id="e06HistoryInfo" aria-live="polite"></div></div>`:'<p class="emptyBlock">Sem detalhamento por subprefeitura na fonte SARC.</p>'}`;
+    <div class="e06History" id="e06History"><div class="e06HistoryInfo" id="e06HistoryInfo" aria-live="polite"></div><div class="e06ChartWrap"><canvas id="e06HistoryChart"></canvas></div><p class="arChartNote">Resultados mensais. O acumulado oficial é apresentado separadamente.</p></div>`:'<p class="emptyBlock">Sem detalhamento por subprefeitura na fonte SARC.</p>'}`;
 }
 function showE06History(index){
   const d=DATA.find(x=>x.codigo==='E06');if(!d)return;
@@ -610,10 +613,14 @@ function showE06History(index){
   if(!box||!info)return;box.classList.add('open');
   const lastIdx=s.vals.reduce((acc,v,i)=>v!==null?i:acc,-1);
   const lastVal=lastIdx>=0?s.vals[lastIdx]:null;
-  info.innerHTML=`<small>${esc(s.nome)}</small><b>${esc(fmtValor(s.acum,'%'))}</b><span>Acumulado de 2026 · meta ≥ ${esc(fmtValor(s.meta,'%'))}.<br>Última competência com dado: ${lastIdx>=0?MESES[lastIdx]+'/2026':'sem dado'} · ${esc(fmtValor(lastVal,'%'))}.</span>`;
+  info.innerHTML=arCabecalhoGrafico(s.nome,s.acum,'%',s.meta,'Acumulado oficial','Meta regional',s.acum>=s.meta);
   desenharHistoricoAR(document.getElementById('e06HistoryChart'),s.nome,s.vals,'%',s.meta,{suggestedMin:.5,max:1});
 }
-function desenharHistoricoAR(canvas,nome,serie,unidade,meta,limites={},rotuloMeta="Meta"){
+function arCabecalhoGrafico(nome,atual,unidade,meta,rotuloAtual,rotuloMeta,ok){
+  const tone=Number.isFinite(atual)&&Number.isFinite(meta)?(ok?'arChartGood':'arChartAttention'):'';
+  return `<h4>${esc(nome)}</h4><div class="arChartHeadline"><div><strong class="${tone}">${esc(fmtValor(atual,unidade))}</strong><span>${esc(rotuloAtual)}</span></div><span>${esc(rotuloMeta)}: ${esc(fmtValor(meta,unidade))}</span></div>`;
+}
+function desenharHistoricoAR(canvas,nome,serie,unidade,meta,limites={},rotuloMeta="Meta anual"){
   if(typeof Chart==='undefined'||!canvas)return;
   if(E06_CHART)E06_CHART.destroy();
   const formatar=v=>isPercent(unidade)
@@ -621,11 +628,11 @@ function desenharHistoricoAR(canvas,nome,serie,unidade,meta,limites={},rotuloMet
     :fmtValor(v,unidade);
   const fim=serie.findLastIndex(Number.isFinite)+1;
   const meses=MESES.slice(0,fim);
-  const datasets=[{label:nome,data:serie.slice(0,fim),borderColor:'#49a9ee',backgroundColor:'#49a9ee',borderWidth:2.2,tension:.25,cubicInterpolationMode:'monotone',spanGaps:false,pointRadius:3,pointHoverRadius:5}];
-  if(Number.isFinite(meta))datasets.push({label:rotuloMeta+' '+formatar(meta),data:meses.map(()=>meta),borderColor:'#f0809c',backgroundColor:'#f0809c',hubReferencia:true,borderWidth:1.5,borderDash:[5,5],pointRadius:0});
-  E06_CHART=new Chart(canvas,{type:'line',data:{labels:meses,datasets},plugins:[HUBChartLabels.criar(formatar)],options:{
+  const datasets=[{label:nome,data:serie.slice(0,fim),borderColor:'#8abce4',backgroundColor:'#8abce4',borderWidth:2.3,tension:.25,cubicInterpolationMode:'monotone',spanGaps:false,pointRadius:serie.slice(0,fim).map((v,i)=>i===fim-1?4:2.5),pointBackgroundColor:serie.slice(0,fim).map((v,i)=>i===fim-1?'#e6ae79':'#8abce4'),pointHoverRadius:5}];
+  if(Number.isFinite(meta))datasets.push({label:rotuloMeta+' '+formatar(meta),data:meses.map(()=>meta),borderColor:'#e6ae79',backgroundColor:'#e6ae79',hubReferencia:true,borderWidth:1.5,borderDash:[5,5],pointRadius:0});
+  E06_CHART=new Chart(canvas,{type:'line',data:{labels:meses,datasets},plugins:[HUBChartLabels.criar(formatar,{referenceLabel:true,referenceColor:'#e6ae79'})],options:{
     responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-    plugins:{legend:HUBChartLabels.legenda(Chart),tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y==null?'Sem dado':formatar(c.parsed.y)}`}}},
+    layout:{padding:{top:20,right:14,left:8}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y==null?'Sem dado':formatar(c.parsed.y)}`}}},
     scales:{x:{grid:{display:false},ticks:{color:'#8fa6bf',font:{size:10}}},y:{...limites,grid:{color:'rgba(41,72,102,.15)'},ticks:{color:'#8fa6bf',font:{size:10},callback:formatar}}}
   }});
 }
@@ -642,16 +649,16 @@ function mostrarHistoricoIndicador(dialog,codigo){
     button.setAttribute('aria-pressed',String(selected));
   });
   if(!temSerie)return;
-  historico.querySelector('.e06HistoryInfo').innerHTML=`<small>${esc(d.indicador)}</small><b>${esc(fmtValor(d.atual,d.unidade))}</b><span>Resultado registrado · meta ${esc(fmtValor(d.meta,d.unidade))}.</span>`;
+  historico.querySelector('.e06HistoryInfo').innerHTML=arCabecalhoGrafico(d.indicador,d.atual,d.unidade,d.meta,'Acumulado oficial','Meta anual',/menor/i.test(d.sentido)?d.atual<=d.meta:d.atual>=d.meta);
   const referencia=d.volumeLinear&&Number.isFinite(d.meta)?d.meta/MESES.length:d.meta;
-  desenharHistoricoAR(historico.querySelector('canvas'),d.indicador,d.serie,d.unidade,referencia,{},d.volumeLinear?"Ritmo mensal da meta":"Meta");
+  desenharHistoricoAR(historico.querySelector('canvas'),d.indicador,d.serie,d.unidade,referencia,{},d.volumeLinear?"Ritmo mensal da meta":"Meta anual");
 }
 function renderHistoricoIndicadores(itens){
   const primeiro=itens.find(d=>d.serie.some(Number.isFinite))||itens[0];
   return `<section class="arHistoricoIndicadores" data-ar-inicial="${esc(primeiro.codigo)}">
     <h4>Evolução mensal</h4>
     ${itens.length>1?`<div class="subprefGrid">${itens.map(d=>`<button class="subprefCard" type="button" data-ar-serie="${esc(d.codigo)}" aria-pressed="false"><div class="subprefName">${esc(d.indicador)}</div><div class="subprefMeta">${d.serie.some(Number.isFinite)?"Evolução mensal":"Sem série mensal na fonte"}</div></button>`).join("")}</div>`:""}
-    <div class="e06History"><div class="e06ChartWrap"><canvas></canvas></div><div class="e06HistoryInfo" aria-live="polite"></div></div>
+    <div class="e06History"><div class="e06HistoryInfo" aria-live="polite"></div><div class="e06ChartWrap"><canvas></canvas></div><p class="arChartNote">Resultados mensais. O acumulado oficial é apresentado separadamente.</p></div>
     <p class="emptyBlock arHistoricoVazio" hidden>Sem série mensal disponível na fonte para este indicador.</p></section>`;
 }
 function bindARDialogs(){

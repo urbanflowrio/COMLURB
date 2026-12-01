@@ -65,3 +65,16 @@ Versões aprovadas nesta baseline:
 | Leaflet.heat | 0.2.0 |
 
 Não usar endereço sem versão explícita. Mudanças de versão exigem regressão antes da publicação.
+
+
+## Viabilidade matemática de metas anuais (regra permanente, 01/12/2026)
+
+Aplicável a todos os módulos do HUB que exibam metas anuais. A leitura de viabilidade é distinta do status de cumprimento no acumulado e da apuração contratual do bônus.
+
+- Metas de produção por soma: média realizada = acumulado / meses fechados; produção média necessária = max(0, meta anual - acumulado) / meses restantes. Comparar ritmos sem afirmar impossibilidade na ausência de um limite operacional comprovado.
+- Metas percentuais por média aritmética mensal, SOMENTE quando a metodologia estiver comprovada: necessário = (12 × meta - meses fechados × acumulado) / meses restantes. Para um indicador de maior valor desejável limitado a 100%, necessário superior a 100% implica **Meta perdida**; igual a 100% implica possibilidade no limite. Classificar antes de arredondar. Para dezembro fechado, comparar diretamente o resultado final, sem dividir por zero.
+- Para taxas de razão acumulada: sejam N o numerador acumulado, D o denominador acumulado, F o denominador dos meses restantes e M a meta em proporção. Taxa necessária = [M(D+F)-N]/F. Exigir F positivo e comprovado para uma conclusão definitiva; se F for estimado, rotular cenário. Para uma meta abaixo do limite e denominador futuro desconhecido, não classificar como perdida. Volume futuro mínimo com 100% de sucesso = (MD-N)/(1-M), quando M < 1 e MD > N. Essa expressão pressupõe base acumulada fixa e novos casos sem revisão retroativa.
+- Não inferir média simples a partir do campo Tipo_Acumulado=MÉDIA ou de AVERAGEIFS sobre acumulados já preenchidos. Conferir fórmula de origem ou memória de cálculo, numeradores, denominadores e possibilidade de revisões. Sem confirmação: "Viabilidade não determinada"; cenário de média simples pode aparecer explicitamente rotulado, nunca como conclusão oficial.
+- E06: aplicar viabilidade individual por região. Exigir 12 séries válidas da mesma competência; excluir agregado Subprefeituras e Remoção Gratuita. Uma região comprovadamente inviável implica inviabilidade global; não compensar regiões. Antes do fechamento, E06=0 indica meta ainda não atingida, não perda definitiva.
+- Exibir nomes completos, percentuais com uma casa decimal e valores brutos nos cálculos. Não duplicar competência no título do módulo do boletim. Usar laranja para performance abaixo da meta. Não modificar status de bônus com base em cenário.
+- Evidência de 01/12/2026: SARC, aba geral (gid 1044100274), H:Q meses Jan-Out, T acumulado, U meta; T1325 poda = 80,1, média mensal = 81,07; T1334 Zona Oeste I = 82,35, média = 81,233; T1319 recuperação = 4,7, média = 4,69. Células T são valores, não fórmulas. AR_2026!M5 e M3 recuperam o acumulado da aba geral, não calculam a média dos meses. Logo a metodologia de origem permanece não comprovada. Fonte: https://docs.google.com/spreadsheets/d/1UY51_jeu1as503ckKOsi_tqHgaBu9innbcMBXKjA_mQ/edit#gid=1044100274 . Cenários de média simples usando o acumulado oficial: poda 169,5%; Zona Oeste I 98,25%; recuperação -0,7% (zero seria suficiente nesse cenário). Não publicar esses cenários como fatos oficiais. A divergência impede classificação definitiva.

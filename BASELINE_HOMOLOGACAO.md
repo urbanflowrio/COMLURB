@@ -69,3 +69,22 @@ Os itens abaixo foram identificados como cópias sem referência ou arquivos ant
 | 14/10/2026 | Chamados 1746, Ouvidoria, Engenharia e snapshot | `CONF-2026-10-P1` | Commit `2b11b85`; hashes dos sete arquivos conferidos; regressão 668/668 informada na preparação; GitHub Pages concluído; capturas de desktop de Chamados, Ouvidoria e Ecopontos; confirmação de funcionamento no celular | Greicy Moreira (confirmação em conversa) | **Aceite visual do escopo P1; alerta semanal DTE pendente de execução** |
 
 Observações de controle: (1) os cubos, totais e regras oficiais não foram alterados neste pacote; (2) o gráfico de Ecopontos passou a exibir valores no portal publicado; (3) o alerta de defasagem do snapshot tem teste técnico aprovado, mas sua próxima execução semanal em produção ainda precisa ser conferida no relatório gerado; (4) privacidade do cadastro territorial e das planilhas de hora extra permanece pendente e fora deste escopo; (5) esta evidência não substitui homologação institucional dos demais módulos.
+
+## Verificação publicada em 01/12/2026
+
+Primeira rodada no Chrome em nuvem, desktop 1363 × 936. Foram abertas 15 páginas, abrangendo a Home, os nove módulos e cinco destinos internos adicionais do 1746. O registro abaixo é parcial. A apresentação em celular, os casos completos de interação e a verificação integral dos itens 11.1 a 11.7 seguem pendentes.
+
+| Módulo | Evidência e correção | Pendência |
+|---|---|---|
+| Home | 11 destinos abertos. Remoção da numeração decorativa dos eixos e da instrução redundante; título do 1746 ajustado. Commit `484dabe9`, renderizado via URL versionada. | URL canônica ainda servia a versão anterior na última comparação. Validar cache e celular. |
+| Operação Urbana | Aba de frota e abertura do histórico confirmadas. Fontes CSV/JSONP de coleta domiciliar e seletiva falharam na sessão; os snapshots locais carregaram. | Conciliação das fontes ao vivo e validação dos demais gráficos e abas. |
+| Acordo de Resultados | Critérios e gráfico de Praças abriram. A referência de 12 subprefeituras apareceu no painel. | Validar demais cenários, cálculo de viabilidade e apuração oficial de bônus. |
+| Governança Corporativa | Lista de indicadores expandida. Resumo mostrou 5 avaliados, 3 dentro da meta e 2 críticos. | Testar os detalhes, históricos e sua paridade com o Boletim. |
+| Pessoas | Aba Restrições abriu. Total de 12.781 = 11.819 efetivos + 962 temporários. Exemplos da aba usam efetivos como denominador. | Gerador do snapshot, demais abas e atualização independente da SIPE. A base publicada tem referência de 26/10/2026. |
+| Contratos de Receita | `node --check` do JavaScript passou. Em produção foram exercitados Anteriores, filtro SME e expansão dos dados. | Combinações de filtros, limpeza do recorte e conciliação financeira com o Boletim. |
+| 1746 | Chamados e Ouvidorias responderam à seleção de outubro. Mapa de Chamados, abas e detalhamentos do Histórico e da Linha do Tempo renderizaram. Filtro de outubro e ranking por taxa testados no Comparativo; redação do uso da taxa ajustada no commit `94082a2` e confirmada na publicação versionada. | Demais filtros e interações cartográficas, conciliação dos fechamentos anteriores. |
+| IPL | Filtro de janeiro e aba territorial responderam; mapa renderizado. Console registrou avisos de CSV e 12 registros sem atribuição gerencial forçada. | Examinar os avisos e conciliar com o SARC. |
+| Território Operacional | Camada Gerências DSU abriu com mapa Leaflet e seis feições. | Demais camadas, hierarquia, filtros e interação com feições. |
+| Boletim Executivo | Aba Acordo de Resultados abriu. O painel exibiu o requisito de 12 subprefeituras para Remoção em Logradouro e os mesmos volumes mensais de outubro do 1746. | Conferir os demais eixos, todos os detalhes do Modelo 14 e a conciliação intermodular completa. |
+
+Outubro de 2026 coincidiu nos painéis operacionais, Resumo 1746 e Boletim Executivo: 24.120 chamados e 2.267 ouvidorias operacionais. A série recalculada da extração de 11/11 exibe 24.672 chamados e 2.463 ouvidorias em setembro, contra 24.695 e 2.476 na referência anterior de fechamento. O acumulado publicado de outubro (278.807 e 32.587) difere em 85 chamados e 29 ouvidorias da soma do acumulado anterior de setembro com os volumes publicados de outubro. Os diferentes cortes requerem conciliação antes de alterar qualquer base. Os commits de interface preservaram os dados e as fórmulas.

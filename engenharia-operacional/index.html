@@ -2480,6 +2480,15 @@ function renderFleetTable(id,rows,isVehicle){
   el.innerHTML=`<table class="fleetTable"><thead><tr><th>${isVehicle?"Veículo / equipamento":"Gerência"}</th><th>Utilização</th><th class="num">Peso</th><th class="num">Capacidade</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${HUB.format.esc(isVehicle?fleetLabel(r.name):r.name)}</td><td><div style="display:grid;grid-template-columns:1fr 48px;gap:8px;align-items:center;"><div class="fleetBar"><span class="${r.pct>100?"over":""}" style="width:${Math.min(100,(r.pct/max)*100)}%"></span></div><strong>${r.pct.toFixed(1).replace(".",",")}%</strong></div></td><td class="num">${HUB.format.int(Math.round(r.peso))} t</td><td class="num">${HUB.format.int(Math.round(r.capacidade))} t</td></tr>`).join("")}</tbody></table><div class="fleetMetaLine"><span>Percentual ponderado pelo total de capacidade.</span><span>${rows.length} item${rows.length===1?"":"s"} exibido${rows.length===1?"":"s"}</span></div>`;
 }
 
+// Relatório Mensal DTE, aba geral, linha 184. Precisão conferida no fechamento de outubro/2026.
+const TRATOR_CORTE_PRECISAO = Object.freeze({"2026-09":84.69635627530364,"2026-10":57.44939271255061});
+function precisarTratorCorte(serie, competencias){
+  return serie.map((valor, indice)=>{
+    const integral=TRATOR_CORTE_PRECISAO[competencias[indice]];
+    return Number.isFinite(integral)&&valor===Number(integral.toFixed(1))?integral:valor;
+  });
+}
+
 function renderInfra(){
   const mesesTodos=relatorioMeses(RAW.relatorio);
   const nTodos=mesesTodos.length||13;
@@ -2492,7 +2501,7 @@ function renderInfra(){
   const trComun=pctSerie("P15A - TRATOR DE COMUNIDADE");
   const trPraia12=pctSerie("P16A - TRATOR DE PRAIA");
   const trPraia345=corta13(serieAposTitulo(RAW.relatorio,"Utilização de Tratores Limp. Praia - AP3/4/5","P16A - Trator de Praia",nTodos)).map(v=>v===null?null:v>1?v:v*100);
-  const trCorte=corta13(serieAposTitulo(RAW.relatorio,"Utilização Tratores de Corte Vegetação","Total P21, P22, P22A",nTodos)).map(v=>v===null?null:v>1?v:v*100);
+  const trCorte=precisarTratorCorte(corta13(serieAposTitulo(RAW.relatorio,"Utilização Tratores de Corte Vegetação","Total P21, P22, P22A",nTodos)).map(v=>v===null?null:v>1?v:v*100),meses.map(execLabelToKey));
   const pas123=corta13(serieAposTitulo(RAW.relatorio,"Utilização Pás Carregadeiras AP 1/2/3","Total P20, P23, P23A",nTodos)).map(v=>v===null?null:v>1?v:v*100);
   const pas45=corta13(serieAposTitulo(RAW.relatorio,"Utilização Pás Carregadeiras AP 4/5","Total P20, P23, P23A",nTodos)).map(v=>v===null?null:v>1?v:v*100);
 
@@ -2764,7 +2773,7 @@ function computeExecutiveData() {
   const trPraia12 = pctSerie("P16A - TRATOR DE PRAIA");
   const nestedPct = (title, metric) => execSeriesFromMap(execSerieAposTituloMap(RAW.relatorio, title, metric), j.keys).map(v => v === null ? null : (v > 1 ? v : v * 100));
   const trPraia345 = nestedPct("Utilização de Tratores Limp. Praia - AP3/4/5", "P16A - Trator de Praia");
-  const trCorte = nestedPct("Utilização Tratores de Corte Vegetação", "Total P21, P22, P22A");
+  const trCorte = precisarTratorCorte(nestedPct("Utilização Tratores de Corte Vegetação", "Total P21, P22, P22A"), j.keys);
   const pas123 = nestedPct("Utilização Pás Carregadeiras AP 1/2/3", "Total P20, P23, P23A");
   const pas45 = nestedPct("Utilização Pás Carregadeiras AP 4/5", "Total P20, P23, P23A");
   const equipamentos = [

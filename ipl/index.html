@@ -65,7 +65,7 @@ canvas{width:100%!important;height:100%!important}
 <div id="status" class="status">Carregando bases territoriais…</div>
 <section id="page-executivo" class="page active">
   <div class="executiveCore">
-    <div class="panel resultHero"><div class="panelHead clean"><div><h2>Resultado oficial SARC</h2><div class="hint">Resultado oficial da DLU; Ago/26 reconciliado com Nota Histórico IPL quando houver divergência na SARC publicada</div></div></div><div class="body" id="officialHero"></div></div>
+    <div class="panel resultHero"><div class="panelHead clean"><div><h2>Resultado oficial SARC</h2><div class="hint" id="officialHeroHint">Resultado oficial da unidade selecionada</div></div></div><div class="body" id="officialHero"></div></div>
     <div class="panel concentration"><div class="panelHead clean"><div><h2>Concentração das não conformidades</h2><div class="hint">Participação dos principais bairros nos trechos com ocorrência abaixo da referência territorial</div></div></div><div class="body" id="concentrationPanel"></div></div>
   </div>
   <div class="executiveMid">
@@ -342,6 +342,8 @@ function contextoOficial(){return mesSarcAtual()?`Resultado de ${$('fMes').value
 function renderContextBar(){const mes=$('fMes').value;const entry=entradaOficialAtual();const nivel=$('fGer').value?'Gerência':$('fSup').value?'Superintendência':'Diretoria';const territorio=mes||'todas as competências disponíveis';const warn=SARC_WARNINGS.length?`<span class="sourceTag warn" title="Valores fora da faixa 0–100 ou gerências sem correspondência entre SARC e camada territorial"><b>Validação SARC:</b> ${SARC_WARNINGS.length} alerta(s) de dado(s)</span>`:'';$('contextBar').innerHTML=`<span class="sourceTag"><b>SARC oficial:</b> ${entry?entryName(entry):'N/D'} · ${mes?'mês '+mes:'campo Acumulado'}</span><span class="sourceTag calc"><b>Diagnóstico territorial:</b> ${territorio} · ponderação A/B/C 90/6/4 · referência ${META}%</span><span><b>Nível oficial:</b> ${nivel}</span><span><b>Avaliações no recorte:</b> ${FILTERED.length.toLocaleString('pt-BR')}</span>${warn}`}
 function renderOfficialHero(){
   const entry=entradaOficialAtual(),score=officialScore(),meta=metaOficialEntry(entry),serie=serieOficial();
+  const unidade=entry?`Resultado oficial: ${entryName(entry)}.`:'Resultado oficial indisponível para a unidade selecionada.';
+  $('officialHeroHint').textContent=`${unidade} A referência de agosto de 2026 é conciliada com a Nota Histórico IPL quando há divergência.`;
   const last=serie[serie.length-1],prev=serie.length>=2?serie[serie.length-2]:null,first=serie[0];
   const deltaPrev=(last&&prev)?last.media-prev.media:null;
   const deltaMeta=(score!==null&&meta!==null)?score-meta:null;

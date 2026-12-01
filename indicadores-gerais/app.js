@@ -955,6 +955,8 @@
     const temSerie = fim > 0;
     const podeRenderizar = temSerie && typeof Chart !== 'undefined';
     document.getElementById('drawerChartWrap').hidden = !podeRenderizar;
+    document.getElementById('drawerChartHeadline').hidden = !podeRenderizar;
+    document.getElementById('drawerChartNote').hidden = !podeRenderizar;
     const mensagem = document.getElementById('drawerChartEmpty');
     mensagem.hidden = podeRenderizar;
     mensagem.textContent = temSerie ? 'Gráfico indisponível. Consulte os valores mês a mês.' : 'Sem dados mensais na fonte.';
@@ -968,25 +970,32 @@
       ? meses.map(m => metaMensalExplicita(k.row, m))
       : meses.map(() => tipo === 'proporcional' ? k.metaAnual / calendario.length : indicadorNaoAditivo(k.indicador, k.unidade) ? k.meta : null);
     const datasets = [{
-      label: k.indicador, data: serie, borderColor: '#49a9ee', backgroundColor: '#49a9ee',
-      pointRadius: 3, tension: .25, spanGaps: false
+      label: k.indicador, data: serie, borderColor: '#8abce4', backgroundColor: '#8abce4',
+      borderWidth: 2.3, pointRadius: serie.map((v,i)=>i===fim-1?4:2.5), pointBackgroundColor: serie.map((v,i)=>i===fim-1?'#dceafa':'#8abce4'), tension: .25, cubicInterpolationMode: 'monotone', spanGaps: false
     }];
     if (referencia.some(Number.isFinite)) datasets.push({
       label: tipo === 'proporcional' ? 'Ritmo mensal da meta anual' : tipo === 'competencia' ? 'Meta por competência' : 'Meta',
-      data: referencia, borderColor: '#f0809c', backgroundColor: '#f0809c', borderDash: [5, 5], hubReferencia: true,
+      data: referencia, borderColor: '#e6ae79', backgroundColor: '#e6ae79', borderDash: [5, 5], hubReferencia: true,
       pointRadius: tipo === 'competencia' ? 3 : 0, spanGaps: false
     });
 
     const canvas = document.getElementById('drawerChart');
+    const header = document.getElementById('drawerChartHeadline');
+    if (header) {
+      const atual = Number.isFinite(k.acumulado) ? formatValorIndicador(k,k.acumulado) : 'Sem resultado';
+      const tone = k.status.cor === 'green' ? 'govChartGood' : k.status.cor === 'orange' || k.status.cor === 'red' ? 'govChartAttention' : '';
+      header.innerHTML = '<h4>'+esc(k.indicador)+'</h4><div class="govChartHeadline"><div><strong class="'+tone+'">'+esc(atual)+'</strong><span>Resultado acumulado</span></div>'+(Number.isFinite(k.meta)?'<span>'+esc(rotuloMetaReferencia(k))+': '+esc(formatValorIndicador(k,k.meta))+'</span>':'')+'</div>';
+    }
     canvas.setAttribute('aria-label', `Evolução mensal de ${k.indicador}`);
     const formatar = valor => formatValorIndicador(k, valor);
     fichaChart = new Chart(canvas, {
-      type: 'line', data: { labels: meses, datasets }, plugins: [HUBChartLabels.criar(formatar)],
+      type: 'line', data: { labels: meses, datasets }, plugins: [HUBChartLabels.criar(formatar,{referenceLabel:true,referenceColor:'#e6ae79'})],
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
         interaction: { mode: 'index', intersect: false },
+        layout: {padding:{top:20,right:12,left:8}},
         plugins: {
-          legend: HUBChartLabels.legenda(Chart),
+          legend: {display:false},
           tooltip: { callbacks: { label: item => `${item.dataset.label}: ${formatar(item.parsed.y)}` } }
         },
         scales: {

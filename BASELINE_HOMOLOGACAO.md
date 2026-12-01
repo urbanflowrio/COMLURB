@@ -166,3 +166,9 @@ A versão publicada em `balanco-receita/index.html?v=ce58269` foi testada com 20
 - **Receita:** a URL canônica passou a mostrar os títulos acessíveis dos gráficos.
 - **Chamados e Ouvidoria:** as séries mensais foram inspecionadas visualmente em desktop. Em Ouvidoria, a barra negativa de Remoção Gratuita no recorte de outubro encostava o valor no nome da categoria. O commit `e8552f6` limita a posição horizontal do texto à área de plotagem.
 - **IPL:** a série de janeiro a outubro exibiu a linha de meta de 80% e o ponto final destacado. O eixo vertical ajustado aparecia com legenda de escala fixa. O commit `a310ccb` corrigiu a legenda para descrever o eixo ajustado ao recorte.
+
+### Confirmação das correções visuais
+
+A versão publicada do IPL exibiu a indicação de eixo ajustado ao recorte e renderizou o gráfico. Na Ouvidoria, a inspeção da versão publicada com outubro selecionado confirmou separação do rótulo −316 e da categoria Remoção Gratuita. As duas correções visuais estão confirmadas em desktop.
+
+As fontes públicas da frota foram retestadas em produção. Coleta domiciliar e seletiva retornaram HTTP 404 e falharam em JSONP; o painel carregou 912 e 427 registros locais de contingência. A recuperação da carga ao vivo depende de uma publicação válida das abas de origem. O navegador em nuvem disponibilizado não oferece emulação de viewport móvel. Esses dois pontos mantêm o aceite geral em aberto.

@@ -628,7 +628,7 @@ function desenharHistoricoAR(canvas,nome,serie,unidade,meta,limites={},rotuloMet
     :fmtValor(v,unidade);
   const fim=serie.findLastIndex(Number.isFinite)+1;
   const meses=MESES.slice(0,fim);
-  const datasets=[{label:nome,data:serie.slice(0,fim),borderColor:'#8abce4',backgroundColor:'#8abce4',borderWidth:2.3,tension:.25,cubicInterpolationMode:'monotone',spanGaps:false,pointRadius:serie.slice(0,fim).map((v,i)=>i===fim-1?4:2.5),pointBackgroundColor:serie.slice(0,fim).map((v,i)=>i===fim-1?'#e6ae79':'#8abce4'),pointHoverRadius:5}];
+  const datasets=[{label:nome,data:serie.slice(0,fim),borderColor:'#8abce4',backgroundColor:'#8abce4',borderWidth:2.3,tension:.25,cubicInterpolationMode:'monotone',spanGaps:false,pointRadius:serie.slice(0,fim).map((v,i)=>i===fim-1?4:2.5),pointBackgroundColor:serie.slice(0,fim).map((v,i)=>i===fim-1?'#dceafa':'#8abce4'),pointHoverRadius:5}];
   if(Number.isFinite(meta))datasets.push({label:rotuloMeta+' '+formatar(meta),data:meses.map(()=>meta),borderColor:'#e6ae79',backgroundColor:'#e6ae79',hubReferencia:true,borderWidth:1.5,borderDash:[5,5],pointRadius:0});
   E06_CHART=new Chart(canvas,{type:'line',data:{labels:meses,datasets},plugins:[HUBChartLabels.criar(formatar,{referenceLabel:true,referenceColor:'#e6ae79'})],options:{
     responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
@@ -649,8 +649,8 @@ function mostrarHistoricoIndicador(dialog,codigo){
     button.setAttribute('aria-pressed',String(selected));
   });
   if(!temSerie)return;
-  historico.querySelector('.e06HistoryInfo').innerHTML=arCabecalhoGrafico(d.indicador,d.atual,d.unidade,d.meta,'Acumulado oficial','Meta anual',/menor/i.test(d.sentido)?d.atual<=d.meta:d.atual>=d.meta);
-  const referencia=d.volumeLinear&&Number.isFinite(d.meta)?d.meta/MESES.length:d.meta;
+  historico.querySelector('.e06HistoryInfo').innerHTML=arCabecalhoGrafico(d.indicador,d.atual,d.unidade,d.meta,d.volumeLinear||d.tipoAcumulado==='SOMA'||d.tipoAcumulado.includes('MÉDIA')?'Acumulado oficial':'Resultado oficial','Meta anual',maiorMelhor(d.sentido)?d.atual>=d.meta:d.atual<=d.meta);
+  const referencia=d.volumeLinear&&Number.isFinite(d.meta)?d.meta/MESES.length:isPercent(d.unidade)?d.meta:null;
   desenharHistoricoAR(historico.querySelector('canvas'),d.indicador,d.serie,d.unidade,referencia,{},d.volumeLinear?"Ritmo mensal da meta":"Meta anual");
 }
 function renderHistoricoIndicadores(itens){

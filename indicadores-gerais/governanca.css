@@ -175,3 +175,19 @@
 }
 
 .scoreValue,.indValue,.statusTileValue,.priorityMetric,.governancaDialog .detailBox b{font-variant-numeric:tabular-nums}
+
+/* 01/12/2026 | Refinamento visual aprovado: 11.1–11.7 */
+.executiveHero{background:var(--painel);border-radius:16px;padding:24px}.executiveHero:before{content:none}
+.scoreValue{font-size:clamp(26px,2.4vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.12}
+.scoreLabel,.contextLabel,.sectionEyebrow,.readoutLabel,.movementTitle,.axisTrend,.drawerKicker{font-weight:600;letter-spacing:normal;text-transform:none}
+.scoreLabel{font-size:12px}.scoreItem{padding:18px 16px}
+.executiveReadout{grid-template-columns:1fr;gap:0;margin-top:18px}.readoutMarker{display:none}.readoutLabel{color:#8cc8f9}.executiveReadout h2{font-size:17px;font-weight:650}
+.managementSection,.allIndicatorsShell,.decisionPanel{border-radius:14px;box-shadow:none;padding:20px}
+.axisName,.priorityName,.movementItem b,.axisDrillName{font-weight:650}
+.statusTile{background:transparent;box-shadow:none;border-radius:8px;min-height:58px}.statusTile:before{content:none}.statusTileValue{font-weight:700;font-variant-numeric:tabular-nums}.statusTileLabel{font-weight:600;text-transform:none;letter-spacing:normal;font-size:11px}
+.statusTileButton:not(:disabled):hover,.statusTileButton.active{transform:none;box-shadow:none;background:rgba(91,155,213,.08)}
+.axisDrillCard,.indCard{background:transparent;border-radius:10px;box-shadow:none}.axisDrillCard:hover,.indCard:hover{transform:none}.axisDrillMetric,.indValue{font-weight:700;font-variant-numeric:tabular-nums}.indValue{font-size:clamp(23px,2vw,30px);margin:12px 0 6px}.indAction,.axisDrillAction,.tag{font-weight:600;letter-spacing:normal;text-transform:none}.indCard{min-height:150px}
+.detailBox,.monthCell{border-radius:8px;background:transparent}.priorityMetric b,.detailBox b{font-variant-numeric:tabular-nums}
+.statusTileButton:focus-visible,.axisDrillCard:focus-visible,.indCard:focus-visible,.priorityRow:focus-visible{outline:2px solid #8cc8f9;outline-offset:2px}
+.movementList{grid-template-rows:repeat(3,minmax(84px,auto))}.movementItem{height:auto;min-height:84px}
+@media(max-width:760px){.executiveHero,.managementSection,.allIndicatorsShell,.decisionPanel{padding:16px}.scoreItem{padding:14px 10px}.scoreValue{font-size:26px}.movementItem{min-height:0}.statusTileLabel{font-size:10px;white-space:normal}}

@@ -1,0 +1,43 @@
+# Continuidade da homologação do HUB COMLURB
+Registro de transferência para ChatGPT Work | 01/12/2026
+
+## Objetivo e escopo
+Homologar visualmente e funcionalmente as páginas publicadas em https://urbanflowrio.github.io/COMLURB/ usando navegador, comparando desktop e celular, capturando antes/depois, verificando console, gráficos, rótulos, filtros, abas, pop-ups, mapas, navegação e consistência dos resultados. Corrigir somente divergências do escopo aprovado, com commits por módulo e nova verificação após publicação.
+
+## Referências vinculantes
+- PADRAO_IDENTIDADE_VISUAL.md (itens 11.1 a 11.7 aprovados em 01/12/2026)
+- PADRAO_GOVERNANCA_DADOS.md
+- MATRIZ_OFICIAL_MODULOS.md
+- GUIA_OPERACIONAL.md
+- boletim-executivo/METODOLOGIA-E-PADRAO.md
+- pessoas/README.md
+- documentação específica de cada módulo
+
+## Decisões aprovadas
+Sete padrões: indicadores principais, comparativos de desempenho, evolução temporal, barras, insights estratégicos, tabelas analíticas e informações metodológicas. Aparência elegante, compacta, azul-marinho; hierarquia moderada; sem ícones decorativos, sombras ou caixas excessivas. Séries suaves sem extrapolação, rótulos legíveis, última competência destacada de forma neutra quando não há meta, grade discreta, acumulado oficial e meta quando aplicáveis; janela móvel de 13 meses quando pertinente. Não presumir metas. Preservar lacunas. Barras predominantemente neutras, sem classificar menor utilização como negativa sem critério. Insights relevantes, sem duplicação. Tabelas alinhadas, divisórias discretas; informações metodológicas acessíveis por foco e interação. Linguagem humana, sem travessões decorativos. Preservar Home, navegação, filtros, mapas, interatividade e modelos aprovados, inclusive Modelo 14 do AR no boletim. A aprovação visual não autoriza os demais pontos da consolidação.
+
+Total de garis = efetivos + temporários, discriminados. Restrição entre efetivos mantém denominador de efetivos. Não inferir valores suprimidos. Meta inviável somente com impossibilidade matemática comprovada, sem interferir na apuração oficial do bônus. Acompanhar resultados oficiais de performance quando método de acumulação não comprovado; E06 refere-se à remoção em logradouro, não Remoção Gratuita, e exige 12/12 regiões sem compensação.
+
+## Situação e commits verificados na conversa anterior
+- Componentes compartilhados: 7f3957b5f28df4bae003c6bd8640ec9bb9502ffc; rótulos 95038348463ebd06602033d2185468b530c06771.
+- DTE: cadc3a0a4e4dd78db0be46af4595edabcac20b79; históricos e frota 43b3537e483438ea2b4416447874e2ee5263f1e8.
+- AR: bf23e3dfcb2e640e9f9e778a62808a49caf236ce; composição histórica 3945df1418d44703d7779972b164967515481b19; referências 2fbcf50a73b0f406dbdcaa884e90276115398d05.
+- Governança: ef9a382eb644b929d429dd1eed909659f7f826a2; histórico 9c1690241024b755a97ff1b289f910d7eff21f66 e b3b22782016c04d270e76b70c93f9669784f7246.
+- Pessoas: 7bd4ab39baeba9e50e3efededf732443a251b120, daa6f429bfad1406049eb433a00f29f97f5935ef, 58a9b97036d065a25dca022f7df8388567605b8b.
+- Boletim: composição de garis c6ea84358b9ce934bbb6a85785b0e8142986698a.
+- Financeiro: 74c590dc7034182f4975114e8e82579ac94c2f9e; versão CSS 0465fa921ed85f24e1dce847da42891603f012ab.
+- Chamados: 76eb15cafcd896e30f5596c5e334d4bd9eb9b00a.
+- Ouvidorias: 50e3e146a5daa70a7502edeb530e3ab135004ef1.
+- IPL: a5fb7cea4fb1e243ea9ab6bf6189ad71a6f83eea.
+- Território: c0ff81e50f3764c3200243f2843e6c02cf09069b.
+
+A publicação da versão 0465fa9 foi confirmada pelo GitHub Actions em 01/12/2026 às 15h43 BRT (run 46717845322). Testes estáticos: scripts examinados de 15 arquivos sem erros de sintaxe e HTML examinado sem IDs estáticos duplicados. JavaScript financeiro não foi testado. Não houve homologação de execução no navegador. Conferir o HEAD atual antes de atuar; commits acima são referências históricas, não obrigação de reverter versões novas.
+
+## Conciliação de pessoal
+Referência publicada de 26/10/2026: quadro 18.513; efetivos garis 11.819; temporários garis 962; total 12.781; restrição entre efetivos 4.055. Pessoas e snapshot do boletim conciliados nessa referência. Nova SIPE de dezembro pendente de incorporação na última verificação; não reutilizar esses números como dezembro. Conferir também o gerador/snapshot para que futuras atualizações preservem a composição e não revertam o ajuste.
+
+## Pendências prioritárias
+Homologação visual de todos os módulos, inclusive Home e páginas internas de 1746; testes de responsividade, execução, filtros e interatividade; verificação de rótulos e referências nos gráficos, barras, insights, tabelas e acesso metodológico; conciliação entre módulos; teste JS financeiro. Não tratar alteração parcial de CSS como atendimento integral ao modelo aprovado. Confirmar se a versão atual já incorpora a SIPE nova, sem sobrescrever dados mais recentes. Nomenclaturas e propostas estruturais/metodológicas não autorizadas permanecem pendentes.
+
+## Entrega
+Relatório por módulo e por padrão 11.1–11.7: evidência, teste, resultado, correção, commit e pendência. Capturas antes/depois quando pertinente. Informar limitações reais e não declarar homologação sem renderização e teste efetivos.

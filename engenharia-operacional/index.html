@@ -2062,8 +2062,6 @@ function fleetLabel(code){
 }
 function fleetDateKey(v){
   const s=String(v??"").trim();
-  const abreviado=execLabelToKey(parseDateLabel(s));
-  if(abreviado)return abreviado;
   let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if(m){
     const first=Number(m[1]);
@@ -2073,6 +2071,8 @@ function fleetDateKey(v){
     if(m[3]==="2026" && first>=21 && first<=26) return `20${m[1]}-${month}`;
     return `${m[3]}-${month}`;
   }
+  const abreviado=execLabelToKey(parseDateLabel(s));
+  if(abreviado)return abreviado;
   m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if(m) return `${m[1]}-${String(m[2]).padStart(2,"0")}`;
   m=s.match(/^(\d{1,2})\/(\d{4})$/);

@@ -395,13 +395,18 @@ function renderTrend(){
   const serie=serieOficial(),entry=entradaOficialAtual(),meta=metaOficialEntry(entry),canvas=$('trendChart');
   if(!serie.length){if(trendChart){trendChart.destroy();trendChart=null}$('trendFoot').innerHTML='<div class="status">Sem série oficial válida para o recorte.</div>';return}
   if(trendChart)trendChart.destroy();
-  const valores=serie.map(x=>x.media);
-  const refs=meta!==null?[...valores,meta]:valores;
+  const notasPorMes=new Map(serie.map(x=>[x.mes,x.media]));
+  const primeiroMes=MESES_SARC.indexOf(serie[0].mes);
+  const ultimoMes=MESES_SARC.indexOf(serie.at(-1).mes);
+  const meses=MESES_SARC.slice(primeiroMes,ultimoMes+1);
+  const valores=meses.map(mes=>notasPorMes.get(mes)??null);
+  const refs=serie.map(x=>x.media);
+  if(meta!==null)refs.push(meta);
   const minSerie=Math.min(...refs),maxSerie=Math.max(...refs);
   const yMin=Math.max(0,Math.floor((minSerie-5)/5)*5),yMax=Math.min(100,Math.ceil((maxSerie+5)/5)*5);
-  const datasets=[{label:'IPL oficial SARC',data:valores,borderColor:'#6da5d8',backgroundColor:'rgba(109,165,216,.14)',tension:.28,fill:true,pointRadius:4,pointHoverRadius:6}];
-  if(meta!==null)datasets.push({label:`Meta ${fmt(meta)}%`,data:serie.map(()=>meta),borderColor:'#e87535',borderDash:[7,6],pointRadius:0});
-  trendChart=new Chart(canvas,{type:'line',data:{labels:serie.map(x=>x.mes),datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#c5d5e8',boxWidth:11,font:{weight:'700'}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)}%`}}},scales:{x:{ticks:{color:'#9fb0c7',font:{weight:'700'}},grid:{color:'rgba(255,255,255,.055)'}},y:{min:yMin,max:yMax,ticks:{color:'#9fb0c7',callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.055)'}}}}});
+  const datasets=[{label:'IPL oficial SARC',data:valores,borderColor:'#6da5d8',backgroundColor:'rgba(109,165,216,.14)',tension:.28,cubicInterpolationMode:'monotone',spanGaps:false,fill:true,pointRadius:meses.map((_,index)=>index===meses.length-1?6:3),pointHoverRadius:7}];
+  if(meta!==null)datasets.push({label:`Meta ${fmt(meta)}%`,data:meses.map(()=>meta),borderColor:'#e87535',borderDash:[7,6],pointRadius:0});
+  trendChart=new Chart(canvas,{type:'line',data:{labels:meses,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#c5d5e8',boxWidth:11,font:{weight:'700'}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)}%`}}},scales:{x:{ticks:{color:'#9fb0c7',font:{weight:'700'}},grid:{color:'rgba(255,255,255,.055)'}},y:{min:yMin,max:yMax,ticks:{color:'#9fb0c7',callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.055)'}}}}});
   const first=serie[0],last=serie[serie.length-1],best=serie.slice().sort((a,b)=>b.media-a.media)[0],worst=serie.slice().sort((a,b)=>a.media-b.media)[0],delta=last.media-first.media;
   $('trendFoot').innerHTML=`<div class="tf"><span>Δ período</span><b class="${delta>=0?'good':'bad'}">${delta>=0?'+':''}${fmt(delta)} p.p.</b></div><div class="tf"><span>Maior resultado</span><b>${best.mes} · ${fmt(best.media)}%</b></div><div class="tf"><span>Menor resultado</span><b>${worst.mes} · ${fmt(worst.media)}%</b></div><div class="tf"><span>Meta oficial</span><b>${meta!==null?fmt(meta)+'%':'N/D'}</b></div>`;
 }

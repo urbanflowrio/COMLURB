@@ -1785,9 +1785,16 @@ async function renderClimaChorume(meses, chorume){
   const end=isoDate(last.year,last.month,lastDay(last.year,last.month));
   const inmetUrl='https://portal.inmet.gov.br/dadoshistoricos';
   try{
+    const temDadosNaJanela=fonte=>valid.some(mes=>Number.isFinite(fonte.monthly[mes.key]));
     let rain;
-    try{ rain=await fetchRainINMET(start,end); }
-    catch(e){ rain=await fetchRainOpenMeteo(start,end); }
+    try{
+      rain=await fetchRainINMET(start,end);
+      if(!temDadosNaJanela(rain))throw new Error('INMET sem medições válidas no período');
+    }catch(err){
+      console.warn('Precipitação INMET:',err.message);
+      rain=await fetchRainOpenMeteo(start,end);
+      if(!temDadosNaJanela(rain))throw new Error('Open-Meteo sem medições válidas no período');
+    }
     const chuva=parsed.map(p=>p&&Number.isFinite(rain.monthly[p.key])?Number(rain.monthly[p.key].toFixed(1)):null);
     if(status) status.textContent=rain.source;
 

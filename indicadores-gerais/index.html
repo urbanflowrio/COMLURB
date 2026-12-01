@@ -8,10 +8,10 @@
   <meta http-equiv="Expires" content="0">
   <title>Governança Corporativa · HUB COMLURB</title>
   <link rel="stylesheet" href="../assets/css/hub-premium.css?v=20260817-v24">
-  <link rel="stylesheet" href="governanca.css?v=20261201-v27">
+  <link rel="stylesheet" href="governanca.css?v=20261201-v28">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-  <script src="../assets/components/hub-chart-labels.js?v=1"></script>
+  <script src="../assets/components/hub-chart-labels.js?v=2"></script>
   <script src="../assets/components/hub-utils.js?v=20260817-v24"></script>
   <script src="../assets/components/hub-layout.js?v=20260817-v24"></script>
   <script src="../assets/components/hub-cards.js?v=20260817-v24"></script>
@@ -143,14 +143,14 @@
       <div class="detailGrid" id="drawerDetails"></div>
       <section class="fichaHistorico" aria-labelledby="fichaHistoricoTitulo">
         <h3 id="fichaHistoricoTitulo">Evolução mensal</h3>
-        <div class="fichaChart" id="drawerChartWrap"><canvas id="drawerChart" role="img" aria-label="Evolução mensal do indicador"></canvas></div>
-        <p id="drawerChartEmpty" class="emptyState" hidden></p>
+        <div id="drawerChartHeadline"></div><div class="fichaChart" id="drawerChartWrap"><canvas id="drawerChart" role="img" aria-label="Evolução mensal do indicador"></canvas></div>
+        <p id="drawerChartNote" class="govChartNote">Resultados mensais. O resultado acumulado é apresentado separadamente.</p><p id="drawerChartEmpty" class="emptyState" hidden></p>
         <details id="drawerCycles"><summary>Valores mês a mês</summary><div id="drawerMonths"></div></details>
       </section>
       <div class="fichaCriterio" id="drawerCriterio"></div>
     </div>
   </dialog>
 
-  <script src="app.js?v=20261123-v29"></script>
+  <script src="app.js?v=20261201-v30"></script>
 </body>
 </html>

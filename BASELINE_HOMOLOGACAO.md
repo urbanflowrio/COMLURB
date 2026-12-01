@@ -178,3 +178,7 @@ As fontes públicas da frota foram retestadas em produção. Coleta domiciliar e
 Os arquivos de contingência vigentes no repositório foram conciliados com as abas oficiais de Utilização da Frota, aplicando a regra do painel para competências codificadas e registros com capacidade positiva. As 912 linhas de coleta domiciliar e as 547 linhas válidas de coleta seletiva conferiram por competência, gerência, tipo de veículo, superintendência, peso e capacidade. O commit `0c82188` versiona os dois scripts de contingência para evitar o reaproveitamento de cópias anteriores no navegador. Os endpoints públicos continuam retornando 404 nesta rodada.
 
 A tentativa de validação móvel independente em cópia local do código também ficou bloqueada. O pacote de testes estava disponível, mas os executáveis do Chromium do ambiente estavam ausentes. A homologação móvel continua pendente.
+
+### Reteste da contingência publicada
+
+O HTML publicado na URL versionada confirmou a presença das duas referências de scripts do commit `0c82188`. Ainda assim, o console registrou 427 linhas de coleta seletiva, contra 547 linhas válidas conciliadas na cópia do repositório. Para domiciliar, a contagem de 912 linhas coincidiu. A divergência de 120 linhas da seletiva impede o aceite da contingência em produção. A consulta direta ao conteúdo do script publicado foi bloqueada pelo cliente do navegador, portanto não foi possível confirmar se a divergência provém dos arquivos servidos ou da sua execução. Ambos os endpoints públicos retornaram HTTP 404. A validação móvel permanece aberta.

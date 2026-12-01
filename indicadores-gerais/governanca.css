@@ -191,3 +191,5 @@
 .statusTileButton:focus-visible,.axisDrillCard:focus-visible,.indCard:focus-visible,.priorityRow:focus-visible{outline:2px solid #8cc8f9;outline-offset:2px}
 .movementList{grid-template-rows:repeat(3,minmax(84px,auto))}.movementItem{height:auto;min-height:84px}
 @media(max-width:760px){.executiveHero,.managementSection,.allIndicatorsShell,.decisionPanel{padding:16px}.scoreItem{padding:14px 10px}.scoreValue{font-size:26px}.movementItem{min-height:0}.statusTileLabel{font-size:10px;white-space:normal}}
+
+#drawerChartHeadline h4{font-size:13px;color:#8cc8f9;margin:0 0 12px;font-weight:650}.govChartHeadline,.govChartHeadline>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.govChartHeadline{justify-content:space-between;margin-bottom:12px}.govChartHeadline strong{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}.govChartHeadline span,.govChartNote{font-size:12px;color:#b3c6dd}.govChartGood{color:#79cbb0}.govChartAttention{color:#e6ae79}.govChartNote{margin:12px 0 0;line-height:1.5}.fichaChart{height:270px}@media(max-width:620px){.fichaChart{height:235px}}

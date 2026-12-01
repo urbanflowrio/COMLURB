@@ -696,7 +696,10 @@ function processar(){
       periodicidade:String(get(r,["Periodicidade"],"Mensal")).trim()
     };
     const linha=encontrarGeral(d,map.get(codigo));
-    if(codigo==="E06")d.indicador="Remoção de resíduos em logradouro no prazo, por subprefeitura";
+    if(codigo==="E06")d.indicador="Performance de Atendimento de Remoção de Resíduos em Logradouro";
+    if(codigo==="E04")d.indicador="Performance de Atendimento de Poda de Árvores";
+    if(codigo==="C03")d.indicador="Produção de Manejo Arbóreo";
+    if(codigo==="C04")d.indicador="Recebimento de RCC no Aterro de Gericinó";
     if(codigo==="E07")d.indicador="Satisfação com o atendimento";
     const usaLinha=codigo==="E01"||!d.atualRaw;
     d.mesReferencia=competenciaAR(usaLinha?linha:r,usaLinha);
@@ -1090,7 +1093,7 @@ function renderIndicadores(){
               ?`A base lista ${d.e06Total} regiões; a meta prevê 12`:pendente?"Validação pendente":
               ritmo||(d.volumeLinear?"Sem referência para o período":d.statusDisplay==="Crítico"?"Fora da meta":d.statusDisplay);
             const regionalCompleta=d.codigo==="E06"&&d.e06Total===12&&d.mesReferencia&&!pendente;
-            const situacaoFinal=regionalCompleta?(d.e06Conformes===12?"Meta atingida":"Meta ainda não atingida"):situacao;
+            const situacaoFinal=regionalCompleta?(d.e06Conformes===12?"Meta atingida no acumulado":d.mesReferencia===12?"Meta não atingida":"Meta ainda não atingida"):(!pendente&&d.codigo==="E04"&&Number.isFinite(d.atual)&&Number.isFinite(d.meta)&&d.atual<d.meta?(d.mesReferencia===12?"Meta não atingida":"Meta ainda não atingida"):situacao);
             const restanteRegional=regionalCompleta&&d.e06Conformes<12?12-d.e06Conformes:0;
             const podeComparar=!d.volumeLinear&&d.codigo!=="E06"&&!pendente&&Number.isFinite(d.atual)&&Number.isFinite(d.meta);
             const diferenca=podeComparar?(maiorMelhor(d.sentido)?d.meta-d.atual:d.atual-d.meta):0;
@@ -1105,6 +1108,7 @@ function renderIndicadores(){
                 ${restanteRegional?`<span>${restanteRegional===1?"Falta 1 subprefeitura":`Faltam ${restanteRegional} subprefeituras`}</span>`:""}
                 ${falta?`<span>${maiorMelhor(d.sentido)?"Abaixo da meta em":"Acima do limite em"} ${esc(falta)}</span>`:""}
                 ${d.volumeLinear&&resultado&&d.meta>d.atual?`<span>Faltam ${esc(fmtValor(d.meta-d.atual,d.unidade))} até dezembro</span>`:""}
+                ${d.volumeLinear&&!pendente&&Number.isInteger(d.mesReferencia)&&d.mesReferencia>=1&&d.mesReferencia<12&&Number.isFinite(d.atual)&&Number.isFinite(d.meta)?`<span>Média mensal: ${esc(fmtValor(d.atual/d.mesReferencia,d.unidade))}</span><span>Necessário por mês até dezembro: ${esc(fmtValor(Math.max(0,d.meta-d.atual)/(12-d.mesReferencia),d.unidade))}</span>`:""}
               </div>
               <span class="tag ${esc(classe)}">${esc(situacaoFinal)}</span>
             </div>`;

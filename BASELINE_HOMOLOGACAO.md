@@ -76,7 +76,7 @@ Primeira rodada no Chrome em nuvem, desktop 1363 × 936. Foram abertas 15 págin
 
 | Módulo | Evidência e correção | Pendência |
 |---|---|---|
-| Home | 11 destinos abertos. Remoção da numeração decorativa dos eixos e da instrução redundante; título do 1746 ajustado. Commit `484dabe9`, renderizado via URL versionada. | URL canônica ainda servia a versão anterior na última comparação. Validar cache e celular. |
+| Home | 11 destinos abertos. Remoção da numeração decorativa dos eixos e da instrução redundante; título do 1746 ajustado. Commit `484dabe9`, renderizado via URL versionada. | URL canônica confirmada na verificação seguinte. Validar celular. |
 | Operação Urbana | Aba de frota e abertura do histórico confirmadas. Fontes CSV/JSONP de coleta domiciliar e seletiva falharam na sessão; os snapshots locais carregaram. | Conciliação das fontes ao vivo e validação dos demais gráficos e abas. |
 | Acordo de Resultados | Critérios e gráfico de Praças abriram. A referência de 12 subprefeituras apareceu no painel. | Validar demais cenários, cálculo de viabilidade e apuração oficial de bônus. |
 | Governança Corporativa | Lista de indicadores expandida. Resumo mostrou 5 avaliados, 3 dentro da meta e 2 críticos. | Testar os detalhes, históricos e sua paridade com o Boletim. |
@@ -110,6 +110,8 @@ A aba **Aprovação do histórico**, na planilha **Auditoria HUB 1746 - 2026-10*
 - **Território Operacional.** As camadas Gerências DSU, Bairros DLU e Unidades COMLURB renderizaram mapa. O filtro de diretoria mudou para DLU e a limpeza retornou a Todos.
 - **Pessoas.** As sete abas responderam ao acionamento por Enter e refletiram seleção em `aria-selected`.
 - **1746.** As abas territoriais de Chamados e Ouvidorias renderizaram feições e tiles. O zoom e a troca para outubro responderam. Limpar filtros permaneceu desabilitado no estado sem filtro adicional.
+- **Acordo de Resultados.** Os critérios de Poda e Remoção de Resíduos em Logradouro abriram por Enter. Ambos distinguiram valores mensais de acumulado oficial. Remoção manteve a referência de 12/12 subprefeituras. A ressalva de Poda ainda sinaliza escala de satisfação sem homologação (0,036 frente à meta de nota 4,5).
+- **Governança Corporativa.** Explorar indicadores respondeu a Enter e atualizou `aria-expanded` para `true`.
 - **Operação Urbana.** As abas Destinação e Biogás, Coleta Seletiva, Equipamentos e Infraestrutura e Resumo Executivo responderam. O gráfico em canvas do Resumo Executivo foi observado. A conferência de todos os gráficos das abas segue pendente.
 
-O endereço canônico da Home ainda mostrou a versão anterior. As revisões de interface permanecem verificadas no endereço versionado. A sessão de navegador disponível não permitiu executar o teste móvel pretendido. A homologação visual integral permanece pendente.
+A primeira abertura do endereço canônico da Home ainda mostrou a versão anterior. Uma verificação posterior confirmou a versão revisada em `/COMLURB/` e `/COMLURB/index.html`, com os 11 destinos mantidos. A sessão de navegador disponível não permitiu executar o teste móvel pretendido. A homologação visual integral permanece pendente.

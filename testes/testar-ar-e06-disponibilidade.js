@@ -28,3 +28,20 @@ for(const kind of ["missing","stale","duplicate","dlu","badmeta","empty"]){
 for(const kind of ["all","aggregate"]){const d=JSON.parse(run(kind));assert.equal(d.atual,100,kind);assert.equal(d.statusCenario,"Dentro da Meta",kind);}
 for(const kind of ["below","zero"]){const d=JSON.parse(run(kind));assert.equal(d.e06Conformes,11,kind);assert.equal(d.statusCenario,"Crítico",kind);assert.equal(d.e06Completa,true,kind);}
 console.log("E06: 10 cenários aprovados");
+
+const script=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).find(x=>x.trim());
+const runBonus=new Function("HUB","document","k",script+`
+const lista=["E01","E02","E03","E04","E05","E06","E07","E08","C01","C02","C03","C04","P01"].map(codigo=>({codigo,grupo:codigo[0]==="E"?"Estratégica":codigo[0]==="C"?"Condicionada":"Performance",statusCenario:k.includes(codigo)?"Dentro da Meta":"Sem dado",indicador:codigo}));return calcularBonificacao(lista);`);
+const cases=[
+ [[],[0,0,0]],
+ [["E01","E02"],[1,0,0]],
+ [["E01","E02","E03"],[2,0,20]],
+ [["E01","E02","E03","E04","E05","C01","C02","C03","C04"],[3,3,66]],
+ [["E01","E02","E03","E04","E05","E06","E07","E08","C01","C02","C03","C04"],[5,3,80]]
+];
+for(const [k,expected] of cases){
+ const b=runBonus({sources:{fonte:()=>({url:""})}},{addEventListener:()=>{}},k);
+ assert.equal(b.totalEstrategicas,5);
+ assert.deepEqual([b.metasEstrategicasAtingidas,b.metasCondicionadasAtingidas,b.bonusTotal],expected);
+}
+console.log("Premiação: 5 cenários aprovados");

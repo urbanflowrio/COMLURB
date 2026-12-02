@@ -8,6 +8,7 @@ Central de inteligência operacional do Gabinete da Presidência da COMLURB. Coo
 
 - [Catálogo oficial](MODULE_CATALOG.md): destinos da Home e acesso direto.
 - [Matriz de módulos](MATRIZ_OFICIAL_MODULOS.md): fontes, competências e responsabilidades.
+- [Dicionário de indicadores](DICIONARIO_INDICADORES.md): inventário inicial de regras e lacunas, sem substituir fontes oficiais.
 - [Governança de dados](PADRAO_GOVERNANCA_DADOS.md): origem, qualidade, fechamento, precisão e metas.
 - [Identidade visual](PADRAO_IDENTIDADE_VISUAL.md): padrões 11.1 a 11.7.
 - [Baseline](BASELINE_HOMOLOGACAO.md): evidências de testes e encerramento geral de 02/12/2026.

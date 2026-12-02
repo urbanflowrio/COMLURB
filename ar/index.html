@@ -501,79 +501,67 @@ const E06_SUBPREF_FALLBACK_2026 = [
 ].map(s=>({...s,row:null,ok:s.acum>=s.meta}));
 function e06Subprefeituras(){
   const prefixo="performance de atendimento de remocao de residuos -";
+  const nomes=E06_SUBPREF_FALLBACK_2026.map(s=>s.nome);
+  const esperadas=new Map(nomes.map(nome=>[norm(nome),nome]));
+  const consolidada=r=>["","-"].includes(norm(get(r,["Superint.","Superintendência","Superint"])))&&
+    ["","-"].includes(norm(get(r,["Gerência","Gerencia"])));
+  const percentual=v=>{
+    const n=num(v);
+    if(n===null)return null;
+    // A aba geral registra percentuais em escala 0–100.
+    return n>=0&&n<=100?n/100:null;
+  };
   const candidatas=RAW.geral.filter(r=>{
     if(String(get(r,["Ano"])).trim()!=="2026")return false;
     const indicador=norm(get(r,["Indicador"]));
-    if(!indicador.startsWith(prefixo))return false;
-    const nome=indicador.slice(prefixo.length).trim();
-    // A linha “Subprefeituras” consolida as 12 regiões e não entra na apuração.
-    return nome!==""&&nome!=="subprefeituras";
+    return indicador.startsWith(prefixo)&&esperadas.has(indicador.slice(prefixo.length).trim());
   });
-
-  function serie(diretoria){
-    const grupos=new Map();
-    for(const row of candidatas.filter(r=>norm(get(r,["Diretoria"]))===diretoria)){
-      const nome=String(get(row,["Indicador"])).replace(/^.*?\s-\s/i,"").trim();
-      const vals=MESES.map(m=>calcValue(get(row,[m]),"%"));
-      const acum=calcValue(get(row,["Acumulado"]),"%"),meta=calcValue(get(row,["Meta"]),"%");
-      const mes=vals.reduce((n,v,i)=>v===null?n:i+1,0);
-      if(!mes||acum===null||meta===null)continue;
-      const k=norm(nome);
-      if(!grupos.has(k))grupos.set(k,[]);
-      grupos.get(k).push({nome,row,vals,acum,meta,mes,ok:acum>=meta});
-    }
-    const inteiro=n=>Math.abs(n*100-Math.round(n*100))<1e-8;
-    const equiv=(a,b)=>Math.abs(a-b)<1e-9||
-      (inteiro(a)&&Math.round(b*100)===Math.round(a*100))||
-      (inteiro(b)&&Math.round(a*100)===Math.round(b*100));
-    return [...grupos.values()].flatMap(g=>{
-      g.sort((a,b)=>b.mes-a.mes||Number(inteiro(a.acum))-Number(inteiro(b.acum)));
-      const s=g[0];
-      return g.filter(x=>x.mes===s.mes).every(x=>x.meta===s.meta&&x.ok===s.ok&&equiv(x.acum,s.acum)&&equiv(x.vals[s.mes-1],s.vals[s.mes-1]))?[s]:[];
-    });
-  }
-  const oficial=serie("comlurb"),dlu=serie("dlu");
-  const periodo=s=>s.length===12&&s.every(x=>x.mes===s[0].mes)?s[0].mes:0;
-  const fonte=periodo(dlu)>periodo(oficial)&&oficial.every(o=>dlu.some(d=>norm(o.nome)===norm(d.nome)))?dlu:oficial;
-  return fonte.sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+  const oficiais=candidatas.filter(r=>norm(get(r,["Diretoria"]))==="comlurb"&&consolidada(r));
+  const ultimaLinha=r=>MESES.reduce((n,m,i)=>percentual(get(r,[m]))===null?n:i+1,0);
+  // Competência observada nas séries regionais, inclusive DLU; DLU não substitui o consolidado.
+  const competencia=Math.max(0,...candidatas.filter(r=>["comlurb","dlu"].includes(norm(get(r,["Diretoria"])))).map(ultimaLinha));
+  return nomes.map(nome=>{
+    const rows=oficiais.filter(r=>norm(get(r,["Indicador"])).slice(prefixo.length).trim()===norm(nome));
+    const row=rows.length===1?rows[0]:null;
+    const vals=MESES.map(m=>percentual(get(row,[m])));
+    const mes=row?ultimaLinha(row):0;
+    const acum=percentual(get(row,["Acumulado"])),meta=percentual(get(row,["Meta"]));
+    const valido=!!row&&competencia>0&&mes===competencia&&acum!==null&&meta!==null&&meta>0;
+    const motivo=rows.length>1?"Registros consolidados duplicados":!row?"Sem série consolidada":
+      mes!==competencia?"Competência desatualizada":acum===null||meta===null||meta===0?"Resultado ou meta indisponível":!competencia?"Sem competência":"";
+    return {nome,row,vals,acum,meta,mes,competencia,valido,motivo,ok:valido?acum>=meta:null};
+  }).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
 }
 function aplicarRegraE06(d){
   const subs=e06Subprefeituras();
-  if(!subs.length)return;
-  const avaliadas=subs.filter(s=>s.acum!==null);
+  const avaliadas=subs.filter(s=>s.valido);
   const conformes=avaliadas.filter(s=>s.ok).length;
-  const total=subs.length;
-  const pct=total?conformes/total*100:null;
+  const completa=subs.length===12&&avaliadas.length===12;
+  const pct=completa?conformes/12*100:null;
   d.e06Subs=subs;
+  d.e06Conformes=conformes;
+  d.e06Total=12;
+  d.e06Avaliadas=avaliadas.length;
+  d.e06Completa=completa;
+  d.mesReferencia=completa?subs[0].competencia:null;
   d.atual=pct;
   d.meta=100;
   d.metaProporcional=null;
   d.atingimento=pct===null?null:pct/100;
   d.atingimentoProporcional=false;
   d.unidade="%";
-  d.status=pct===100?"Dentro da Meta":pct!==null?"Crítico":"Sem dado";
-  d.statusDisplay=d.status;
+  d.status=completa?(conformes===12?"Dentro da Meta":"Crítico"):"Sem dado";
+  d.statusCenario=d.status;
+  d.statusDisplay=completa?d.status:"Apuração pendente";
   d.statusClass=tagClass(d.status);
-  d.e06Conformes=conformes;
-  d.e06Total=total;
-  d.mesReferencia=total===12?MESES.reduce((ultimo,_,i)=>subs.every(s=>s.vals[i]!=null)?i+1:ultimo,null):null;
-  if(total===12&&avaliadas.length===12&&d.mesReferencia>=10&&subs.every(s=>norm(get(s.row,["Diretoria"]))==="comlurb")){
-    // A pendência de outubro por falta das séries caiu após a atualização da aba geral.
-    if(/pendência out\/26:[\s\S]*12 séries regionais ausentes/i.test(d.pendencia||""))d.pendencia="";
+  if(completa&&/pendência out\/26:[\s\S]*12 séries regionais ausentes/i.test(d.pendencia||""))d.pendencia="";
+  if(!completa){
+    d.pendencia="Apuração regional pendente: "+avaliadas.length+" de 12 regiões com resultado consolidado válido na competência observada. "+subs.filter(s=>!s.valido).map(s=>s.nome+": "+s.motivo).join("; ")+".";
   }
-  if(subs.every(s=>norm(get(s.row,["Diretoria"]))==="dlu")){
-    d.pendencia="Resultado calculado pelas séries regionais da DLU. Registro no consolidado oficial pendente.";
-  }
-  if(total!==12||avaliadas.length!==12){
-    d.pendencia=d.pendencia||(total!==12
-      ?`A base lista ${total} regiões, mas a meta prevê 12. É preciso conferir quais entram na apuração.`
-      :`Só ${avaliadas.length} de 12 regiões têm resultado disponível.`);
-  }
-  // Tendência = comparação entre conformidade das subprefeituras no último mês e mês anterior.
-  const mesesComDados=MESES.map((m,i)=>({i,vals:subs.map(s=>s.vals[i]).filter(v=>v!==null)})).filter(x=>x.vals.length);
-  if(mesesComDados.length>=2){
-    const calc=x=>x.vals.filter(v=>v>=85).length/subs.length*100;
-    const a=calc(mesesComDados[mesesComDados.length-2]),b=calc(mesesComDados[mesesComDados.length-1]);
+  const mesesCompletos=MESES.map((_,i)=>i).filter(i=>completa&&subs.every(s=>Number.isFinite(s.vals[i])));
+  if(mesesCompletos.length>=2){
+    const calc=i=>subs.filter(s=>s.vals[i]>=s.meta).length;
+    const a=calc(mesesCompletos[mesesCompletos.length-2]),b=calc(mesesCompletos[mesesCompletos.length-1]);
     d.tendencia=b>a?"Favorável":b<a?"Desfavorável":"Estável";
     d.tendenciaClass=tendenciaClass(d.tendencia);
   }else{d.tendencia="Série curta";d.tendenciaClass="nd";}
@@ -588,15 +576,15 @@ function renderE06Drill(d){
   const subs=d.e06Subs||e06Subprefeituras();
 
   const conformes=subs.filter(s=>s.ok).length;
-  const abaixo=subs.filter(s=>!s.ok).length;
-  const vals=subs.map(s=>s.acum).filter(v=>v!==null);
+  const abaixo=subs.filter(s=>s.valido&&s.ok===false).length;
+  const vals=subs.filter(s=>s.valido).map(s=>s.acum);
   const menor=vals.length?Math.min(...vals):null;
-  const cards=subs.map((s,i)=>`<button class="subprefCard ${s.ok?'ok':'crit'}" data-e06-index="${i}" type="button"><div class="subprefCardTop"><span class="subprefName"><span class="subprefDot"></span>${esc(s.nome)}</span><span class="subprefVal">${esc(fmtValor(s.acum,'%'))}</span></div><div class="subprefMeta">Meta ≥ ${esc(fmtValor(s.meta,'%'))} · ${s.ok?'Dentro da meta':'Abaixo da meta'}</div></button>`).join('');
+  const cards=subs.map((s,i)=>`<button class="subprefCard ${!s.valido?'':s.ok?'ok':'crit'}" data-e06-index="${i}" type="button"><div class="subprefCardTop"><span class="subprefName"><span class="subprefDot"></span>${esc(s.nome)}</span><span class="subprefVal">${esc(fmtValor(s.valido?s.acum:null,'%'))}</span></div><div class="subprefMeta">Meta ≥ ${esc(fmtValor(s.meta,'%'))} · ${!s.valido?esc(s.motivo):s.ok?'Dentro da meta':'Abaixo da meta'}</div></button>`).join('');
   return `${subs.length?`<div class="e06Summary">
-      <div class="e06Mini"><small>Na meta</small><b>${conformes}/${subs.length}</b></div>
-      <div class="e06Mini"><small>Conformidade</small><b>${(conformes/subs.length*100).toFixed(1).replace('.',',')}%</b></div>
-      <div class="e06Mini"><small>Abaixo da meta</small><b>${abaixo}</b></div>
-      <div class="e06Mini"><small>Menor acumulado</small><b>${esc(fmtValor(menor,'%'))}</b></div>
+      <div class="e06Mini"><small>Na meta</small><b>${d.e06Completa?conformes+'/12':'Apuração pendente'}</b></div>
+      <div class="e06Mini"><small>Conformidade</small><b>${d.e06Completa?(conformes/12*100).toFixed(1).replace('.',',')+'%':'Sem dado'}</b></div>
+      <div class="e06Mini"><small>Abaixo da meta</small><b>${d.e06Completa?abaixo:'Sem dado'}</b></div>
+      <div class="e06Mini"><small>Menor acumulado</small><b>${esc(fmtValor(d.e06Completa?menor:null,'%'))}</b></div>
     </div>
     <div class="subprefGrid">${cards}</div>
     <div class="e06History" id="e06History"><div class="e06HistoryInfo" id="e06HistoryInfo" aria-live="polite"></div><div class="e06ChartWrap"><canvas id="e06HistoryChart"></canvas></div><p class="arChartNote">Resultados mensais. O acumulado oficial é apresentado separadamente.</p></div>`:'<p class="emptyBlock">Sem detalhamento por subprefeitura na fonte SARC.</p>'}`;
@@ -613,7 +601,7 @@ function showE06History(index){
   if(!box||!info)return;box.classList.add('open');
   const lastIdx=s.vals.reduce((acc,v,i)=>v!==null?i:acc,-1);
   const lastVal=lastIdx>=0?s.vals[lastIdx]:null;
-  info.innerHTML=arCabecalhoGrafico(s.nome,s.acum,'%',s.meta,'Acumulado oficial','Meta regional',s.acum>=s.meta);
+  info.innerHTML=arCabecalhoGrafico(s.nome,s.valido?s.acum:null,'%',s.meta,s.valido?'Acumulado oficial':'Apuração pendente','Meta regional',s.ok===true);
   desenharHistoricoAR(document.getElementById('e06HistoryChart'),s.nome,s.vals,'%',s.meta,{suggestedMin:.5,max:1});
 }
 function arCabecalhoGrafico(nome,atual,unidade,meta,rotuloAtual,rotuloMeta,ok){
@@ -809,7 +797,7 @@ function processar(){
     d.tendencia=tendenciaTexto(linha,d.unidade,d.sentido);
     d.tendenciaClass=tendenciaClass(d.tendencia);
     if(d.codigo==="E06")aplicarRegraE06(d);
-    if((codigo!=="E01"&&rawStatus==="Indisponível") || d.pendencia){
+    if((codigo!=="E01"&&codigo!=="E06"&&rawStatus==="Indisponível") || d.pendencia || (codigo==="E06"&&!d.e06Completa)){
       d.statusCenario="Sem dado";
     }
 
@@ -1110,11 +1098,11 @@ function renderIndicadores(){
             const ritmo=leituraRitmo(d);
             const periodo=d.mesReferencia?`${MESES[d.mesReferencia-1]}/2026`:"";
             const referencia=d.codigo==="E06"?"12 de 12 subprefeituras":d.codigo==="E08"?fmtValor(d.meta,d.unidade)+" pontos com três ciclos cada":fmtValor(d.meta,d.unidade);
-            const semResultado=d.codigo==="E07"?"Resultado ainda não validado":d.codigo==="E08"?"Execução ainda não comprovada":"Sem resultado registrado";
+            const semResultado=d.codigo==="E06"?`Apuração pendente (${d.e06Avaliadas??0}/12 regiões válidas)`:d.codigo==="E07"?"Resultado ainda não validado":d.codigo==="E08"?"Execução ainda não comprovada":"Sem resultado registrado";
             const situacao=!resultado?semResultado:d.codigo==="E06"&&d.e06Total&&d.e06Total!==12
               ?`A base lista ${d.e06Total} regiões; a meta prevê 12`:pendente?"Validação pendente":
               ritmo||(d.volumeLinear?"Sem referência para o período":d.statusDisplay==="Crítico"?"Fora da meta":d.statusDisplay);
-            const regionalCompleta=d.codigo==="E06"&&d.e06Total===12&&d.mesReferencia&&!pendente;
+            const regionalCompleta=d.codigo==="E06"&&d.e06Completa&&d.mesReferencia&&!pendente;
             const situacaoFinal=regionalCompleta?(d.e06Conformes===12?"Meta atingida no acumulado":d.mesReferencia===12?"Meta não atingida":"Meta ainda não atingida"):(!pendente&&d.codigo==="E04"&&Number.isFinite(d.atual)&&Number.isFinite(d.meta)&&d.atual<d.meta?(d.mesReferencia===12?"Meta não atingida":"Meta ainda não atingida"):situacao);
             const restanteRegional=regionalCompleta&&d.e06Conformes<12?12-d.e06Conformes:0;
             const podeComparar=!d.volumeLinear&&d.codigo!=="E06"&&!pendente&&Number.isFinite(d.atual)&&Number.isFinite(d.meta);

@@ -1,8 +1,8 @@
 # HUB COMLURB | Dicionário de indicadores — inventário inicial
 
-Versão 0.1, 02/12/2026. Referência de código: `a811280528de4c7f402668f11c1541efaf53bf08`.
+Versão 0.2, 02/12/2026. Complemento documental de conciliação SARC. Referência de código: `a811280528de4c7f402668f11c1541efaf53bf08`.
 
-Inventário documental de 50 registros prioritários, baseado nas evidências vinculadas. Não é catálogo integral nem homologação independente. Identificadores locais novos são chaves documentais, não códigos oficiais do AR/SARC ou códigos da matriz original de propostas. Nenhuma alteração de fórmula, fonte, interface ou aprovação metodológica nova. Nome de exibição deve ser confirmado na fonte para os registros descritivos.
+Inventário documental de 59 registros prioritários, baseado nas evidências vinculadas. Não é catálogo integral nem homologação independente. Identificadores locais novos são chaves documentais, não códigos oficiais do AR/SARC ou códigos da matriz original de propostas. Nenhuma alteração de fórmula, fonte, interface ou aprovação metodológica nova. Nome de exibição deve ser confirmado na fonte para os registros descritivos.
 
 ## Regras gerais
 
@@ -133,6 +133,22 @@ Evidência documental: [Revisão](territorial/REVISAO_TECNICA.md).
 | ID documental | Indicador | Conceito / regra | Unidade | Recorte / acumulação | Sentido | Módulos | Limite |
 |---|---|---|---|---|---|---|---|
 | TER-D001 | Unidades cadastradas | Contagem de unidades do cadastro canônico | unidades | Fotografia cadastral | Contextual | Território | Data de referência a formalizar |
+
+## Indicadores complementares SARC (conferência autenticada de outubro)
+
+Fonte: SARC geral, COMLURB consolidado. [Conciliação de 02/12](AUDITORIA_SARC_BASES_ESPECIALIZADAS_2026-12-02.md). Nomes e unidades conforme fonte; regras de acumulação abaixo descrevem o comportamento observado, não fórmulas de origem homologadas.
+
+| ID documental | Indicador | Conceito / regra | Unidade | Recorte / acumulação | Sentido | Módulos | Limite |
+|---|---|---|---|---|---|---|---|
+| SARC-001 | Solicitações 1746 | Resultado oficial linha 666 | registros | Mensal; acumulado coincide com média arredondada | Menor conforme fonte | Governança | Não equivale automaticamente a CID-D001 |
+| SARC-002 | Solicitações Ouvidoria | Resultado oficial linha 1296 | registros | Mensal; acumulado coincide com média arredondada | Menor conforme fonte | Governança | Não equivale a CID-D002; PCO e corte a conciliar |
+| SARC-003 | Empregados Afastados | Resultado oficial linha 471 | pessoas | Mensal; acumulado coincide com média arredondada | Menor conforme fonte | Governança | Não confundir com fotografia SIPE PES-006 |
+| SARC-004 | Absenteísmo | Resultado oficial linha 141; fórmula de origem a confirmar | % | Mensal e acumulado oficial | Menor conforme fonte | Governança | Não confundir com afastamento cadastral |
+| SARC-005 | Absenteísmo - Gerenciável | Resultado oficial linha 261; fórmula de origem a confirmar | % | Mensal e acumulado oficial | Menor conforme fonte | Governança, Boletim | Universo e denominador pendentes |
+| SARC-006 | Acidente de Trabalho – Típico | Resultado oficial linha 262 | registros | Mensal; acumulado coincide com soma | Menor conforme fonte | Governança, Boletim | Não inferir taxa |
+| SARC-007 | Acidente de Trabalho – Trajeto | Resultado oficial linha 465 | registros | Mensal; acumulado coincide com soma | Menor conforme fonte | Governança | Não somar com taxa |
+| SARC-008 | Taxa de Frequência de Acidentes | Resultado oficial linha 466 | % (cadastro SARC) | Mensal e acumulado oficial | Menor conforme fonte | Governança | Unidade e fórmula precisam confirmação |
+| SARC-009 | Taxa de Gravidade de Acidentes | Resultado oficial linha 469 | Num. (cadastro SARC) | Mensal e acumulado oficial | Menor conforme fonte | Governança | Acumulado zero com meses positivos; apuração a esclarecer |
 
 ## Pendências de auditoria e ampliação
 

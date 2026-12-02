@@ -37,3 +37,7 @@ Não substituir outubro pela SIPE de dezembro. Nenhuma mudança de código ou de
 ## Complemento: conciliação financeira autenticada
 
 A fonte de pagos foi localizada na Visão Geral 2026; os cinco totais financeiros coincidem com o Boletim. A diferença aritmética de R$ 2,07 existe na fonte, sem causa comprovada. Ver [relatório DAF](balanco-receita/AUDITORIA_DAF_2026-12-02.md). Este complemento supera a pendência de identificação da fonte, não a necessidade de validar eventual integração ao painel.
+
+## Complemento: leitura autenticada do SARC
+
+[Conciliação SARC × bases especializadas](AUDITORIA_SARC_BASES_ESPECIALIZADAS_2026-12-02.md): diferenças de outubro e totais Jan-Out confirmadas. A coluna Acumulado de solicitações e afastados coincide com média arredondada, não soma. Universo e corte ainda não comprovados; taxa de gravidade acumulada zero exige esclarecimento. Nenhuma retificação.

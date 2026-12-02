@@ -131,3 +131,7 @@ Reescrita integral do HTML e CSS da visão inicial (index.html, governanca.css).
 **Funções novas:** `renderHero`, `leituraExecutivaTexto` (substitui `renderSituacaoGeral`/`renderLeituraExecutiva`), `referenciaResumida`, `estrategicoRowHTML`, `renderVisaoEstrategica` (substitui `renderPainelEstrategico`/`grupoCardHTML`). `alertRowHTML` ganhou o parâmetro `lead` e passou a incluir referência de meta.
 
 **Preservado:** toda a lógica de negócio listada nas versões anteriores, incluindo `alertasOrdenados` sem exclusão por agenda estrutural — decisão confirmada nesta rodada.
+
+## Revisão de confiabilidade — 02/12/2026
+
+A regra de seleção acima é substituída pela exigência de uma única linha consolidada da diretoria selecionada; ausência ou duplicidade não autoriza fallback. Rótulos distinguem total oficial de volume, média mensal observada (coincidência aritmética, não fórmula homologada) e resultado oficial de natureza não comprovada. A soma de solicitações é apresentada separadamente; afastados não são somados. Gravidade zero com meses positivos recebe ressalva sem retificação. Proporcionalidade restrita à lista de volumes documentados, com série contínua e teste de soma. Sem resultado, meta ou sentido não são situações equivalentes. Testes dirigidos: 13 cenários aprovados com funções reais e motor compartilhado no runtime JavaScript. Não houve regressão geral, leitura nova integral da fonte nem teste visual. IPR fora do escopo de desenvolvimento.

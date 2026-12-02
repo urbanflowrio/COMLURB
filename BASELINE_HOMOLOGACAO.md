@@ -190,3 +190,7 @@ A divergência de volume foi reproduzida com as funções de produção e os arq
 ### Validação da frota no endereço oficial em 02/12/2026
 
 O endereço canônico do DTE carregou a correção do histórico da coleta seletiva. O console registrou 548 linhas brutas de contingência de seletiva (547 com capacidade positiva na conciliação) e 912 linhas de domiciliar. No detalhamento da seletiva, o navegador exibiu janeiro de 2021 no filtro de competência e identificou a cópia da planilha com dados até outubro de 2026. A contingência corrigida está validada em produção. Os dois endpoints públicos continuaram retornando HTTP 404; a carga direta e a homologação em largura móvel permanecem abertas.
+
+### Restabelecimento da carga direta de frota em 02/12/2026
+
+As abas Base Coleta Domiciliar e Base Coleta seletiva foram publicadas individualmente em CSV, conforme autorização. A configuração preexistente da aba Base Lixo Público foi preservada. Os links emitidos pelo Planilhas coincidiram com os já configurados no DTE. Na URL canônica do módulo, o console confirmou carga direta de 912 linhas de domiciliar e 548 linhas brutas de seletiva. A homologação em largura móvel permanece em aberto.

@@ -1,6 +1,6 @@
 # HUB COMLURB | Catálogo oficial de módulos
 
-Atualizado em 15 de setembro de 2026.
+Revisão documental: 02/12/2026, conforme Home em `fffbfee`. Nomes registram a interface existente, não nova decisão de nomenclatura.
 
 Este documento é a referência vigente para decidir quais módulos integram a Home. O histórico de alterações não substitui este catálogo.
 
@@ -10,13 +10,16 @@ Este documento é a referência vigente para decidir quais módulos integram a H
 |---|---|---|---|
 | Governança Corporativa | `indicadores-gerais/` | Oficial | Componentes compartilhados |
 | Acordo de Resultados | `ar/` | Oficial | Componentes compartilhados + fontes centralizadas |
-| Engenharia e Operações | `engenharia-operacional/` | Oficial | Componentes compartilhados + fonte DTE centralizada + fontes complementares declaradas no módulo |
-| IPL | `ipl/` | Oficial | Aplicação modular própria · revisão técnica registrada |
+| Desempenho da Operação Urbana | `engenharia-operacional/` | Oficial | Componentes compartilhados + fonte DTE centralizada + fontes complementares declaradas no módulo |
+| Índice Padrão de Limpeza | `ipl/` | Oficial | Aplicação modular própria · revisão técnica registrada |
 | Território Operacional | `territorial/` | Oficial | Aplicação modular própria |
-| Gestão Estratégica de Pessoas | `pessoas/` | Suspenso por LGPD | Página institucional sem dados |
+| Gestão Estratégica de Pessoas | `pessoas/` | Oficial, dados agregados | Geradores privados; agregados com supressão estatística |
 | Performance dos Contratos de Receita | `balanco-receita/` | Oficial | Legado controlado |
-| Chamados 1746 | `chamados-1746/` | Oficial | HTML + cubo analítico local + GeoJSON local |
-| Ouvidoria Operacional | `ouvidoria/` | Oficial | HTML + cubo analítico local + GeoJSON local |
+| Chamados | `chamados-1746/` | Oficial | HTML + cubo analítico local + GeoJSON local |
+| Ouvidorias | `ouvidoria/` | Oficial | HTML + cubo analítico local + GeoJSON local |
+
+| Boletim Executivo Mensal | `boletim-executivo/` | Oficial | Síntese mensal com fechamento histórico |
+| Inteligência Executiva 1746 | `1746-resumo-executivo/` | Oficial | Síntese executiva com rastreabilidade |
 
 ## Módulos fora da Home
 

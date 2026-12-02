@@ -176,3 +176,7 @@ Conciliação financeira autenticada: [auditoria DAF de 02/12](balanco-receita/A
 ## Complemento: inventário da aba geral do SARC
 
 Consultar [Inventário SARC de 02/12/2026](INVENTARIO_SARC_2026-12-02.md): 70 nomes cadastrados, 1.337 registros e classificação preliminar de natureza, eixo, vínculos AR e destino analítico. O inventário complementa os 59 registros deste dicionário; não somar as duas contagens. A presença de resultados não comprova metodologia, nem a classificação proposta constitui homologação funcional. Nenhuma alteração de indicadores ou fontes.
+
+## Complemento: auditoria metodológica de 02/12/2026
+
+Consultar [Auditoria metodológica](AUDITORIA_METODOLOGICA_INDICADORES_2026-12-02.md), com 41 séries consolidadas, testes diagnósticos de acumulação, fichas prioritárias e controles do AR. As hipóteses de cálculo não constituem definições oficiais. A origem das fórmulas permanece pendente de evidência funcional. Nenhum resultado foi alterado.

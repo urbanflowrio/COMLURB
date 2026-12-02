@@ -186,3 +186,7 @@ O HTML publicado na URL versionada confirmou a presença das duas referências d
 ### Correção da leitura do histórico da coleta seletiva
 
 A divergência de volume foi reproduzida com as funções de produção e os arquivos versionados. O conversor genérico interceptava datas codificadas antes da regra específica de frota. Por exemplo, `21/01/2026` era convertido em janeiro de 2026, embora a fonte o use como janeiro de 2021. Isso deslocava o histórico e fazia registros de anos anteriores serem substituídos pelo complemento de 2026. O commit `7aab729` prioriza a interpretação específica e mantém os demais formatos. O teste das funções de produção passou de 427 para 548 registros brutos de seletiva, dos quais 547 têm capacidade positiva e são usados pelo painel. A domiciliar se manteve com 912 linhas. A disponibilidade da fonte ao vivo e a validação móvel são pendências independentes.
+
+### Validação da frota no endereço oficial em 02/12/2026
+
+O endereço canônico do DTE carregou a correção do histórico da coleta seletiva. O console registrou 548 linhas brutas de contingência de seletiva (547 com capacidade positiva na conciliação) e 912 linhas de domiciliar. No detalhamento da seletiva, o navegador exibiu janeiro de 2021 no filtro de competência e identificou a cópia da planilha com dados até outubro de 2026. A contingência corrigida está validada em produção. Os dois endpoints públicos continuaram retornando HTTP 404; a carga direta e a homologação em largura móvel permanecem abertas.

@@ -395,6 +395,26 @@
     'Resíduos Coletados no RJ', 'Resíduos Desviados do Aterro',
     'Acidente de Trabalho – Típico', 'Acidente de Trabalho – Trajeto', 'Treinamentos Realizados (NR)'
   ].map(norm));
+  // O cubo operacional é a fonte canônica de ouvidoria; nunca recorrer ao SARC institucional.
+  function integrarOuvidoriaOperacional(data, cube) {
+    const nome = norm('Solicitações Ouvidoria');
+    const base = data.filter(r => !/^SOLICITACOES OUVIDORIA( |$)/.test(norm(r.Indicador)));
+    const all = cube?.periods?.acumulado?.all;
+    const mensal = all?.mensal;
+    const meses = HUB.indicadores.MESES;
+    const nomes = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const row = {Indicador:'Solicitações Ouvidoria',Ano:ANO_FIXO,Diretoria:CONFIG.diretoriaDefault,
+      'Superint.':'-','Gerência':'-',Unidade:'Num.',Sentido:'',Meta:'',Acumulado:'',OrigemOuvidoria:'operacional_indisponivel'};
+    if (Array.isArray(mensal) && mensal.length>0 && mensal.length<=12 &&
+      mensal.every((m,i)=>norm(m.mes)===norm(nomes[i])&&Number.isInteger(m.v2026)&&m.v2026>=0) &&
+      mensal.reduce((s,m)=>s+m.v2026,0)===all.total2026) {
+      mensal.forEach((m,i)=>{row[meses[i]]=String(m.v2026);});
+      row.Acumulado=(all.total2026/mensal.length).toFixed(1).replace('.',',');
+      row.OrigemOuvidoria='operacional';
+    }
+    return [...base,row];
+  }
+
   function naturezaResultado(k) {
     const nome = norm(k.indicador);
     const meses = mesesComValor(k.row);
@@ -402,13 +422,17 @@
     const periodo = ultimo ? 'Jan a '+ultimo.mes+'/'+k.ano : '';
     const completo = !!ultimo && meses.length===ultimo.numero;
     const notaPadrao = 'Valor oficial da coluna Acumulado do SARC. Método de acumulação não comprovado.';
+    if (nome===norm('Solicitações Ouvidoria')) {
+      const valido=k.row?.OrigemOuvidoria==='operacional' && completo;
+      return {rotulo:'Média mensal operacional',nota:valido?'Fonte: módulo Ouvidoria. Exclui registros tratados pela PCO. Competência: '+periodo+'. Consulte os serviços no módulo especializado.':'Fonte operacional indisponível ou inconsistente. Sem substituição pelo SARC.',total:valido?meses.reduce((s,m)=>s+m.valor,0):null};
+    }
     if (!k.row) return {rotulo:'Resultado corporativo',nota:'Sem linha consolidada única da COMLURB para o exercício.',total:null};
     if (nome===norm('Taxa de Gravidade de Acidentes') && k.acumulado===0 && meses.some(m=>m.valor>0))
       return {rotulo:'Resultado oficial',nota:'Acumulado informado como zero apesar de resultados mensais positivos. Apuração de origem pendente.',total:null,ressalva:true};
-    if (/^SOLICITACOES (1746|OUVIDORIA)( |$)/.test(nome) || nome===norm('Empregados Afastados')) {
+    if (/^SOLICITACOES 1746( |$)/.test(nome) || nome===norm('Empregados Afastados')) {
       const soma = meses.reduce((s,m)=>s+m.valor,0);
       const coincide = completo && Number.isFinite(k.acumulado) && Math.abs(k.acumulado-soma/meses.length)<=0.5000001;
-      if (coincide) return {rotulo:'Resultado oficial (média mensal observada)',nota:'Coincide com a média mensal arredondada; fórmula de origem não comprovada. '+periodo+'.'+(nome===norm('Solicitações Ouvidoria')&&k.ano==='2026'?' Inclui PCO no recorte conciliado de Jan a Out/2026.':''),total:/^SOLICITACOES /.test(nome)?soma:null};
+      if (coincide) return {rotulo:'Resultado oficial (média mensal observada)',nota:'Coincide com a média mensal arredondada; fórmula de origem não comprovada. '+periodo+'.',total:/^SOLICITACOES /.test(nome)?soma:null};
       return {rotulo:'Resultado oficial',nota:notaPadrao,total:null};
     }
     if (VOLUMES_ADITIVOS.has(nome) && completo && acumuladoEhSomaMensal(k.row))
@@ -736,7 +760,7 @@
   function cardHTML(k) {
     const tag = statusTag(k);
     const movimento = k.variacao ? k.variacao.texto : '';
-    return `<article class="indCard" data-indicador="${esc(k.indicador)}" tabindex="0" role="button" aria-haspopup="dialog"><div><div class="indCardTop"><h3>${esc(k.indicador)}</h3><span class="tag ${tag[0]}">${esc(tag[1])}</span></div><div class="indValue ${esc(k.status.cor || '')}">${esc(formatValorIndicador(k, k.acumulado))}</div><div class="indNote">${esc(k.natureza.rotulo)}</div>${k.atingimento ? `<div class="indAchievement">${esc(k.atingimento.texto)}</div>` : ''}<div class="indNote">${esc(k.distanciaTexto)}</div>${movimento ? `<div class="indTrend">${esc(movimento)}</div>` : ''}</div><div class="indAction">Abrir ficha →</div></article>`;
+    return `<article class="indCard" data-indicador="${esc(k.indicador)}" tabindex="0" role="button" aria-haspopup="dialog"><div><div class="indCardTop"><h3>${esc(k.indicador)}</h3><span class="tag ${tag[0]}">${esc(tag[1])}</span></div><div class="indValue ${esc(k.status.cor || '')}">${esc(formatValorIndicador(k, k.acumulado))}</div>${k.atingimento ? `<div class="indAchievement">${esc(k.atingimento.texto)}</div>` : ''}<div class="indNote">${esc(k.natureza.rotulo)} · ${esc(k.distanciaTexto)}</div>${movimento ? `<div class="indTrend">${esc(movimento)}</div>` : ''}</div><div class="indAction">Abrir ficha →</div></article>`;
   }
 
   const TENDENCIA_LABEL = { piora: 'Piora', melhora: 'Melhora', estavel: 'Estável' };
@@ -1123,7 +1147,7 @@
           if (nome.startsWith(prefixo)) INDICADORES_AR.add(nome);
         });
       }
-      DATA = aplicarHoraExtra(linhas.filter(r => clean(r.Indicador) && !INDICADORES_AR.has(norm(r.Indicador))), fontesHoraExtra);
+      DATA = integrarOuvidoriaOperacional(aplicarHoraExtra(linhas.filter(r => clean(r.Indicador) && !INDICADORES_AR.has(norm(r.Indicador))), fontesHoraExtra), window.OUVIDORIA_CUBE);
       popularFiltros(); render();
       document.getElementById('conteudo').hidden = false;
       const linhasHoraExtra = fontesHoraExtra.reduce((total, rows) => total + rows.length, 0);
@@ -1142,7 +1166,7 @@
     normalizarRow, eixoDaLinha, normalizarEixo, eixoPorPalavras, catalogoIndicadores, ehConsolidado, mesclarBases,
     numeroFlexivel, competenciaDaLinha, agregarFonteHoraExtra, consolidarHoraExtra, aplicarHoraExtra,
     atingimentoExplicito, resolverLinha, avaliarComParidade, distanciaMeta, distanciaMetaValor, percentualAtingimento, referenciaMetaPeriodo, calcularStatusReferencia,
-    variacaoTemporal, sentidoAmigavel, resumoStatus, indicadorCTR, naturezaResultado,
+    variacaoTemporal, sentidoAmigavel, resumoStatus, indicadorCTR, naturezaResultado, integrarOuvidoriaOperacional,
     contarPorGrupo, blocosVisaoEstrategica, resumoGrupo, concentracaoPrincipal, gerarSituacaoCorporativa, gerarSinteseExecutiva,
     GRUPO_ORDEM, GRUPO_LABEL
   };

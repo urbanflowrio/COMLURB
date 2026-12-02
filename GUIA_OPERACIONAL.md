@@ -43,3 +43,7 @@ Confirmar GitHub Actions/Pages e endereço canônico após mudanças de interfac
 ## Consolidação institucional
 
 A homologação geral foi encerrada, mas as demais propostas de consolidação ainda requerem avaliação individual. Não interpretar esta revisão documental como aprovação dessas propostas. Responsáveis funcionais ainda não formalizados permanecem pendentes.
+
+## Auditoria intermodular
+
+Consultar [auditoria de 02/12/2026](AUDITORIA_CONSISTENCIA_INTERMODULAR_2026-12-02.md) antes de retificar indicadores compartilhados.

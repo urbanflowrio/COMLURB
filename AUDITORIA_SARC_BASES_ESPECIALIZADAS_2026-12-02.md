@@ -37,3 +37,7 @@ Especializados: cubos canônicos com corte 11/11 e republicação aprovada em 17
 - Atualizar o catálogo dinâmico completo em etapa própria, com metadados por indicador e sem confundir este recorte com inventário integral.
 
 Nenhum dado, código, interface, fechamento ou regra de bonificação foi alterado. Não houve teste de navegador ou regressão.
+
+## Complemento posterior: conciliação SARC × 1746
+
+[Conciliação detalhada](CONCILIACAO_SARC_1746_2026-12-02.md): a leitura autenticada da Base Ouvidorias da auditoria oficial confirmou que os 1.741 registros PCO explicam integralmente a diferença numérica de janeiro a outubro, mês a mês, entre SARC e HUB operacional. Esta evidência supera a pendência anterior quanto à causa numérica nesse recorte, sem comprovar identidade de protocolos. Diferença de Chamados, equivalência de subtipos e conciliação territorial permanecem pendentes. Nenhum fechamento alterado.

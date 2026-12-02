@@ -45,3 +45,11 @@ Ler este registro e conferir a versão atual da main antes de editar. Verificar 
 - Tendência considera apenas meses completos e a meta individual de cada região. A regra de cumprimento 12/12 e a estrutura contratual de premiação permanecem intactas.
 - Teste isolado: `node testes/testar-ar-e06-disponibilidade.js`. Executar também regressão e conferir desktop/celular antes de publicar. A competência é inferida pela última célula regional preenchida, não certifica fechamento nem atualização do acumulado de origem.
 - O IPR permanece fora do escopo atual de evolução do HUB por decisão da usuária.
+
+
+### Evidências adicionais da revisão
+- 10 cenários E06 e 5 cenários de premiação aprovados executando as funções reais do HTML no runtime JavaScript; o arquivo de teste também foi executado com adaptadores de fs/vm/assert. Não equivale à execução Node integral do repositório.
+- Leitura autenticada da fonte SARC, abas geral (A1:U2390, 1.337 linhas preenchidas), AR_2026 (A1:S14) e MAPEAMENTO_AR (A1:J14). Processamento e geração de HTML com DOM simulado: E06 12 regiões válidas, 11 conformes, competência outubro, Zona Oeste I 82,35% frente a 85%. Não houve edição do SARC.
+- Corrigida a comparação de grupos com acento na simulação de premiação (normalização de Estratégica e Condicionada). Preserva os pares e as faixas: cinco metas estratégicas (dois itens individuais e três pares), três condicionadas, condicionadas habilitadas a partir de três estratégicas, P01 fora da simulação até apuração. As faixas pendentes de homologação contratual continuam pendentes. Não altera o cálculo oficial da planilha.
+- Regressão geral e inspeção visual em navegador não executadas: ambiente local não resolve github.com, e não há execução de CI registrada para os commits consultados. A suíte histórica Fase 7B contém hashes fixados de arquivos de produção de baseline anterior; não foram atualizados cegamente.
+- A validação é funcional dirigida, não uma nova homologação geral. E05/E07, E08 e fórmulas de origem permanecem pendentes. IPR fora do escopo.

@@ -171,3 +171,8 @@ A auditoria de outubro do 1746 e o manual do Boletim contêm valores históricos
 Acrescentar registros mediante evidência de origem e código; distinguir regra documentada, verificação independente e validação funcional. Registrar revisões, impacto e aprovação antes de modificar metodologia. Este inventário não recupera a matriz original de propostas de consolidação.
 
 Conciliação financeira autenticada: [auditoria DAF de 02/12](balanco-receita/AUDITORIA_DAF_2026-12-02.md).
+
+
+## Complemento: inventário da aba geral do SARC
+
+Consultar [Inventário SARC de 02/12/2026](INVENTARIO_SARC_2026-12-02.md): 70 nomes cadastrados, 1.337 registros e classificação preliminar de natureza, eixo, vínculos AR e destino analítico. O inventário complementa os 59 registros deste dicionário; não somar as duas contagens. A presença de resultados não comprova metodologia, nem a classificação proposta constitui homologação funcional. Nenhuma alteração de indicadores ou fontes.

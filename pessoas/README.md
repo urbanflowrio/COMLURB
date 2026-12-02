@@ -73,3 +73,11 @@ Incluídas leituras calculadas diretamente do agregado V8, sem dados pessoais: e
 - Garis efetivos com restrição permanece indicador específico: numerador de garis efetivos com registro de restrição / total de garis efetivos × 100. Não ampliar o denominador para temporários. Preservar conciliação dos desligados, categorias cadastrais, privacidade e supressão estatística.
 - Padrões visuais 11.1 a 11.7 aprovados e registrados em [PADRAO_IDENTIDADE_VISUAL.md](../PADRAO_IDENTIDADE_VISUAL.md). Aplicação seletiva, sem alterar funcionalidades ou modelos aprovados. Demais propostas da consolidação pendentes de aprovação.
 - Registro de decisão não equivale a recálculo da base, alteração dos painéis ou homologação. A incorporação dos agregados de garis e a aplicação visual nos painéis devem ser verificadas na etapa de implementação.
+
+## Atualização SIPE e movimentação de 01/12/2026
+
+A atualização usa BASE SIPE e Listagem de Desligados oficiais. Dos 18.546 registros da SIPE, quatro foram excluídos do quadro pela regra de conciliação de vínculos. A lista tem 4.181 desligamentos históricos, dos quais 1.685 em 2026. A movimentação encontrou 741 admissões de 2026 e preservou a supressão por motivo e unidade. A série publicada mantém o recorte desde 2018.
+
+O gerador reconhece o vínculo Estagiário, o status SEM_FERIAS e a licença médica remunerada de até 15 dias. Quando o campo geral da SIPE indica Ativo e os campos específicos indicam férias sem afastamento ou restrição, o HUB aplica a prioridade cadastral já adotada. A fonte permanece preservada. Na extração de dezembro, isso ocorreu em 1.355 registros.
+
+O total de garis soma efetivos e temporários. O indicador de restrição permanece com os garis efetivos como denominador. O Boletim Executivo de outubro permanece como publicação histórica.

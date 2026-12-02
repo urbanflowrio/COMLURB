@@ -26,6 +26,7 @@ def main():
     p=argparse.ArgumentParser()
     for name in ['sipe','setores','desligados','output']: p.add_argument('--'+name,required=True)
     p.add_argument('--referencia',default='2026-10-26')
+    p.add_argument('--fonte-desligados',default='Listagem de Desligados recebida em 29/10/2026')
     a=p.parse_args(); cutoff=dt.date.fromisoformat(a.referencia)
     s=json.loads(Path(a.sipe).read_text()); cad={r[0]:r for r in json.loads(Path(a.setores).read_text()) if r}
     def col(prefix): return next(v for k,v in s.items() if k.startswith(prefix+'2:'))
@@ -53,7 +54,7 @@ def main():
         if key not in events: events[key]=(start,r['SETOR'])
         departures.append((end,r['SETOR'],r['FORMAVAC']))
     output={'meta':{'referencia_sipe':a.referencia,'ultimo_desligamento':max(x[0] for x in departures).isoformat(),
-        'fonte_desligados':'Listagem de Desligados recebida em 29/10/2026','sobreposicoes':0,
+        'fonte_desligados':a.fonte_desligados,'sobreposicoes':0,
         'conciliados_como_desligados':desconsiderados,
         'escopo':'Todos os vínculos presentes nas fontes, inclusive estágios e cargos de confiança.',
         'minimo':10},'anos':{}}
@@ -90,3 +91,4 @@ def main():
     print(json.dumps({'registros_sipe':len(ids),'desligados':len(departures),'sobreposicoes':overlap,'ano_atual':{k:v for k,v in output['anos'][str(cutoff.year)].items() if k in ['entradas','saidas']}},ensure_ascii=False))
 
 if __name__=='__main__': main()
+

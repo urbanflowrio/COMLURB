@@ -98,6 +98,14 @@ if "Tipo Afastamento" in raw:
     raw["Tipo Afastamento"] = raw["Tipo Afastamento"].str.replace(r"\s+", " ", regex=True).str.strip()
 
 
+# Algumas exportações registram "Ativo" no resumo mesmo quando o
+# campo específico indica férias. Preserve a prioridade cadastral do HUB.
+ferias_ativas = ((raw["Situação"] == "Ativo") & (raw["Sit_afastados"] == "ATIVO")
+                 & (raw["Sit_restricao"] == "-") & (raw["Sit_ferias"] == "FÉRIAS"))
+print(f"Conciliação de situação: {int(ferias_ativas.sum())} registros de férias classificados pelo campo específico.")
+raw.loc[ferias_ativas, "Situação"] = "Férias"
+
+
 def validar_extracao(raw, ref):
     """Validações obrigatórias para QUALQUER competência, antes de gerar. Não usam os totais de outubro."""
     erros, avisos = [], []
@@ -131,11 +139,11 @@ def validar_extracao(raw, ref):
             erros.append(f"{k} lotações com mais de um valor de {alvo}")
     # domínios conhecidos (um valor novo mudaria a classificação sem aviso)
     dom = {"Situação": {"Ativo", "Restrição", "Afastado", "Férias"}, "Sit_afastados": {"ATIVO", "AFASTADO"}, "Sit_restricao": {"-", "R"},
-           "Sit_ferias": {"ATIVO", "FÉRIAS"}, "regimejur": {"CLT", "TEMPO DETERMINADO", "ESTATUTO"},
+           "Sit_ferias": {"ATIVO", "FÉRIAS", "SEM_FERIAS"}, "regimejur": {"CLT", "TEMPO DETERMINADO", "ESTATUTO", "ESTAGIARIO"},
            "Sit_Aposentadoria": {"-", "APOSENTADO INSS"},
            "Sit_emp_casa": {"Empregado da casa", "Empregado da casa com Emprego de Confiança", "Empregado com Emprego de Confiança"},
            "Faixa Etária": set(FX_ORDEM), "Faixa Tempo de Casa": set(TC_ORDEM),
-           "STATUS_FERIAS": {"NORMAL", "AGENDADAS", "DE_FERIAS", "SEM_PERIODO", "VENCIDO", "ALERTA_BAIXO", "ALERTA_MEDIO", "CRITICO", "ALERTA_ALTO"}}
+           "STATUS_FERIAS": {"NORMAL", "AGENDADAS", "DE_FERIAS", "SEM_PERIODO", "SEM_FERIAS", "VENCIDO", "ALERTA_BAIXO", "ALERTA_MEDIO", "CRITICO", "ALERTA_ALTO"}}
     for c, ok in dom.items():
         novos = set(raw[c].dropna().unique()) - ok
         if novos:
@@ -144,7 +152,7 @@ def validar_extracao(raw, ref):
                 "ACIDENTE TRABALHO S/VENCIMENTOS (A CONTAR 16 DIA)", "ACIDENTE S/INC (ATE 15 DIAS)", "AUX DOENCA RECURSO", "SUSPENSAO DE CONTRATO DE TRABALHO",
                 "CONTRATO SUSPENSO - RECURSO", "LICENCA MEDICA S/INC (ATE 15 DIAS)", "CONTRATO SUSPENSO - FALTAS", "SAL. MATERNIDADE LEI 10.710",
                 "CONTRATO SUSPENSO (RECLUSAO)", "SAL MATERNIDADE - PRORROGACAO ACORDO COLET", "CONTRATO SUSPENSO - MANDATO ELETIVO",
-                "LICENCA MATERNIDADE - ADOCAO"}
+                "LICENCA MATERNIDADE - ADOCAO", "LICENCA MEDICA REMUNERADA (ATE 15 DIAS)"}
     novos = set(raw["Tipo Afastamento"].dropna().unique()) - tipos_ok
     if novos:
         erros.append(f"tipos de afastamento sem classificação de natureza: {sorted(novos)}")
@@ -193,6 +201,9 @@ efet = (u["regimejur"] == "CLT") & (u["Sit_emp_casa"] != "Empregado com Emprego 
 VINC = ["Efetivo", "Efetivo com função de confiança", "Confiança extraquadro", "Temporário"]
 u["vinc"] = np.select([tmp, u["Sit_emp_casa"] == "Empregado com Emprego de Confiança",
                        u["Sit_emp_casa"] == "Empregado da casa com Emprego de Confiança"], VINC[3:0:-1], VINC[0])
+if (u["regimejur"] == "ESTAGIARIO").any():
+    VINC.append("Estagiário")
+    u.loc[u["regimejur"] == "ESTAGIARIO", "vinc"] = "Estagiário"
 FAM = ["Gari efetivo", "Gari temporário", "Agente de preparo de alimentos", "Emprego de confiança", "Demais cargos"]
 u["fam"] = np.select([gari_ef, fc == "GARI TEMPORARIO", fc == "AGENTE DE PREPARO DE ALIMENTOS", fc == "CARGO EMPREGO CONF."], FAM[:4], FAM[4])
 SIT = ["Ativo", "Férias", "Restrição", "Afastado"]
@@ -560,6 +571,7 @@ FAMILIAS_SUC = [
         "TECNICO RELACOES PUBLICAS", "TECNICO DE COMUNICACAO SOCIAL", "TECNICO DE CONTABILIDADE"]),
     ("Gari efetivo", ["GARI", "GARI II", "GARI III"]),
     ("Agente de preparo de alimentos", ["AGENTE DE PREPARO DE ALIMENTOS"]),
+    ("Estágio de nível superior", ["ESTAG.NIVEL UNIVER."]),
 ]
 mapeadas = {f for _, fs in FAMILIAS_SUC for f in fs}
 faltando = set(fc[~tmp & (fc != "CARGO EMPREGO CONF.")].unique()) - mapeadas
@@ -617,7 +629,7 @@ perfil_tmp = {"faixas": FX,
 # Férias (não afastados) e alertas
 na = ~af
 ferias = [{"label": k, "n": cel(f"fer|{k}", (na & (u["STATUS_FERIAS"] == k)).sum())}
-          for k in ["AGENDADAS", "DE_FERIAS", "NORMAL", "SEM_PERIODO", "ALERTA_BAIXO", "ALERTA_MEDIO", "ALERTA_ALTO", "CRITICO", "VENCIDO"]]
+          for k in ["AGENDADAS", "DE_FERIAS", "NORMAL", "SEM_PERIODO", * (["SEM_FERIAS"] if (u["STATUS_FERIAS"] == "SEM_FERIAS").any() else []), "ALERTA_BAIXO", "ALERTA_MEDIO", "ALERTA_ALTO", "CRITICO", "VENCIDO"]]
 alerta = na & u["STATUS_FERIAS"].isin(["VENCIDO", "CRITICO", "ALERTA_ALTO"])
 # Só o número de alertas: o total de não afastados por diretoria permitiria recalcular os afastados suprimidos
 ferias_dir = [{"label": d, "alerta": cel(f"ferd|{d}|a", (alerta & (u["Diretoria"] == d)).sum())} for d in ORDEM_DIR]
@@ -701,11 +713,19 @@ if _gq:
 # Totais corporativos-chave não devem ser escolhidos para supressão complementar
 for _k in [x for x in CEL if x.startswith("COMLURB|")]:
     CEL[_k]["prio"] = 99
-# Totais por diretoria também não entram como complementares (só se forem eles mesmos protegidos)
+# As quatro categorias históricas por diretoria não entram como complementares.
+# A nova categoria de estágio pode ser suprimida para proteger sua distribuição.
 for _d in ORDEM_DIR:
     _c = NODES[f"D:{_d}"]["cel"]
-    for _k in [_c["n"], _c["resGarisEf"]] + _c["sit"] + _c["vinc"] + _c["fam"] + (_c["nat"] or []) + (_c["dur"] or []) + (_c["famsit"][0] if _c["famsit"] else []):
+    for _k in [_c["n"], _c["resGarisEf"]] + _c["sit"] + _c["vinc"][:4] + _c["fam"] + (_c["nat"] or []) + (_c["dur"] or []) + (_c["famsit"][0] if _c["famsit"] else []):
         CEL[_k]["prio"] = max(CEL[_k]["prio"], 90)
+# Uma contagem de estágio pequena também precisa de complemento na
+# partição corporativa de vínculos da diretoria, mesmo com totais visíveis.
+if "Estagiário" in VINC:
+    for d in ORDEM_DIR:
+        vinc = NODES[f"D:{d}"]["cel"]["vinc"]
+        if 0 < CEL[vinc[4]]["v"] < MIN_CEL:
+            CEL[vinc[0]]["prio"] = 12
 supressao_primaria()
 _protegidos_temporais = set()
 if args.publicado_anterior:
@@ -925,3 +945,4 @@ with open(SAIDA, "w", encoding="utf-8") as fh:
 n_sup = sum(c["sup"] for c in CEL.values())
 print(f"OK: {len(NODES)} unidades, {len(CEL)} células ({n_sup} suprimidas), {len(RESTR)} somas protegidas, {voltas} rodadas de supressão complementar.")
 print(f"Gravado em {SAIDA} ({len(texto) / 1024:.0f} KB).")
+

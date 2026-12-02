@@ -380,7 +380,7 @@
 
   /* ---------------- Bloco 6 ---------------- */
   function renderAlertas() {
-    const NOMES = { AGENDADAS: "Agendadas", DE_FERIAS: "Em férias", NORMAL: "Normal", SEM_PERIODO: "Sem período aquisitivo", ALERTA_BAIXO: "Alerta baixo", ALERTA_MEDIO: "Alerta médio", ALERTA_ALTO: "Alerta alto", CRITICO: "Crítico", VENCIDO: "Vencidas" };
+    const NOMES = { AGENDADAS: "Agendadas", DE_FERIAS: "Em férias", NORMAL: "Normal", SEM_PERIODO: "Sem período aquisitivo", SEM_FERIAS: "Sem férias registradas", ALERTA_BAIXO: "Alerta baixo", ALERTA_MEDIO: "Alerta médio", ALERTA_ALTO: "Alerta alto", CRITICO: "Crítico", VENCIDO: "Vencidas" };
     const tot = D.ferias.reduce((a, f) => a + (f.n || 0), 0);
     hbars($("feriasBars"), D.ferias.map((f) => ({ label: NOMES[f.label] || f.label, pct: f.n, val: f.n === null ? "•" : nf(f.n), sub: f.n ? pf(pct(f.n, tot)) : "", cor: ["VENCIDO", "CRITICO", "ALERTA_ALTO"].includes(f.label) ? "var(--st-afastado)" : "var(--ent-base)" })), { max: Math.max(...D.ferias.map((f) => f.n || 0)) });
     $("feriasDir").innerHTML = `<thead><tr><th>Diretoria</th><th class="n">Empregados em alerta</th></tr></thead><tbody>` +

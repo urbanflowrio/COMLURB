@@ -112,3 +112,7 @@ E06: 12 regiões, excluir agregado Subprefeituras e Remoção Gratuita. O agrega
 4. Cruzar catálogo com renderização real, fontes complementares e lista de indicadores avaliados; não declarar ausência de indicador apenas por não constar no boletim.
 
 Nenhuma alteração em planilha, interface, fórmula, meta ou fechamento. Sem homologação de navegador.
+
+## Continuidade
+
+Consultar [Matriz de aproveitamento dos indicadores](MATRIZ_APROVEITAMENTO_INDICADORES_2026-12-02.md), com classificação preliminar dos 70 nomes, evidências, ressalvas e prioridades. Não altera a fonte ou a homologação.

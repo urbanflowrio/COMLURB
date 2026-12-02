@@ -818,7 +818,7 @@ function calcularBonificacao(lista){
   const byId=Object.fromEntries(lista.map(d=>[d.codigo,d]));
 
   const estratIndividuais=["E01","E08"];
-  const estratCasados=CASADOS.filter(c=>lista.some(d=>d.grupo.toLowerCase().includes("estrateg")&&c.membros.includes(d.codigo)));
+  const estratCasados=CASADOS.filter(c=>lista.some(d=>norm(d.grupo).includes("estrateg")&&c.membros.includes(d.codigo)));
 
   let metasEstrategicasAtingidas=0;
   const detalhesEstrategicos=[];
@@ -850,7 +850,7 @@ function calcularBonificacao(lista){
   const regE=BONUS_ESTRATEGICO.find(r=>metasEstrategicasAtingidas>=r.metas)||BONUS_ESTRATEGICO[BONUS_ESTRATEGICO.length-1];
 
   const condIndividuais=["C03","C04"];
-  const condCasados=CASADOS.filter(c=>lista.some(d=>d.grupo.toLowerCase().includes("condicion")&&c.membros.includes(d.codigo)));
+  const condCasados=CASADOS.filter(c=>lista.some(d=>norm(d.grupo).includes("condicion")&&c.membros.includes(d.codigo)));
 
   let metasCondicionadasAtingidas=0;
   const detalhesCondicionados=[];
@@ -1010,7 +1010,7 @@ function renderBonus(){
     }).join("");
   }
 
-  var condTotal=[...["C03","C04"].filter(function(c){return DATA.some(function(d){return d.codigo===c;});}),...CASADOS.filter(function(p){return p.membros.some(function(m){return DATA.some(function(d){return d.codigo===m&&d.grupo.toLowerCase().includes("condicion");});});})].length;
+  var condTotal=[...["C03","C04"].filter(function(c){return DATA.some(function(d){return d.codigo===c;});}),...CASADOS.filter(function(p){return p.membros.some(function(m){return DATA.some(function(d){return d.codigo===m&&norm(d.grupo).includes("condicion");});});})].length;
   var condDetalhe=b.condicionalAtiva
     ?"Ponto adicional no cenário atual: "+b.regC.ponto+"; "+fmtPct(b.regC.pct/100)+" adicional"
     :"Estas metas só são consideradas a partir de 3 estratégicas favoráveis no cenário atual";

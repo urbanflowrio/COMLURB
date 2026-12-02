@@ -194,3 +194,11 @@ O endereço canônico do DTE carregou a correção do histórico da coleta selet
 ### Restabelecimento da carga direta de frota em 02/12/2026
 
 As abas Base Coleta Domiciliar e Base Coleta seletiva foram publicadas individualmente em CSV, conforme autorização. A configuração preexistente da aba Base Lixo Público foi preservada. Os links emitidos pelo Planilhas coincidiram com os já configurados no DTE. Na URL canônica do módulo, o console confirmou carga direta de 912 linhas de domiciliar e 548 linhas brutas de seletiva. A homologação em largura móvel permanece em aberto.
+
+## Encerramento da homologação em 02/12/2026
+
+- **Desktop:** verificações da publicação e das correções registradas nas rodadas anteriores.
+- **Frota do DTE:** carga direta confirmada no endereço oficial para coleta domiciliar e seletiva.
+- **Celular:** Greicy Moreira confirmou em 02/12/2026 que validou o HUB em um celular. O aceite móvel foi informado pela usuária, sem detalhamento de aparelho, resolução ou roteiro nesta conversa. Esse aceite encerra a pendência de validação móvel dos registros anteriores.
+
+**Situação: homologação encerrada com base nas verificações registradas e no aceite móvel informado pela usuária.**

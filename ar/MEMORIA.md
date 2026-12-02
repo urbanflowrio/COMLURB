@@ -37,3 +37,11 @@ Ler este registro e conferir a versão atual da main antes de editar. Verificar 
 - Meta atingida: resultado dentro ou acima da meta, indicando acumulado quando o exercício está aberto. Meta alcançável: possibilidade matemática demonstrada. Meta em risco: exige aceleração relevante (ritmo necessário superior ao realizado é sinal gerencial, não impossibilidade). Meta inviável: impossibilidade matemática comprovada; substitui a expressão “Meta perdida”. Não alterar apuração oficial ou bônus por cenário.
 - Performance de atendimento e recuperação: acompanhar somente os números oficiais enquanto a metodologia do acumulado não estiver comprovada. Usar laranja e “Abaixo da meta” quando pertinente, sem estimar percentual necessário nem classificar inviabilidade. E06 mantém regra 12/12, sem compensação. No fechamento definitivo, distinguir meta não atingida de inviabilidade antecipada.
 - Implementação visual do boletim: commit 1432555d6c9d888ca65996446a9a2d62060f92bb. Revisão dos demais painéis e teste visual publicado ainda pendentes.
+
+
+## Revisão de disponibilidade E06 — 02/12/2026 (proposta em branch)
+- Exigir as 12 regiões conhecidas, uma linha consolidada COMLURB por região, com resultado mensal na mesma competência observada nas séries regionais, acumulado e meta válidos. Não usar DLU como substituto oficial. A existência de dados DLU em mês posterior sinaliza pendência, não autoriza apuração.
+- Não calcular conformidade global sobre subconjunto. Ausência, duplicidade, defasagem ou meta inválida gera apuração pendente; zero de desempenho válido é distinto de ausência. A série mensal histórica permanece consultável.
+- Tendência considera apenas meses completos e a meta individual de cada região. A regra de cumprimento 12/12 e a estrutura contratual de premiação permanecem intactas.
+- Teste isolado: `node testes/testar-ar-e06-disponibilidade.js`. Executar também regressão e conferir desktop/celular antes de publicar. A competência é inferida pela última célula regional preenchida, não certifica fechamento nem atualização do acumulado de origem.
+- O IPR permanece fora do escopo atual de evolução do HUB por decisão da usuária.

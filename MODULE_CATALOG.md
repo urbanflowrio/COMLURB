@@ -17,7 +17,6 @@ Este documento é a referência vigente para decidir quais módulos integram a H
 | Performance dos Contratos de Receita | `balanco-receita/` | Oficial | Legado controlado |
 | Chamados | `chamados-1746/` | Oficial | HTML + cubo analítico local + GeoJSON local |
 | Ouvidorias | `ouvidoria/` | Oficial | HTML + cubo analítico local + GeoJSON local |
-
 | Boletim Executivo Mensal | `boletim-executivo/` | Oficial | Síntese mensal com fechamento histórico |
 | Inteligência Executiva 1746 | `1746-resumo-executivo/` | Oficial | Síntese executiva com rastreabilidade |
 

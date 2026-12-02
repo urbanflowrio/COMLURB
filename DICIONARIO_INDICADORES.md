@@ -95,7 +95,7 @@ Evidência documental: [README](balanco-receita/README.md), [Manual](boletim-exe
 | ID documental | Indicador | Conceito / regra | Unidade | Recorte / acumulação | Sentido | Módulos | Limite |
 |---|---|---|---|---|---|---|---|
 | REC-001 | Faturamento bruto | Soma dos valores faturados no exercício e filtros aplicáveis | R$ | Mensal e acumulado | Contextual | Receita, Boletim | Excluir Total/Total Geral |
-| REC-002 | Valor líquido pago | Valor informado pela fonte financeira | R$ | Conforme exercício e fonte | Contextual | Receita, Boletim | README do painel não comprova fonte 2026; não imputar zero |
+| REC-002 | Valor líquido pago | Valor informado pela fonte financeira | R$ | Conforme exercício e fonte | Contextual | Receita, Boletim | Visão Geral 2026 E73; acumulado confirmado, não mensal; painel principal não consome o resumo |
 | REC-003 | Débito líquido | Débito identificado na base padronizada | R$ | Estoque por referência/exercício | Contextual | Receita, Boletim | Não derivar de faturamento menos pago |
 | REC-004 | Serviços com débito identificado | Contagem de serviços com débito identificado nos filtros | serviços | Fotografia | Contextual | Receita | Não é taxa de inadimplência |
 | REC-005 | Débito de exercícios anteriores | Estoque total − débito atual, se universos conciliados | R$ | Fotografia | Contextual | Boletim | Não somar fontes de grãos incompatíveis |
@@ -139,7 +139,7 @@ Evidência documental: [Revisão](territorial/REVISAO_TECNICA.md).
 | Prioridade | Item | Evidência necessária |
 |---|---|---|
 | Crítica | Acumulação de performance e recuperação SARC | Memória de cálculo oficial, numeradores e denominadores, possibilidade de revisões; não estimar inviabilidade |
-| Alta | Valor líquido pago 2026 | Confirmar fonte, competência e universo no Boletim e no painel; README financeiro registra indisponibilidade na fonte do painel |
+| Alta | Valor líquido pago 2026 | Fonte e acumulado conciliados em 02/12; integração ao painel e filtros ainda pendentes de decisão |
 | Alta | Taxonomia de Papeleira e exclusões PCO | Mapa de padronização e conciliação histórica; não reprocessar competências fechadas |
 | Alta | Garis temporários em recortes | Conferir equivalência entre família funcional e vínculo no gerador e agregados; não divulgar microdados |
 | Alta | Inventário integral SARC e metas AR | Extrair catálogo oficial, nomes, unidades, códigos, metas e sentidos; não substituir códigos oficiais por IDs deste inventário |
@@ -153,3 +153,5 @@ A auditoria de outubro do 1746 e o manual do Boletim contêm valores históricos
 ## Controle de manutenção
 
 Acrescentar registros mediante evidência de origem e código; distinguir regra documentada, verificação independente e validação funcional. Registrar revisões, impacto e aprovação antes de modificar metodologia. Este inventário não recupera a matriz original de propostas de consolidação.
+
+Conciliação financeira autenticada: [auditoria DAF de 02/12](balanco-receita/AUDITORIA_DAF_2026-12-02.md).

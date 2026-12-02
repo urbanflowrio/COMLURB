@@ -33,3 +33,7 @@ Referência de código: 2984153039fb7ca4e8bd9e260e41b00239cbd867. Escopo: snapsh
 | Média | IPL e Governança: não houve confronto integral de séries com fontes autenticadas nesta rodada. | Ampliar auditoria de origem e catálogo. |
 
 Não substituir outubro pela SIPE de dezembro. Nenhuma mudança de código ou de base autorizada por esta auditoria. As diferenças de fontes não são erros confirmados sem comprovação de universo e corte.
+
+## Complemento: conciliação financeira autenticada
+
+A fonte de pagos foi localizada na Visão Geral 2026; os cinco totais financeiros coincidem com o Boletim. A diferença aritmética de R$ 2,07 existe na fonte, sem causa comprovada. Ver [relatório DAF](balanco-receita/AUDITORIA_DAF_2026-12-02.md). Este complemento supera a pendência de identificação da fonte, não a necessidade de validar eventual integração ao painel.

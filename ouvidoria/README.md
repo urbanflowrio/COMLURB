@@ -40,3 +40,6 @@ Para atualizar o módulo, publique em conjunto `index.html`, `ouvidoria_data.js`
 Os totais e a série operacional oficial de setembro foram preservados. Setembro/2026 possui cobertura de AP de 100%. No acumulado, os registros de agosto sem AP permanecem congelados e são representados como `SEM AP (AGO)`. O PCO permanece na base institucional e é excluído somente das análises operacionais. Revisões retroativas permanecem documentadas fora da série oficial.
 
 A exclusão dos registros tratados internamente pela PCO está declarada no escopo, mas não pode ser reexecutada ou auditada somente com os arquivos agregados deste pacote. A comprovação exige a base bruta e a regra de exclusão aplicada.
+
+## Referência vigente — 03/12/2026
+As notas anteriores de setembro são históricas. Competência vigente outubro/2026, corte registrado 11/11, republicação aprovada 17/11, congelamento até outubro. Consultar [continuidade](../auditoria/1746/CONTINUIDADE_E_FECHAMENTO_MENSAL.md) e [revisão integrada](../auditoria/1746/REVISAO_INTEGRADA_2026-12-03.md) para controles, APs por gerência e ressalvas. Nenhuma nova competência incorporada nesta revisão.

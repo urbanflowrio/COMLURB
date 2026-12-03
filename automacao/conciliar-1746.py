@@ -2,9 +2,10 @@
 """Concilia cubos candidatos com a exportação privada da planilha de fechamento."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
+from unicodedata import combining, normalize
 
 from openpyxl import load_workbook
 
@@ -46,6 +47,71 @@ def totals(sheet, label, last_month, excluded_status):
     if seen != set(range(1, last_month + 1)):
         raise ValueError(f"{sheet.title}: competências sem linhas operacionais")
     return result, excluded
+
+
+MONTHS = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
+DIMENSIONS = {
+    "ap": "Área de Planejamento no HUB",
+    "gerencias": "Gerência",
+    "bairros": "Bairro",
+    "children": "Serviço no HUB",
+}
+
+
+def canonical_label(label):
+    value = normalize("NFD", str(label or "").strip().upper())
+    return "".join(char for char in value if not combining(char))
+
+
+def verify_dimensions(sheet, periods, label, last_month):
+    """Compara cada chave analítica, inclusive quando o total municipal coincide."""
+    header = next(sheet.iter_rows(min_row=4, max_row=4, max_col=15, values_only=True))
+    month, status, previous, current, service, subtype = (
+        header.index(name) for name in (
+            "Nº do mês", "Tratamento do registro", f"{label} 2025", f"{label} 2026",
+            "Serviço no HUB", "Subtipo no HUB",
+        )
+    )
+    columns = {key: header.index(name) for key, name in DIMENSIONS.items()}
+    references = {
+        key: {dim: defaultdict(lambda: [0, 0]) for dim in (*DIMENSIONS, "subtipos")}
+        for key in periods
+    }
+    for row in sheet.iter_rows(min_row=5, max_col=15, values_only=True):
+        if row[status] != "Incluído" or row[month] > last_month:
+            continue
+        number = int(row[month])
+        keys = {key: canonical_label(row[column]) for key, column in columns.items()}
+        keys["subtipos"] = (canonical_label(row[service]), canonical_label(row[subtype]))
+        for period in ("acumulado", MONTHS[number - 1]):
+            if period not in references:
+                continue
+            for dim, key in keys.items():
+                sums = references[period][dim][key]
+                sums[0] += int(row[previous])
+                sums[1] += int(row[current])
+
+    checks = 0
+    for period, data in periods.items():
+        if period != "acumulado" and period not in MONTHS[:last_month]:
+            raise ValueError(f"{label}: período fora do fechamento")
+        actual = {
+            dim: [(canonical_label(row["nome"]), [row["v2025"], row["v2026"]]) for row in data["all"][dim]]
+            for dim in DIMENSIONS
+        }
+        actual["subtipos"] = [
+            ((canonical_label(service), canonical_label(subtype)), [row["total2025"], row["total2026"]])
+            for service, subtypes in data["byTipoSubtipo"].items()
+            for subtype, row in subtypes.items()
+        ]
+        for dim, rows in actual.items():
+            nonzero = [(key, values) for key, values in rows if any(values)]
+            observed = dict(nonzero)
+            expected = {key: values for key, values in references[period][dim].items() if any(values)}
+            if len(observed) != len(nonzero) or observed != expected:
+                raise ValueError(f"{label}: recorte {dim} divergente em {period}")
+            checks += 1
+    return checks
 
 
 def verify_frozen(frozen_sheet, data_sheet, last_month):
@@ -97,10 +163,12 @@ def reconcile(source, root):
             actual = [[item["v2025"], item["v2026"]] for item in series]
             if actual != expected:
                 raise ValueError(f"{label}: série mensal do cubo diverge da saída operacional")
+            checks = verify_dimensions(data_sheet, cube["periods"], label, month)
             report[label] = {
                 "competencia": competence,
                 "meses_conciliados": month,
                 "meses_congelados_conferidos": frozen_months,
+                "recortes_conferidos": checks,
                 "linhas_excluidas_pelo_tratamento": excluded_rows,
             }
         if report["Chamados"]["competencia"] != report["Ouvidorias"]["competencia"]:

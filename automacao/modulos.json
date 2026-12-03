@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": "ar",
+      "name": "Acordo de Resultados",
+      "mode": "dinamico_snapshot_auxiliar",
+      "file": "data/snapshots/ar/latest.json",
+      "field": "referencePeriod",
+      "kind": "periodo_snapshot",
+      "note": "Exercício do snapshot auxiliar; não comprova última competência do painel."
+    },
+    {
+      "id": "governanca",
+      "name": "Governança Corporativa",
+      "mode": "dinamico",
+      "file": "indicadores-gerais/data.js",
+      "note": "Competência em tempo real não verificada nesta rotina."
+    },
+    {
+      "id": "dte",
+      "name": "Desempenho da Operação Urbana",
+      "mode": "dinamico_snapshot_auxiliar",
+      "file": "data/snapshots/engenharia-dte/latest.json",
+      "field": "referencePeriod",
+      "kind": "intervalo_snapshot",
+      "note": "Snapshot auxiliar não equivale ao painel de produção."
+    },
+    {
+      "id": "pessoas",
+      "name": "Gestão Estratégica de Pessoas",
+      "mode": "privado_agregado",
+      "file": "pessoas/dados-pessoas.js",
+      "global": "PESSOAS_DADOS",
+      "field": "meta.referencia",
+      "kind": "data"
+    },
+    {
+      "id": "movimentacao",
+      "name": "Movimentação de Pessoas",
+      "mode": "privado_agregado",
+      "file": "pessoas/movimentacao-dados.js",
+      "global": "PESSOAS_MOVIMENTACAO",
+      "field": "meta.referencia_sipe",
+      "kind": "data"
+    },
+    {
+      "id": "receita",
+      "name": "Performance dos Contratos de Receita",
+      "mode": "fechamento",
+      "file": "balanco-receita/inteligencia/data.js",
+      "global": "DAF_DATA",
+      "field": "corte",
+      "kind": "mes_pt"
+    },
+    {
+      "id": "chamados",
+      "name": "Chamados",
+      "mode": "fechamento",
+      "file": "chamados-1746/data-cutoff.json",
+      "field": "competencia_mais_recente",
+      "kind": "mes"
+    },
+    {
+      "id": "ouvidorias",
+      "name": "Ouvidorias operacionais",
+      "mode": "fechamento",
+      "file": "ouvidoria/data-cutoff.json",
+      "field": "competencia_mais_recente",
+      "kind": "mes"
+    },
+    {
+      "id": "boletim",
+      "name": "Boletim Executivo",
+      "mode": "fechamento_integrado",
+      "file": "boletim-executivo/snapshot.js",
+      "global": "HUB_MONTHLY_SNAPSHOT",
+      "field": "competencia",
+      "kind": "mes"
+    },
+    {
+      "id": "home",
+      "name": "Home",
+      "mode": "derivado",
+      "depends": "boletim",
+      "note": "Mesma competência do Boletim; não possui fechamento independente."
+    },
+    {
+      "id": "ipl",
+      "name": "Índice Padrão de Limpeza",
+      "mode": "dinamico",
+      "file": "ipl/index.html",
+      "note": "Competência em tempo real não verificada."
+    },
+    {
+      "id": "territorio",
+      "name": "Território Operacional",
+      "mode": "cadastro",
+      "file": "territorial/data/unidades_comlurb.csv",
+      "note": "Referência cadastral não formalizada."
+    }
+  ]
+}

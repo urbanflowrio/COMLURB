@@ -17,6 +17,17 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
+      - name: Teste do controle de competencias
+        run: node testes/testar-competencias.cjs
+      - name: Inventario de referencias versionadas
+        run: node automacao/competencias.cjs > competencias.json
+      - name: Guardar inventario
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: competencias-hub
+          path: competencias.json
+          retention-days: 90
       - name: Testes de integracao
         run: npm run test:integracao
       - name: Regressao existente

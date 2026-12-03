@@ -35,6 +35,15 @@ function reconcile(snapshot,f,c){
  for(const k of Object.keys(c))if(snapshot.citizen[k]!==c[k])errors.push('citizen.'+k);
  return errors;
 }
+function peopleReference(dir,snap){
+ const date=snap.people.date;
+ assert(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date.startsWith(snap.competencia),'Pessoas: data incompatível');
+ const r=JSON.parse(fs.readFileSync(path.join(dir,'pessoas','totais-'+date+'.json'),'utf8'));
+ assert.equal(r.data_referencia,date);
+ const fields={quadro:snap.people.n,afastados:snap.people.sit[3],restricao:snap.people.sit[2],garis_efetivos_com_restricao:snap.people.restr};
+ const errors=Object.keys(fields).filter(k=>fields[k]!==r.totais[k]).map(k=>'people.'+k);
+ return {estado:'conferencia_historica_parcial',data:date,campos:Object.keys(fields),erros:errors,limite:'Não comprova férias, ativos ou quantidade de garis efetivos/temporários.'};
+}
 function inspect(dir=root){
  const snap=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_SNAPSHOT');
  const report={competencia:snap.competencia,componentes:{},erros:[],pendencias:['SARC','AR','DTE','Pessoas histórico','Histórico financeiro do ano anterior','Textos editoriais e guardas de competência'],publicacao_autorizada:false};
@@ -44,6 +53,7 @@ function inspect(dir=root){
  if(f&&c)report.erros=reconcile(snap,f,c);
  else if(f)report.erros=reconcile(snap,f,snap.citizen);
  else if(c)report.erros=reconcile(snap,snap.finance,c);
+ try{const p=peopleReference(dir,snap);report.componentes.people=p;report.erros.push(...p.erros);}catch(e){report.componentes.people={estado:'pendente',motivo:e.message};}
  return report;
 }
 if(require.main===module){const r=inspect();console.log(JSON.stringify(r,null,2));if(r.erros.length)process.exitCode=1;}

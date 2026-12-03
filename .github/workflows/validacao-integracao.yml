@@ -49,6 +49,10 @@ jobs:
         run: node testes/testar-consolidacao-boletim.cjs
       - name: Conciliacao parcial do Boletim
         run: node automacao/consolidar-boletim.cjs > relatorio-boletim.json
+      - name: Testes de monitoramento e Pessoas historico
+        run: node testes/testar-monitoramento.cjs
+      - name: Monitoramento de snapshots auxiliares
+        run: node automacao/monitorar-fontes.cjs > relatorio-fontes.json
       - name: Relatorio integrado
         run: node automacao/relatorio-integrado.cjs > relatorio-integrado.json
       - name: Guardar relatorio integrado
@@ -59,6 +63,7 @@ jobs:
           path: |
             relatorio-boletim.json
             relatorio-integrado.json
+            relatorio-fontes.json
           retention-days: 90
       - name: Testes de integracao
         run: npm run test:integracao

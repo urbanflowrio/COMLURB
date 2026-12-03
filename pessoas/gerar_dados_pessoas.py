@@ -38,6 +38,7 @@ parser.add_argument("--data-referencia", required=True, help="Data da extração
 parser.add_argument("--totais", help="JSON com os totais conferidos de forma independente para esta data (padrão: totais-AAAA-MM-DD.json ao lado do script)")
 parser.add_argument("--rascunho", action="store_true", help="Gera sem totais conferidos; a página exibe aviso de dados em conferência")
 parser.add_argument("--publicado-anterior", help="JSON local com contagens de afastados já publicadas por sigla")
+parser.add_argument("--mesma-referencia", help="Agregado publicado da mesma data para preservar a supressão de situação")
 parser.add_argument("--desligados", required=True, help="Listagem privada de desligados; saídas até a referência prevalecem sobre a SIPE")
 args = parser.parse_args()
 ARQ, SAIDA = args.planilha, args.saida
@@ -751,6 +752,22 @@ if args.publicado_anterior:
             CEL[_cid]["sup"] = True
             _protegidos_temporais.add(_cid)
     print(f"Triagem temporal: {len(_protegidos_temporais)} contagens adicionais protegidas.")
+if args.mesma_referencia:
+    with open(args.mesma_referencia, encoding="utf-8") as arquivo:
+        texto_publicado = arquivo.read()
+    marcador = "window.PESSOAS_DADOS="
+    if marcador not in texto_publicado:
+        sys.exit("ERRO: agregado publicado inválido")
+    publicado = json.loads(texto_publicado.split(marcador, 1)[1].strip().removesuffix(";"))
+    if publicado["meta"]["referencia"] != REF.date().isoformat():
+        sys.exit("ERRO: agregado publicado de outra referência")
+    for unidade, anterior in publicado["arvore"].items():
+        if unidade not in NODES or not isinstance(anterior.get("sit"), list):
+            continue
+        for valor, cid in zip(anterior["sit"], NODES[unidade]["cel"]["sit"], strict=True):
+            if valor is None:
+                CEL[cid]["sup"] = True
+                _protegidos_temporais.add(cid)
 voltas = supressao_complementar()
 
 

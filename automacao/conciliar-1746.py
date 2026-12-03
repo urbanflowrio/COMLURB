@@ -2,6 +2,7 @@
 """Concilia cubos candidatos com a exportação privada da planilha de fechamento."""
 
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 
@@ -47,6 +48,32 @@ def totals(sheet, label, last_month, excluded_status):
     return result, excluded
 
 
+def verify_frozen(frozen_sheet, data_sheet, last_month):
+    """Detecta alterações de conteúdo mesmo quando o saldo municipal é zero."""
+    def by_month(sheet):
+        months = [Counter() for _ in range(last_month)]
+        header = next(sheet.iter_rows(min_row=4, max_row=4, max_col=15, values_only=True))
+        month_column = header.index("Nº do mês")
+        for row in sheet.iter_rows(min_row=5, max_col=15, values_only=True):
+            if all(value is None for value in row):
+                continue
+            number = row[month_column]
+            if not isinstance(number, (int, float)) or number != int(number) or not 1 <= number <= 12:
+                raise ValueError(f"{sheet.title}: mês ausente ou inválido")
+            if number <= last_month:
+                months[int(number) - 1][row] += 1
+        return months
+
+    frozen = by_month(frozen_sheet)
+    data = by_month(data_sheet)
+    for index, rows in enumerate(frozen):
+        if index == last_month - 1 and not rows:
+            continue
+        if not rows or rows != data[index]:
+            raise ValueError(f"{data_sheet.title}: conteúdo congelado divergente no mês {index + 1:02}")
+    return sum(bool(rows) for rows in frozen)
+
+
 def reconcile(source, root):
     workbook = load_workbook(source, read_only=True, data_only=True)
     try:
@@ -64,13 +91,16 @@ def reconcile(source, root):
                 raise ValueError(f"{filename}: formato do cubo inválido")
             cube = json.loads(raw[len(prefix):].removesuffix(";"))
             series = cube["periods"]["acumulado"]["all"]["mensal"]
-            expected, excluded_rows = totals(workbook[f"Dados {label}"], label, month, excluded)
+            data_sheet = workbook[f"Dados {label}"]
+            frozen_months = verify_frozen(workbook[f"Fechado {label}"], data_sheet, month)
+            expected, excluded_rows = totals(data_sheet, label, month, excluded)
             actual = [[item["v2025"], item["v2026"]] for item in series]
             if actual != expected:
                 raise ValueError(f"{label}: série mensal do cubo diverge da saída operacional")
             report[label] = {
                 "competencia": competence,
                 "meses_conciliados": month,
+                "meses_congelados_conferidos": frozen_months,
                 "linhas_excluidas_pelo_tratamento": excluded_rows,
             }
         if report["Chamados"]["competencia"] != report["Ouvidorias"]["competencia"]:

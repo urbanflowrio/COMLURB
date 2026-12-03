@@ -1,0 +1,50 @@
+'use strict';
+// Reconcilia componentes versionados do Boletim, sem alterar o snapshot oficial.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {normalize}=require('./competencias.cjs');
+const {inspect:inspect1746}=require('./validar-1746.cjs');
+const root=path.resolve(__dirname,'..');
+const months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const short=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function load(root,file,key){const ctx={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{timeout:5000});return ctx.window[key];}
+function cents(n){assert(typeof n==='number'&&Number.isFinite(n),'Valor monetário inválido');return Math.round(n*100);}
+function finance(d,competence){
+ assert.equal(normalize(d.corte,'mes_pt'),competence,'DAF: competência incompatível');
+ const m=Number(competence.slice(-2));
+ assert.equal(d.faturamentoMensal.length,m,'DAF: série incompleta');
+ assert(d.faturamentoMensal.every((r,i)=>r.mes===short[i]),'DAF: ordem mensal inválida');
+ const sum=(r,k)=>r.reduce((s,x)=>s+cents(x[k]),0);
+ assert.equal(sum(d.faturamentoMensal,'valor'),cents(d.resumo.faturamento),'DAF: faturamento divergente');
+ assert.equal(sum(d.registros.filter(r=>r.ano===Number(competence.slice(0,4))),'debito'),cents(d.resumo.aPagar),'DAF: saldo do exercício divergente');
+ assert.equal(sum(d.pagamentosAcumulados,'pago'),cents(d.resumo.pagos),'DAF: pagamento divergente');
+ for(const k of ['faturamento','retencoes','pagos','aPagar'])cents(d.resumo[k]);
+ return {...d.resumo,stock:sum(d.registros,'debito')/100,stockGross:sum(d.registros,'debitoBruto')/100,months:d.faturamentoMensal,count:d.registros.length};
+}
+function citizen(c,o,competence,validated){
+ assert.equal(validated.chamados.competencia,competence,'Chamados: competência incompatível');
+ assert.equal(validated.ouvidorias.competencia,competence,'Ouvidorias: competência incompatível');
+ assert(!validated.chamados.errors.length&&!validated.ouvidorias.errors.length,'Cubos não conciliados');
+ const m=months[Number(competence.slice(-2))-1],a=c.periods[m].all,b=o.periods[m].all;
+ return {calls:a.total2026,priorCalls:a.total2025,omb:b.total2026,priorOmb:b.total2025};
+}
+function reconcile(snapshot,f,c){
+ const errors=[];
+ for(const k of ['faturamento','retencoes','pagos','aPagar','stock','stockGross'])if(cents(snapshot.finance[k])!==cents(f[k]))errors.push('finance.'+k);
+ if(snapshot.finance.count!==f.count)errors.push('finance.count');
+ if(snapshot.finance.months.length!==f.months.length||f.months.some((r,i)=>r.mes!==snapshot.finance.months[i]?.mes||cents(r.valor)!==cents(snapshot.finance.months[i].valor)))errors.push('finance.months');
+ for(const k of Object.keys(c))if(snapshot.citizen[k]!==c[k])errors.push('citizen.'+k);
+ return errors;
+}
+function inspect(dir=root){
+ const snap=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_SNAPSHOT');
+ const report={competencia:snap.competencia,componentes:{},erros:[],pendencias:['SARC','AR','DTE','Pessoas histórico','Histórico financeiro do ano anterior','Textos editoriais e guardas de competência'],publicacao_autorizada:false};
+ let f,c;
+ try{f=finance(load(dir,'balanco-receita/inteligencia/data.js','DAF_DATA'),snap.competencia);report.componentes.finance={estado:'calculado',dados:f};}catch(e){report.componentes.finance={estado:'pendente',motivo:e.message};}
+ try{c=citizen(load(dir,'chamados-1746/chamados_cube.js','CHAMADOS_CUBE'),load(dir,'ouvidoria/ouvidoria_cube.js','OUVIDORIA_CUBE'),snap.competencia,inspect1746(dir));report.componentes.citizen={estado:'calculado',dados:c};}catch(e){report.componentes.citizen={estado:'pendente',motivo:e.message};}
+ if(f&&c)report.erros=reconcile(snap,f,c);
+ else if(f)report.erros=reconcile(snap,f,snap.citizen);
+ else if(c)report.erros=reconcile(snap,snap.finance,c);
+ return report;
+}
+if(require.main===module){const r=inspect();console.log(JSON.stringify(r,null,2));if(r.erros.length)process.exitCode=1;}
+module.exports={finance,citizen,reconcile,inspect};

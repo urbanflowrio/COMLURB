@@ -45,6 +45,21 @@ jobs:
           name: controle-1746
           path: relatorio-1746.json
           retention-days: 90
+      - name: Testes de consolidacao do Boletim
+        run: node testes/testar-consolidacao-boletim.cjs
+      - name: Conciliacao parcial do Boletim
+        run: node automacao/consolidar-boletim.cjs > relatorio-boletim.json
+      - name: Relatorio integrado
+        run: node automacao/relatorio-integrado.cjs > relatorio-integrado.json
+      - name: Guardar relatorio integrado
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: relatorio-integrado-hub
+          path: |
+            relatorio-boletim.json
+            relatorio-integrado.json
+          retention-days: 90
       - name: Testes de integracao
         run: npm run test:integracao
       - name: Regressao existente

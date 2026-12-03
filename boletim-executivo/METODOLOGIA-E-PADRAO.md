@@ -67,3 +67,7 @@ Fonte: snapshot.citizen e bases oficiais de chamados e ouvidorias. Separar Chama
 
 ## Integração Home × Boletim (03/12/2026)
 A Home deriva os três destaques do snapshot canônico por `monthly-derive.js`; `HUB_MONTHLY_EDITORIAL` mantém a leitura editorial aprovada. O Boletim preserva o Modelo 14 e o fechamento 2026-10. Sua lógica contém textos e rótulos específicos da competência: ao publicar novo mês, atualizar e validar o Boletim e sua guarda de competência, snapshot, editorial e referências de cache no mesmo commit. Não atualizar somente o snapshot. Arquivar a versão anterior por competência no histórico Git. Em falha de carga, não mostrar números antigos como atuais. Teste: `node testes/testar-snapshot-mensal.cjs`.
+
+## Consolidação parcial e relatório integrado (etapa 7)
+
+`node automacao/consolidar-boletim.cjs` recalcula os componentes DAF e 1746 a partir dos arquivos versionados da mesma competência e confronta o snapshot histórico. Se as competências diferirem, marca o componente pendente, não substitui dados históricos. Não produz snapshot mensal completo. SARC, AR, DTE, Pessoas histórico, financeiro anterior e textos editoriais permanecem pendentes. `node automacao/relatorio-integrado.cjs` agrega os três relatórios JSON do CI (competencias, 1746, boletim), não autoriza publicação. Testes usam o fechamento outubro/2026 atualmente homologado; atualizar expectativas explicitamente em competência nova. Não há dados privados nos artifacts.

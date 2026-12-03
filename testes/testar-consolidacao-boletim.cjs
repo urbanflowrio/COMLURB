@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),{inspect,finance,reconcile}=require('../automacao/consolidar-boletim.cjs');
+const {combine}=require('../automacao/relatorio-integrado.cjs');
+const r=inspect();assert.deepEqual(r.erros,[]);
+assert.equal(r.componentes.finance.estado,'calculado');assert.equal(r.componentes.citizen.estado,'calculado');
+assert.equal(r.componentes.citizen.dados.omb,2267);assert.equal(r.componentes.finance.dados.pagos,170091311.28);
+assert.throws(()=>finance({corte:'outubro/2026'},'2026-11'));
+const f=r.componentes.finance.dados,c=r.componentes.citizen.dados;
+assert.deepEqual(reconcile({finance:f,citizen:{...c,omb:0}},f,c),['citizen.omb']);
+const ref={erros:[],modulos:[],alertas:[]},ch={chamados:{errors:[]},ouvidorias:{errors:[]}};
+assert.equal(combine(ref,ch,r).publicacao_autorizada,false);
+assert.equal(combine({...ref,erros:['teste']},ch,r).estado,'reprovado');
+console.log('Consolidação parcial e relatório integrado: controles aprovados');

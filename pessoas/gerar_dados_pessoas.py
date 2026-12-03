@@ -30,6 +30,7 @@ from datetime import datetime
 
 import numpy as np
 import pandas as pd
+from openpyxl.utils.datetime import to_excel
 
 parser = argparse.ArgumentParser(description="Gera agregados de uma extração funcional")
 parser.add_argument("planilha")
@@ -93,6 +94,20 @@ for coluna_data in ("nascimento", "dtexerc", "validcnh"):
         data = pd.to_datetime(valor.where(iso), errors="coerce")
         mask = iso & data.notna()
         raw.loc[mask, coluna_data] = data.loc[mask].dt.strftime("%d/%m/%Y")
+# O Sheets pode exportar números da coluna Idade com estilo de data.
+# Recupere o número de série apenas quando ele coincide com o nascimento.
+if {"Idade", "nascimento"}.issubset(raw.columns):
+    idade_texto = raw["Idade"]
+    estilo_data = idade_texto.str.fullmatch(
+        r"\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}:\d{2}(?:\.\d+)?)?", na=False
+    )
+    datas_idade = pd.to_datetime(idade_texto.loc[estilo_data], format="mixed", errors="coerce")
+    seriais = datas_idade.dropna().map(lambda valor: to_excel(valor.to_pydatetime(), xls.book.epoch))
+    nascimento = pd.to_datetime(raw.loc[seriais.index, "nascimento"], format="%d/%m/%Y", errors="coerce")
+    esperado = (REF - nascimento).dt.days / 365
+    recuperados = seriais.loc[(seriais - esperado).abs() <= 3 / 365]
+    raw.loc[recuperados.index, "Idade"] = recuperados.astype(str)
+
 # Espaços repetidos variam na exportação do SIPE sem alterar o código.
 if "Tipo Afastamento" in raw:
     raw["Tipo Afastamento"] = raw["Tipo Afastamento"].str.replace(r"\s+", " ", regex=True).str.strip()

@@ -81,3 +81,11 @@ A atualização usa BASE SIPE e Listagem de Desligados oficiais. Dos 18.546 regi
 O gerador reconhece o vínculo Estagiário, o status SEM_FERIAS e a licença médica remunerada de até 15 dias. Quando o campo geral da SIPE indica Ativo e os campos específicos indicam férias sem afastamento ou restrição, o HUB aplica a prioridade cadastral já adotada. A fonte permanece preservada. Na extração de dezembro, isso ocorreu em 1.355 registros.
 
 O total de garis soma efetivos e temporários. O indicador de restrição permanece com os garis efetivos como denominador. O Boletim Executivo de outubro permanece como publicação histórica.
+
+
+## Revisão de consistência — 03/12/2026
+- Conferência dos agregados públicos da referência 01/12/2026: quadro 18.542 (18.546 menos quatro registros conciliados); 11.800 garis efetivos, 973 garis temporários; total 12.773. Situação cadastral: 11.719 ativos, 1.355 férias, 3.653 restrição, 1.815 afastados. 3.307 garis efetivos com restrição; 1.019 afastados há mais de 365 dias. Movimentação 2026: 741 admissões identificadas, 1.685 desligamentos, saldo observado -944 (não reconcilia automaticamente estoque).
+- 124 agrupamentos: nenhuma divergência de fechamento em partições de vínculo, família e situação integralmente publicadas, nem hierarquias de contagens visíveis. Não foram reconstruídas células protegidas. Vínculo temporário e família Gari temporário coincidem nas contagens visíveis da referência, mas a aba Temporários passa a usar exclusivamente a família funcional para o numerador e o total de garis para a proporção.
+- Perfil etário usa denominadores corporativos publicados de cada família, não soma de células visíveis. Férias usa quadro menos afastados (universo declarado). Zero não ganha barra artificial; gráfico de admissões sem valores positivos evita escala zero. Preservadas estrutura visual, supressão, agregados e fontes.
+- Boletim de outubro mantém fotografia de 26/10/2026, sem retroagir a base de dezembro. Taxa cadastral não é absenteísmo ou disponibilidade operacional efetiva.
+- Validação limitada aos agregados e funções do código; não houve releitura de microdados privados, regressão integral ou teste visual em navegador. IPR fora do escopo.

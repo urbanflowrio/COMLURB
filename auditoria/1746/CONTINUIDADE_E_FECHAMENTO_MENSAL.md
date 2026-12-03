@@ -123,3 +123,7 @@ Na [pasta AUDITORIA](https://drive.google.com/drive/folders/1al5FkJdvWHEEjZEOYFE
 | [Testes](https://drive.google.com/drive/folders/1X4XxvyQYKxBnVIlQ5X87a3vMuYK32hwU) | Teste Apps Script v3 e teste anterior de fórmulas por critério | Consultar evidências técnicas e repetir testes em cópias |
 
 A cópia v3 contém novembro simulado e alterações artificiais. Esses dados não pertencem ao fechamento oficial. As três planilhas auxiliares foram movidas para as subpastas, mantendo seus IDs e links. Nunca escolher a fonte somente pela data da última modificação ou por ser o arquivo maior. Usar a função e os links registrados neste documento.
+
+## Controle de candidatos no CI — etapa 7
+
+Executar `node automacao/validar-1746.cjs` no checkout candidato. Confere fechamento comum, totais por AP, gerência, bairro, serviço, mensal e acumulado, além de presença explícita de PCO nas dimensões operacionais. Relatório no CI, sem autorização automática de publicação. Não substitui a exclusão de PCO na base original, a comparação granular dos meses congelados nem a execução autorizada do Apps Script fecharMes. Não usa novembro simulado. Modelo ainda limitado a 2026. Candidatos reais devem passar pela branch homologacao e revisão de histórico.

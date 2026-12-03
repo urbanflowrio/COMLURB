@@ -34,6 +34,15 @@ jobs:
           name: competencias-hub
           path: competencias.json
           retention-days: 90
+      - name: Validacao dos cubos 1746
+        run: node automacao/validar-1746.cjs > relatorio-1746.json
+      - name: Guardar relatorio 1746
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: controle-1746
+          path: relatorio-1746.json
+          retention-days: 90
       - name: Testes de integracao
         run: npm run test:integracao
       - name: Regressao existente

@@ -41,3 +41,7 @@ Para novos aceites formais individuais, exigir registro com os critérios abaixo
 5. teste em desktop e celular;
 6. data, versão e aprovador;
 7. resultado registrado em `BASELINE_HOMOLOGACAO.md`.
+
+## Complemento intermodular de 03/12/2026
+
+Home e Boletim compartilham `boletim-executivo/snapshot.js` (outubro/2026). Receita incorpora pagamentos acumulados por serviço/unidade em `balanco-receita/inteligencia/data.js`; não há pagamento mensal comprovado. A matriz de consumo e as ressalvas estão no [dicionário](DICIONARIO_INDICADORES.md). Não altera a classificação de homologação nem os responsáveis funcionais.

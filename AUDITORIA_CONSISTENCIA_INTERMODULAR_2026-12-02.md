@@ -41,3 +41,7 @@ A fonte de pagos foi localizada na Visão Geral 2026; os cinco totais financeiro
 ## Complemento: leitura autenticada do SARC
 
 [Conciliação SARC × bases especializadas](AUDITORIA_SARC_BASES_ESPECIALIZADAS_2026-12-02.md): diferenças de outubro e totais Jan-Out confirmadas. A coluna Acumulado de solicitações e afastados coincide com média arredondada, não soma. Universo e corte ainda não comprovados; taxa de gravidade acumulada zero exige esclarecimento. Nenhuma retificação.
+
+## Complemento: integração de 03/12/2026
+
+DAF: commit [578cac8](https://github.com/urbanflowrio/COMLURB/commit/578cac896ef65a6b727c9cffa70f741c446b5cbf), 59 posições de pagamentos acumulados conciliadas, integração à tabela e publicação Pages confirmada. Home × Boletim: commit [38febe4](https://github.com/urbanflowrio/COMLURB/commit/38febe4a1bed5ad72840ba7fb3c63927dcfe6e44), snapshot compartilhado e três destaques recalculados sem mudança de valor. Ver [dicionário](DICIONARIO_INDICADORES.md) para regras de consumo e limites. Os testes específicos foram criados, não executados nesta rodada; regressão e validação visual permanecem pendentes. Nenhum fechamento histórico retificado.

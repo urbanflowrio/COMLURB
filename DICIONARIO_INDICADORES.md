@@ -1,6 +1,6 @@
 # HUB COMLURB | Dicionário de indicadores — inventário inicial
 
-Versão 0.2, 02/12/2026. Complemento documental de conciliação SARC. Referência de código: `a811280528de4c7f402668f11c1541efaf53bf08`.
+Versão 0.3, 03/12/2026. Consolidação documental intermodular. Referência de código: `38febe4a1bed5ad72840ba7fb3c63927dcfe6e44`.
 
 Inventário documental de 59 registros prioritários, baseado nas evidências vinculadas. Não é catálogo integral nem homologação independente. Identificadores locais novos são chaves documentais, não códigos oficiais do AR/SARC ou códigos da matriz original de propostas. Nenhuma alteração de fórmula, fonte, interface ou aprovação metodológica nova. Nome de exibição deve ser confirmado na fonte para os registros descritivos.
 
@@ -76,7 +76,7 @@ Evidência documental: [Manual Boletim](boletim-executivo/METODOLOGIA-E-PADRAO.m
 | ID documental | Indicador | Conceito / regra | Unidade | Recorte / acumulação | Sentido | Módulos | Limite |
 |---|---|---|---|---|---|---|---|
 | OPE-001 | Resíduos coletados | Volume oficial de resíduos coletados | t | Mensal; acumulado oficial | Contextual | Operação, Boletim | Não presumir fechamento de fluxos |
-| OPE-002 | Resíduos recebidos nas ETRs | Volume oficial recebido nas ETRs | t | Mensal | Contextual | Operação, Boletim | Escopo da fonte |
+| OPE-002 | Resíduos recebidos nas ETRs | Volume oficial recebido nas ETRs | t | Mensal | Contextual | Operação, Home, Boletim | DTE linha 9; Home compara mês anterior |
 | OPE-003 | Resíduos desviados do aterro | Volume oficial desviado | t | Mensal | Contextual | Operação, Boletim | Escopo da fonte |
 | OPE-004 | Índice de recuperação de resíduos | Valor mensal e acumulado oficial SARC; fórmula de origem a confirmar | % | Mensal e acumulado oficial | Maior conforme meta | Operação, AR, Boletim | Não inferir média simples |
 | OPE-005 | Utilização da frota de coleta domiciliar | Peso coletado / capacidade estimada × 100 | % | Mensal; razão dos totais quando aplicável | Contextual | Operação, Boletim | DTE linha 48; capacidade positiva |
@@ -94,8 +94,8 @@ Evidência documental: [README](balanco-receita/README.md), [Manual](boletim-exe
 
 | ID documental | Indicador | Conceito / regra | Unidade | Recorte / acumulação | Sentido | Módulos | Limite |
 |---|---|---|---|---|---|---|---|
-| REC-001 | Faturamento bruto | Soma dos valores faturados no exercício e filtros aplicáveis | R$ | Mensal e acumulado | Contextual | Receita, Boletim | Excluir Total/Total Geral |
-| REC-002 | Valor líquido pago | Valor informado pela fonte financeira | R$ | Conforme exercício e fonte | Contextual | Receita, Boletim | Visão Geral 2026 E73; acumulado confirmado, não mensal; painel principal não consome o resumo |
+| REC-001 | Faturamento bruto | Soma dos valores faturados no exercício e filtros aplicáveis | R$ | Mensal e acumulado | Contextual | Receita, Home, Boletim | Excluir Total/Total Geral; Home usa apenas mês do fechamento |
+| REC-002 | Valor líquido pago | Valor informado pela fonte financeira | R$ | Conforme exercício e fonte | Contextual | Receita, Boletim | Visão Geral 2026 E73 e A5:F73; pagamentosAcumulados no snapshot DAF, integrados à tabela por serviço/unidade; não mensal; teste funcional pendente |
 | REC-003 | Débito líquido | Débito identificado na base padronizada | R$ | Estoque por referência/exercício | Contextual | Receita, Boletim | Não derivar de faturamento menos pago |
 | REC-004 | Serviços com débito identificado | Contagem de serviços com débito identificado nos filtros | serviços | Fotografia | Contextual | Receita | Não é taxa de inadimplência |
 | REC-005 | Débito de exercícios anteriores | Estoque total − débito atual, se universos conciliados | R$ | Fotografia | Contextual | Boletim | Não somar fontes de grãos incompatíveis |
@@ -109,8 +109,8 @@ Evidência documental: [Auditoria outubro](auditoria/1746-out2026/AUDITORIA_BOLE
 | ID documental | Indicador | Conceito / regra | Unidade | Recorte / acumulação | Sentido | Módulos | Limite |
 |---|---|---|---|---|---|---|---|
 | CID-D001 | Chamados | Contagem agregada oficial de demandas do canal | registros | Mensal e acumulado fechado | Contextual | Chamados, Inteligência 1746, Boletim | Não é desempenho de atendimento |
-| CID-D002 | Ouvidorias operacionais | Contagem da série operacional após exclusão de registros internos PCO | registros | Mensal e acumulado fechado | Contextual | Ouvidorias, Inteligência 1746, Boletim | Preservar base institucional e regra auditável |
-| CID-D003 | Ouvidorias institucionais | Contagem institucional incluindo PCO conforme fonte | registros | Mensal e acumulado fechado | Contextual | Ouvidorias | Não confundir com operacional |
+| CID-D002 | Ouvidorias operacionais | Contagem da série operacional após exclusão de registros internos PCO | registros | Mensal e acumulado fechado | Contextual | Ouvidorias, Inteligência 1746, Home, Boletim | Preservar base institucional e regra auditável |
+| CID-D003 | Ouvidorias institucionais | Contagem institucional incluindo PCO conforme fonte | registros | Mensal e acumulado fechado | Contextual | Documentação de conciliação institucional | Não apresentar como ouvidorias operacionais; não publicar como destaque do HUB |
 
 ## IPL
 
@@ -141,7 +141,7 @@ Fonte: SARC geral, COMLURB consolidado. [Conciliação de 02/12](AUDITORIA_SARC_
 | ID documental | Indicador | Conceito / regra | Unidade | Recorte / acumulação | Sentido | Módulos | Limite |
 |---|---|---|---|---|---|---|---|
 | SARC-001 | Solicitações 1746 | Resultado oficial linha 666 | registros | Mensal; acumulado coincide com média arredondada | Menor conforme fonte | Governança | Não equivale automaticamente a CID-D001 |
-| SARC-002 | Solicitações Ouvidoria | Resultado oficial linha 1296 | registros | Mensal; acumulado coincide com média arredondada | Menor conforme fonte | Governança | Não equivale a CID-D002; PCO e corte a conciliar |
+| SARC-002 | Solicitações Ouvidoria | Resultado oficial linha 1296 | registros | Mensal; acumulado coincide com média arredondada | Menor conforme fonte | Governança | Não equivale a CID-D002; PCO explica numericamente 1.741 registros Jan-Out/2026; identidade de protocolos não comprovada |
 | SARC-003 | Empregados Afastados | Resultado oficial linha 471 | pessoas | Mensal; acumulado coincide com média arredondada | Menor conforme fonte | Governança | Não confundir com fotografia SIPE PES-006 |
 | SARC-004 | Absenteísmo | Resultado oficial linha 141; fórmula de origem a confirmar | % | Mensal e acumulado oficial | Menor conforme fonte | Governança | Não confundir com afastamento cadastral |
 | SARC-005 | Absenteísmo - Gerenciável | Resultado oficial linha 261; fórmula de origem a confirmar | % | Mensal e acumulado oficial | Menor conforme fonte | Governança, Boletim | Universo e denominador pendentes |
@@ -155,7 +155,7 @@ Fonte: SARC geral, COMLURB consolidado. [Conciliação de 02/12](AUDITORIA_SARC_
 | Prioridade | Item | Evidência necessária |
 |---|---|---|
 | Crítica | Acumulação de performance e recuperação SARC | Memória de cálculo oficial, numeradores e denominadores, possibilidade de revisões; não estimar inviabilidade |
-| Alta | Valor líquido pago 2026 | Fonte e acumulado conciliados em 02/12; integração ao painel e filtros ainda pendentes de decisão |
+| Alta | Valor líquido pago 2026 | 59 posições conciliadas; integração publicada no commit 578cac8; execução do teste específico e conferência visual pendentes |
 | Alta | Taxonomia de Papeleira e exclusões PCO | Mapa de padronização e conciliação histórica; não reprocessar competências fechadas |
 | Alta | Garis temporários em recortes | Conferir equivalência entre família funcional e vínculo no gerador e agregados; não divulgar microdados |
 | Alta | Inventário integral SARC e metas AR | Extrair catálogo oficial, nomes, unidades, códigos, metas e sentidos; não substituir códigos oficiais por IDs deste inventário |
@@ -180,3 +180,39 @@ Consultar [Inventário SARC de 02/12/2026](INVENTARIO_SARC_2026-12-02.md): 70 no
 ## Complemento: auditoria metodológica de 02/12/2026
 
 Consultar [Auditoria metodológica](AUDITORIA_METODOLOGICA_INDICADORES_2026-12-02.md), com 41 séries consolidadas, testes diagnósticos de acumulação, fichas prioritárias e controles do AR. As hipóteses de cálculo não constituem definições oficiais. A origem das fórmulas permanece pendente de evidência funcional. Nenhum resultado foi alterado.
+
+## Contrato documental de integração intermodular (03/12/2026)
+
+O dicionário mantém seus 59 IDs. Os IDs do inventário SARC pertencem a outro namespace documental; não cruzar por igualdade de código (ex.: SARC-001 tem significados distintos). Cruzar por nome oficial, linha, exercício, recorte e unidade. A responsabilidade funcional permanece conforme a matriz oficial; os destinos abaixo são analíticos, não atribuições administrativas novas. O IPR permanece fora desta etapa.
+
+| IDs deste dicionário | Origem de referência / arquivo de consumo | Consumidores e regra de integração |
+|---|---|---|
+| PES-001 a PES-013, PES-017 | SIPE e desligados privados; pessoas/dados-pessoas.js | Pessoas vigente e Boletim histórico; mesma fotografia para comparação; não substituir outubro por dezembro |
+| PES-014 a PES-016 | pessoas/movimentacao-dados.js | Pessoas; eventos deduplicados, não estoque |
+| GOV-001 a GOV-005 | SARC e fontes de horas extras conforme indicadores-gerais/data.js | Governança; respeitar cobertura e primeira fonte válida por competência |
+| SARC-003 | SARC geral linha 471 | Monitoramento institucional; não substituir PES-006: outubro 1.738 vs 1.742 na SIPE de 26/10 |
+| SARC-004 a SARC-009 | SARC geral linhas 141, 261, 262, 465, 466, 469 | Gestão Estratégica de Pessoas como destino temático; Boletim usa típicos e gerenciável; catálogo institucional preservado. Fórmulas e unidades de taxas pendentes; não afirmar integração no painel Pessoas sem comprovação de código |
+| AR-D001 a AR-D006 | AR oficial e SARC; assets/components/hub-sources.js | AR e Boletim; E06 exige 12 regiões, sem compensação; acumulado oficial prevalece |
+| OPE-001, OPE-003, OPE-004 | SARC geral linhas 664, 661, 1319 | Operação e Boletim; recuperação também AR E02; não recalcular acumulados de taxas |
+| OPE-002 | DTE geral linha 9; snapshot.js dte | Operação, Boletim, Home; variação relativa mês contra mês anterior |
+| OPE-005 a OPE-010 | DTE linhas 48, 193, 228, 238, 184 e SARC para lixo público conforme manual | Operação e Boletim; conferir fonte por indicador e precisão integral |
+| REC-001 a REC-005 | DAF: Valores Faturados 2026, Visão Geral 2026, Base_Padronizada; balanco-receita/inteligencia/data.js | Receita e Boletim; Home apenas REC-001 mensal; REC-002 acumulado não distribuível por mês; estoque histórico separado |
+| CID-D001, SARC-001 | chamados-1746/chamados_cube.js e SARC geral linha 666, respectivamente | Chamados, Inteligência 1746 e Boletim usam o cubo; SARC permanece institucional, sem substituição automática |
+| CID-D002 | ouvidoria/ouvidoria_cube.js | Ouvidorias, Inteligência 1746, Boletim e Home; exclusivamente operacional; PCO excluída |
+| CID-D003, SARC-002 | SARC geral linha 1296 e conciliação oficial | Evidência institucional restrita à conciliação; não usar como total operacional |
+| IPL-D001 a IPL-D003 | SARC e avaliações territoriais | IPL; AR quando pertinente; não recalcular índice institucional a partir de amostra territorial |
+| TER-D001 | territorial/data/unidades_comlurb.csv | Território; AP observada em registros não delimita atuação oficial; explicitar APs nas análises por gerência |
+
+### Home e Boletim
+
+Fonte compartilhada: [snapshot.js](boletim-executivo/snapshot.js), competência 2026-10; Home deriva CID-D002 (variação anual), OPE-002 (variação mensal) e REC-001 (faturamento mensal) por [monthly-derive.js](boletim-executivo/monthly-derive.js). Não é uma nova fonte primária. Preservar fotografia de outubro e registrar nova competência conjuntamente com textos e guarda do Boletim. Ausência de denominador ou valor não vira zero. Ver [manual](boletim-executivo/METODOLOGIA-E-PADRAO.md).
+
+### Ressalvas que impedem homologação metodológica integral
+
+- SARC: memória oficial de acumulação das taxas, gravidade T469 zero, fórmulas e unidades de segurança/absenteísmo.
+- Chamados: diferença SARC menos cubo de -10 em outubro e -6 na soma Jan-Out; causa não comprovada.
+- Afastados: diferença -4 no recorte de outubro; universo e corte não comprovados.
+- DAF: diferença contábil de R$ 2,07 preservada; execução de regressão e conferência visual ainda pendentes.
+- Responsáveis funcionais e datas de referência territorial a formalizar.
+
+Esta revisão documenta regras e evidências existentes; não altera fórmulas, dados, interface, fonte primária ou homologação funcional.

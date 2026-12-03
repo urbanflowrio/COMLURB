@@ -40,6 +40,11 @@ def main():
     with tempfile.TemporaryDirectory(prefix="pessoas-candidato-",dir=out.parent) as tmp:
         t=Path(tmp);q=t/"dados-pessoas.js";m=t/"movimentacao-dados.js"
         commands=[[sys.executable,str(ROOT/"pessoas/gerar_dados_pessoas.py"),str(inputs[0]),str(q),"--data-referencia",ref,"--totais",str(inputs[4]),"--desligados",str(inputs[3]),"--publicado-anterior",str(inputs[5])],[sys.executable,str(ROOT/"pessoas/gerar-movimentacao.py"),"--sipe",str(inputs[1]),"--setores",str(inputs[2]),"--desligados",str(inputs[3]),"--output",str(m),"--referencia",ref,"--fonte-desligados",a.fonte_desligados]]
+        published_path = ROOT / "pessoas" / "dados-pessoas.js"
+        if published_path.is_file():
+            published = read_js(published_path, "PESSOAS_DADOS")
+            if published["meta"]["referencia"] == ref:
+                commands[0].extend(["--mesma-referencia", str(published_path)])
         for i,cmd in enumerate(commands):
             r=subprocess.run(cmd,cwd=t,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             if r.returncode:raise RuntimeError("Gerador "+str(i+1)+" falhou; revisar localmente em ambiente privado")

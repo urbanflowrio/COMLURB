@@ -13,10 +13,11 @@
     "test:fase7c": "node testes/testar-fase7c.js .",
     "test:confiabilidade": "node testes/testar-confiabilidade-p1.js .",
     "test:regression": "npm run test:selftest && npm run test:fase4 && npm run test:fase5 && npm run test:fase6 && npm run test:fase7a && npm run test:fase7b && npm run test:fase7c && npm run test:confiabilidade",
-    "test": "npm run test:regression",
+    "test": "npm run test:regression && npm run test:integracao",
     "snapshot": "node snapshot/run.js",
     "snapshot:verify-paths": "node snapshot/run.js verify-paths",
-    "snapshot:retencao-info": "node snapshot/run.js retencao-info"
+    "snapshot:retencao-info": "node snapshot/run.js retencao-info",
+    "test:integracao": "node testes/testar-daf-pagamentos.cjs && node testes/testar-snapshot-mensal.cjs"
   },
   "dependencies": {
     "papaparse": "5.4.1"

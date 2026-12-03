@@ -213,3 +213,9 @@ Execução [47130392086](https://github.com/urbanflowrio/COMLURB/actions/runs/47
 | package.json | 1b742c3709e2f0ea8c879e00e77b478e25db26d75f2730f1c00936f1477c6558 | b25ea71fafc0089ee52d2b4db2b49902b0dc598f4a74208892dc7d05976c3815 | cd45e111: integração de duas suítes ao npm test, dependência Papa Parse preservada. |
 
 Demais 13 assinaturas da Fase 7B permanecem intactas. Nova regressão integral obrigatória; teste visual ainda pendente. Core V1 congelado, sem alteração de seus arquivos. Esta revisão registra o estado de integridade esperado dos dois arquivos, não aprova metodologias ou valores novos.
+
+## Encerramento técnico da etapa institucional 6 — 03/12/2026
+
+Versão verificada: `46432420c00b29a40426e39c830b7f4ee691789b`. [Execução CI 47165171029](https://github.com/urbanflowrio/COMLURB/actions/runs/47165171029): regressão e integração aprovadas; Playwright 8/8 (4 desktop e 4 celular emulado), com capturas e relatório no artifact 15755821811. [Publicação Pages 47165168378](https://github.com/urbanflowrio/COMLURB/actions/runs/47165168378): sucesso. Escopo navegador: Home e três destaques, seis abas do Boletim e links, filtros e detalhamento DAF, indisponibilidade de snapshot, largura e erros de execução. Testes em servidor local do CI, não auditoria manual das capturas nem teste de todas as interações dos módulos publicados.
+
+Integração intermodular tecnicamente encerrada no escopo definido: conciliação 1746, DAF, Home/Boletim, dicionário v0.3 e rastreabilidade. Ressalvas metodológicas permanecem conforme dicionário; não constitui homologação contábil nem validação de fórmulas ainda sem memória oficial. Progresso do programa: 6/7 etapas (85,7%). IPR fora do escopo. Próxima etapa: automação das atualizações, sem publicação automática de novos fechamentos sem controles e aprovação aplicáveis.

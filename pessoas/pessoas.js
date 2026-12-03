@@ -95,7 +95,7 @@
   function hbars(el, linhas, opts = {}) {
     const max = opts.max ?? Math.max(1, ...linhas.map((l) => l.pct ?? 0));
     el.innerHTML = linhas.map((l) => {
-      const w = l.pct === null || l.pct === undefined ? 0 : Math.max(0.6, (100 * l.pct) / max);
+      const w = l.pct === null || l.pct === undefined || l.pct === 0 ? 0 : Math.max(0.6, (100 * l.pct) / Math.max(1,max));
       const ref = opts.ref != null ? `<span class="ref" style="left:${(100 * opts.ref) / max}%" title="Referência"></span>` : "";
       const attrs = l.id ? ` role="button" tabindex="0" data-id="${esc(l.id)}" style="cursor:pointer"` : "";
       return `<div class="pe-hbar"${attrs}${l.tip ? ` data-tip="${esc(l.tip)}"` : ""}><span class="lab">${l.label}</span><span class="trk">${ref}<i style="width:${w}%;background:${l.cor || "var(--st-ativo)"}"></i></span><span class="val">${l.val}${l.sub ? `<small>${l.sub}</small>` : ""}</span></div>`;
@@ -340,23 +340,23 @@
 
   /* ---------------- Bloco 5 ---------------- */
   function renderTmp(n) {
-    const temTemporarios = Number.isFinite(n.vinc[3]) && n.vinc[3] > 0;
+    const temTemporarios = Number.isFinite(n.fam[1]) && n.fam[1] > 0;
     if (!temTemporarios) {
-      $("tmpSub").textContent = n.vinc[3] === 0 ? "Não há garis temporários neste recorte." : "A quantidade de garis temporários está protegida neste recorte.";
+      $("tmpSub").textContent = n.fam[1] === 0 ? "Não há garis temporários neste recorte." : "A quantidade de garis temporários está protegida neste recorte.";
       $("tmpBars").innerHTML = "";
       $("ondaChart").closest(".pe-card").hidden = true;
       return;
     }
     // As séries de admissões e perfil são agregados da empresa.
     $("ondaChart").closest(".pe-card").hidden = sel !== "COMLURB";
-    const us = unidadesComparaveis(sel, (u) => garisDe(u) !== null && garisDe(u) >= 30 && u.vinc[3] !== null && u.vinc[3] > 0)
-      .map((u) => ({ u, p: pct(u.vinc[3], garisDe(u)) })).sort((a, b) => b.p - a.p);
-    const ref = pct(ROOT.vinc[3], garisDe(ROOT));
-    $("tmpSub").textContent = `${n.vinc[3] !== null ? `Recorte: ${nf(n.vinc[3])} temporários. ` : ""}Referência COMLURB ${pf(ref)} dos garis (linha). Unidades com 30 ou mais garis e contagem de temporários disponível.`;
-    hbars($("tmpBars"), us.map(({ u, p }) => ({ id: u.id, label: esc(u.label), pct: p, val: pf(p), sub: `${nf(u.vinc[3])} de ${nf(garisDe(u))} garis`, cor: "var(--ent-temporario)", tip: `<b>${esc(u.label)}</b><br>${nf(u.vinc[3])} temporários entre ${nf(garisDe(u))} garis` })), { max: Math.max(30, ...us.map((x) => x.p)), ref });
+    const us = unidadesComparaveis(sel, (u) => garisDe(u) !== null && garisDe(u) >= 30 && u.fam[1] !== null && u.fam[1] > 0)
+      .map((u) => ({ u, p: pct(u.fam[1], garisDe(u)) })).sort((a, b) => b.p - a.p);
+    const ref = pct(ROOT.fam[1], garisDe(ROOT));
+    $("tmpSub").textContent = `${n.fam[1] !== null ? `Recorte: ${nf(n.fam[1])} temporários. ` : ""}Referência COMLURB ${pf(ref)} dos garis (linha). Unidades com 30 ou mais garis e contagem de temporários disponível.`;
+    hbars($("tmpBars"), us.map(({ u, p }) => ({ id: u.id, label: esc(u.label), pct: p, val: pf(p), sub: `${nf(u.fam[1])} de ${nf(garisDe(u))} garis`, cor: "var(--ent-temporario)", tip: `<b>${esc(u.label)}</b><br>${nf(u.fam[1])} temporários entre ${nf(garisDe(u))} garis` })), { max: Math.max(30, ...us.map((x) => x.p)), ref });
 
     const O = D.ondas, W = 360, H = 150, m = { l: 34, r: 6, t: 8, b: 34 };
-    const mx = Math.max(...O.map((o) => o.n || 0)), bw = (W - m.l - m.r) / O.length;
+    const mx = Math.max(1, ...O.map((o) => o.n || 0)), bw = (W - m.l - m.r) / O.length;
     const Y = (v) => H - m.b - (v / mx) * (H - m.t - m.b);
     let g = `<line class="grade" x1="${m.l}" x2="${W - m.r}" y1="${Y(mx / 2)}" y2="${Y(mx / 2)}"/><text x="${m.l - 6}" y="${Y(mx / 2) + 4}" text-anchor="end">${nf(Math.round(mx / 2))}</text><text x="${m.l - 6}" y="${Y(mx) + 4}" text-anchor="end">${nf(mx)}</text>`;
     O.forEach((o, i) => {
@@ -369,7 +369,7 @@
     $("ondaChart").innerHTML = `<svg class="pe-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Temporários admitidos por mês">${g}</svg>`;
     bindTips($("ondaChart"));
 
-    const P = D.perfilTemporarios, tt = P.temporarios.reduce((a, v) => a + (v || 0), 0), tg = P.garisEfetivos.reduce((a, v) => a + (v || 0), 0);
+    const P = D.perfilTemporarios, tt = ROOT.fam[1], tg = ROOT.fam[0];
     $("perfilTmp").innerHTML = `<div class="pe-hbars">${P.faixas.map((f, i) => {
       const a = pct(P.temporarios[i], tt), b = pct(P.garisEfetivos[i], tg);
       return `<div class="pe-hbar" data-tip="${esc(`<b>${f}</b><br>Temporários: ${pf(a)}<br>Garis efetivos: ${pf(b)}`)}"><span class="lab">${esc(f)}</span><span style="display:grid;gap:3px"><span class="trk"><i style="width:${(a ?? 0) * 2.2}%;background:var(--ent-temporario)"></i></span><span class="trk"><i style="width:${(b ?? 0) * 2.2}%;background:var(--ent-base)"></i></span></span><span class="val">${pf(a, 0)}<small>${pf(b, 0)}</small></span></div>`;
@@ -381,7 +381,7 @@
   /* ---------------- Bloco 6 ---------------- */
   function renderAlertas() {
     const NOMES = { AGENDADAS: "Agendadas", DE_FERIAS: "Em férias", NORMAL: "Normal", SEM_PERIODO: "Sem período aquisitivo", SEM_FERIAS: "Sem férias registradas", ALERTA_BAIXO: "Alerta baixo", ALERTA_MEDIO: "Alerta médio", ALERTA_ALTO: "Alerta alto", CRITICO: "Crítico", VENCIDO: "Vencidas" };
-    const tot = D.ferias.reduce((a, f) => a + (f.n || 0), 0);
+    const tot = Number.isFinite(ROOT.n) && Number.isFinite(ROOT.sit[3]) ? ROOT.n - ROOT.sit[3] : null;
     hbars($("feriasBars"), D.ferias.map((f) => ({ label: NOMES[f.label] || f.label, pct: f.n, val: f.n === null ? "•" : nf(f.n), sub: f.n ? pf(pct(f.n, tot)) : "", cor: ["VENCIDO", "CRITICO", "ALERTA_ALTO"].includes(f.label) ? "var(--st-afastado)" : "var(--ent-base)" })), { max: Math.max(...D.ferias.map((f) => f.n || 0)) });
     $("feriasDir").innerHTML = `<thead><tr><th>Diretoria</th><th class="n">Empregados em alerta</th></tr></thead><tbody>` +
       D.feriasDiretoria.map((f) => `<tr><td>${esc(f.label)}</td><td class="n">${f.alerta === null ? SUPR : nf(f.alerta)}</td></tr>`).join("") + "</tbody>";

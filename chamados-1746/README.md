@@ -29,3 +29,6 @@ Não substitua somente o HTML, pois os dados e os cubos são arquivos separados.
 ## Qualidade conhecida
 
 Os totais e a série oficial de setembro foram preservados. Setembro/2026 possui cobertura de AP de 100%. No acumulado, os registros de agosto sem AP permanecem congelados e são representados como `SEM AP (AGO)`. A comparação acumulada dos subtipos de PAPELEIRA não é homogênea entre Jan–Jul e Ago–Set. Revisões retroativas permanecem fora da série oficial.
+
+## Referência vigente — 03/12/2026
+As notas anteriores de setembro são históricas. Competência vigente outubro/2026, corte registrado 11/11, republicação aprovada 17/11, congelamento até outubro. Consultar [continuidade](../auditoria/1746/CONTINUIDADE_E_FECHAMENTO_MENSAL.md) e [revisão integrada](../auditoria/1746/REVISAO_INTEGRADA_2026-12-03.md) para controles, APs por gerência e ressalvas. Nenhuma nova competência incorporada nesta revisão.

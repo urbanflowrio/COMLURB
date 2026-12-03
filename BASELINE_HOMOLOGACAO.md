@@ -202,3 +202,14 @@ As abas Base Coleta Domiciliar e Base Coleta seletiva foram publicadas individua
 - **Celular:** Greicy Moreira confirmou em 02/12/2026 que validou o HUB em um celular. O aceite móvel foi informado pela usuária, sem detalhamento de aparelho, resolução ou roteiro nesta conversa. Esse aceite encerra a pendência de validação móvel dos registros anteriores.
 
 **Situação: homologação encerrada com base nas verificações registradas e no aceite móvel informado pela usuária.**
+
+## Revisão pontual das assinaturas de integridade — 03/12/2026
+
+Execução [47130392086](https://github.com/urbanflowrio/COMLURB/actions/runs/47130392086): testes específicos DAF e Home/Boletim aprovados; Fase 7B 144/146, divergências de SHA-256 em dois arquivos. Revisão das referências de integridade em `testes/testar-fase7b.js`, sem eliminar asserções ou alterar arquivos de produção. Não equivale a homologação funcional do AR ou do HUB.
+
+| Arquivo | SHA-256 anterior | SHA-256 observado no CI (cd45e111) | Justificativa |
+|---|---|---|---|
+| ar/index.html | 23b46d98d62a0c47613a31fac1963ab1e63223213d387b3d365cd9277890c4e7 | a8796d2f289028bc687e6811ad492ff2603faf62c2e2f78501d22df84a438c47 | Evolução registrada do painel AR; histórico inclui 2fbcf50, ffcbe5a e 67c0849; referências mensais, validação de E06 e reconhecimento de grupos estratégicos. |
+| package.json | 1b742c3709e2f0ea8c879e00e77b478e25db26d75f2730f1c00936f1477c6558 | b25ea71fafc0089ee52d2b4db2b49902b0dc598f4a74208892dc7d05976c3815 | cd45e111: integração de duas suítes ao npm test, dependência Papa Parse preservada. |
+
+Demais 13 assinaturas da Fase 7B permanecem intactas. Nova regressão integral obrigatória; teste visual ainda pendente. Core V1 congelado, sem alteração de seus arquivos. Esta revisão registra o estado de integridade esperado dos dois arquivos, não aprova metodologias ou valores novos.

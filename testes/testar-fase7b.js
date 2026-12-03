@@ -700,7 +700,8 @@ return carregarLiveFixture().then(function (resultadoFixtureReferencia) {
     // Baseline HUB-2026-09-15-GOV-01. O index do AR preserva o painel
     // anterior e fixa Chart.js 4.4.7. Os demais arquivos abaixo continuam
     // protegidos contra mudanças não registradas.
-    "ar/index.html": "23b46d98d62a0c47613a31fac1963ab1e63223213d387b3d365cd9277890c4e7",
+    // Revisão 03/12/2026: alterações do painel AR até 67c0849; ver BASELINE_HOMOLOGACAO.md.
+    "ar/index.html": "a8796d2f289028bc687e6811ad492ff2603faf62c2e2f78501d22df84a438c47",
     "ar/ar.js": "9a8defb4c5046b5db1d69bcc68ea8cda5769cd83b0461412691bd78a3a0fbfa7",
     "ar/ar-config.js": "467fef0c23615b4b1eb0b184c33768686dd607fc12faaf6583b41de10764c230",
     "ar/piloto/index.html": "31dd0475e401a1763e87691f88e782279d547541a376f5e3e43bc975afa349da",
@@ -719,7 +720,8 @@ return carregarLiveFixture().then(function (resultadoFixtureReferencia) {
     // Atualizado no pacote de confiabilidade 1 (out/2026): inclusão da suíte
     // test:confiabilidade no npm test. Hash anterior:
     // cc95db695f37b76412c7e498a3792439ad94141fe9c8053e77391babd68bfde6
-    "package.json": "1b742c3709e2f0ea8c879e00e77b478e25db26d75f2730f1c00936f1477c6558"
+    // Revisão 03/12/2026: inclusão dos testes de integração, cd45e111.
+    "package.json": "b25ea71fafc0089ee52d2b4db2b49902b0dc598f4a74208892dc7d05976c3815"
   };
   Object.keys(HASHES_ESPERADOS).forEach(function (rel) {
     var abs = path.join(raiz, rel);

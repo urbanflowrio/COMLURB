@@ -142,7 +142,7 @@ function monthlySeries(){
     values.set(key,(values.get(key)||0)+(period==="2026"?r.billed:r.debt));
   });
   let entries=[...values.entries()].sort((a,b)=>period==="2026"?numeric(a[0])-numeric(b[0]):a[0].localeCompare(b[0]));
-  if(period!=="2026")entries=entries.slice(-12);
+  if(period!=="2026")entries=entries.slice(-13);
   return entries.map(([key,value])=>({key,value,label:period==="2026"?MONTH_LABELS[numeric(key)]:`${MONTH_LABELS[numeric(key.slice(5))].slice(0,3)}/${key.slice(2,4)}`}));
 }
 
@@ -154,7 +154,7 @@ function distinctInsights(a,positions,services){
   }
   const series=monthlySeries(),selectedMonth=numeric($("monthFilter").value);
   let idx=selectedMonth&&period==="2026"?series.findIndex(x=>numeric(x.key)===selectedMonth):series.length-1;
-  if(idx>0&&series[idx-1].value>0){
+  if(idx>0&&series[idx-1].value>0&&competenciasConsecutivas(series[idx-1].key,series[idx].key)){
     const change=series[idx].value/series[idx-1].value-1,metric=period==="2026"?"O faturamento":"O débito registrado";
     const movement=Math.abs(change)<0.0005
       ?`${metric} permaneceu no mesmo nível em ${series[idx].label}, na comparação com ${series[idx-1].label}.`
@@ -162,7 +162,7 @@ function distinctInsights(a,positions,services){
     facts.push({type:"Movimento mensal",text:movement});
   }
   const anomaly=services.filter(s=>s.value>0&&(!leader||s.name!==leader.service)).sort((x,y)=>y.value-x.value)[0]||services.filter(s=>s.value>0).sort((x,y)=>y.value-x.value)[0];
-  if(anomaly)facts.push({type:"Ponto de atenção",text:period==="2026"?`${anomaly.name} apresenta ${money.format(anomaly.value)} em débitos.`:`Em ${anomaly.name}, ${percent.format(anomaly.rate)} do valor permanece em aberto.`});
+  if(anomaly)facts.push({type:"Ponto de atenção",text:period==="2026"?`${anomaly.name} apresenta ${money.format(anomaly.value)} em ${a.focus==="debt"?"débitos":"faturamento"}.`:`Em ${anomaly.name}, ${percent.format(anomaly.rate)} do saldo líquido registrado (pago + em aberto) permanece em aberto.`});
   return facts.slice(0,3);
 }
 
@@ -186,8 +186,8 @@ function render(){
     {label:"Débito líquido identificado",value:a.debt,note:"Saldo em aberto localizado na razão de débito",color:"red",customFormatter:v=>money.format(v)},
     {label:"Serviços com débito identificado",value:servicesWithDebt,note:"Clique para ver os serviços e os valores",color:"orange",customFormatter:v=>String(v)}
   ]:[
-    {label:"Faturamento bruto",value:a.billed,note:"Faturamento registrado no período",feature:true,color:"blue",customFormatter:v=>money.format(v)},
-    {label:"Valor líquido pago",value:a.paid,note:"Pagamentos informados na base histórica",color:"green",customFormatter:v=>money.format(v)},
+    {label:"Faturamento bruto",value:a.billed,note:"Bruto dos lançamentos na base de débitos",feature:true,color:"blue",customFormatter:v=>money.format(v)},
+    {label:"Valor líquido pago",value:a.paid,note:"Pago nos lançamentos da base de débitos",color:"green",customFormatter:v=>money.format(v)},
     {label:"Débito líquido",value:a.debt,note:"Saldo em aberto no período",color:"red",customFormatter:v=>money.format(v)}
   ]);
 
@@ -319,11 +319,11 @@ function renderServices(cards,focus){
    body.querySelectorAll("[data-unit]").forEach(btn=>btn.addEventListener("click",()=>{detailUnit=btn.dataset.unit;draw();}));
    return;
   }
-  const source=applyFilters(periodDebtRows()).filter(r=>r.service===detailService&&r.unit===detailUnit);
+  const source=applyFilters(focus==="billed"?periodBilledRows():periodDebtRows()).filter(r=>r.service===detailService&&r.unit===detailUnit);
   const byMonth=new Map();
-  source.forEach(r=>{const k=String(r.year)+"|"+String(r.month||0);byMonth.set(k,(byMonth.get(k)||0)+r.debt);});
+  source.forEach(r=>{const k=String(r.year)+"|"+String(r.month||0).padStart(2,"0");byMonth.set(k,(byMonth.get(k)||0)+r[focus]);});
   const entries=[...byMonth].sort((a,b)=>b[0].localeCompare(a[0]));
-  body.innerHTML='<button type="button" class="detailButton" id="backServiceUnits">← Unidades</button><h3>'+escapeHTML(detailUnit)+'</h3><p class="serviceDetailCaption">Débitos por competência</p><div class="serviceUnitList">'+(entries.length?entries.map(([k,v])=>{const [year,month]=k.split("|");return '<div class="serviceDetailRow"><span>'+escapeHTML((MONTH_LABELS[Number(month)]||"Sem mês")+"/"+year)+'</span><strong>'+escapeHTML(money.format(v))+'</strong></div>';}).join(""):'<p class="serviceDetailCaption">Sem débitos detalhados para esta seleção.</p>')+'</div>';
+  body.innerHTML='<button type="button" class="detailButton" id="backServiceUnits">← Unidades</button><h3>'+escapeHTML(detailUnit)+'</h3><p class="serviceDetailCaption">'+(focus==="billed"?"Faturamento":"Débitos")+' por competência</p><div class="serviceUnitList">'+(entries.length?entries.map(([k,v])=>{const [year,month]=k.split("|");return '<div class="serviceDetailRow"><span>'+escapeHTML((MONTH_LABELS[Number(month)]||"Sem mês")+"/"+year)+'</span><strong>'+escapeHTML(money.format(v))+'</strong></div>';}).join(""):'<p class="serviceDetailCaption">Sem valores detalhados para esta seleção.</p>')+'</div>';
   $("backServiceUnits").addEventListener("click",()=>{detailUnit=null;draw();});
  }
  draw();
@@ -344,12 +344,36 @@ function populateCascade(){
   const months=[...new Set(monthBase.map(r=>r.month).filter(Boolean))].sort((a,b)=>a-b).map(String);fillSelect("monthFilter",months,"Todos os meses",currentMonth,value=>MONTH_LABELS[value]);
 }
 
+function validarSnapshot(snapshot){
+  const fail=reason=>({ok:false,reason});
+  const validMoney=v=>typeof v==="number"&&Number.isFinite(v);
+  const cents=v=>Math.round(v*100);
+  const sum=(rows,k)=>rows.reduce((s,r)=>s+cents(r[k]),0);
+  if(!snapshot||!Array.isArray(snapshot.registros)||!snapshot.registros.length||!Array.isArray(snapshot.faturamentoDetalhado)||!snapshot.faturamentoDetalhado.length)return fail("Base incompleta");
+  const rows=snapshot.registros,fat=snapshot.faturamentoDetalhado,res=snapshot.resumo,months=snapshot.faturamentoMensal;
+  if(!res||!["faturamento","retencoes","pagos","aPagar"].every(k=>validMoney(res[k])))return fail("Resumo financeiro ausente ou inválido");
+  if(!rows.every(x=>Number.isInteger(x.ano)&&x.ano>0&&x.ano<=2026&&MONTHS[String(x.mes||"").toLowerCase()]&&["bruto","pago","debito"].every(k=>validMoney(x[k]))))return fail("Lançamentos inválidos");
+  if(!fat.every(x=>Number.isInteger(x.mes)&&x.mes>=1&&x.mes<=12&&validMoney(x.valor)))return fail("Faturamento detalhado inválido");
+  if(sum(fat,"valor")!==cents(res.faturamento))return fail("Faturamento não conciliado");
+  if(sum(rows.filter(x=>x.ano===2026),"debito")!==cents(res.aPagar))return fail("Débito de 2026 não conciliado");
+  const abrev=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  if(!Array.isArray(months)||!months.length||months.length>12||!months.every((m,i)=>m.mes===abrev[i]&&validMoney(m.valor)&&sum(fat.filter(x=>x.mes===i+1),"valor")===cents(m.valor))||fat.some(x=>x.mes>months.length))return fail("Competências de faturamento não conciliadas");
+  if(sum(months,"valor")!==cents(res.faturamento))return fail("Série mensal não conciliada");
+  return {ok:true,estoque:sum(rows,"debito")/100};
+}
+function competenciasConsecutivas(a,b){
+  const idx=k=>String(k).includes("-")?Number(String(k).slice(0,4))*12+Number(String(k).slice(5)):Number(k);
+  return idx(b)-idx(a)===1;
+}
+
 async function load(){
   const snapshot=window.DAF_DATA;
-  if(!snapshot||!Array.isArray(snapshot.registros)||!snapshot.registros.length||!Array.isArray(snapshot.faturamentoDetalhado)||!snapshot.faturamentoDetalhado.length){
-    $("dataAlert").textContent="Base DAF não disponível. Indicadores temporariamente indisponíveis.";
+  const validacao=validarSnapshot(snapshot);
+  if(!validacao.ok){
+    debtRows=[];billed2026Rows=[];
+    $("dataAlert").textContent="Base DAF indisponível para conferência: "+validacao.reason+".";
     $("dataAlert").hidden=false;
-    console.error("HUB COMLURB: dados estáticos DAF incompletos.");
+    console.error("HUB COMLURB:",validacao.reason);
     return;
   }
   debtRows=snapshot.registros.map(r=>({

@@ -50,3 +50,11 @@ Em 2026, o terceiro card apresenta a quantidade de serviços com débito identif
 O painel não consolida 2026 com os exercícios anteriores porque as duas visões possuem fontes e grãos distintos. A linha mensal foi priorizada em lugar de gauge radial ou gráfico de rosca por permitir comparação temporal direta.
 
 Conciliação autenticada de outubro/2026: [relatório de 02/12/2026](AUDITORIA_DAF_2026-12-02.md). A integração dos pagamentos ao painel principal requer decisão e validação de filtros; não alterar os KPIs aprovados automaticamente.
+
+
+## Revisão de confiabilidade — 03/12/2026
+A descrição de atualização por leitura direta das planilhas acima é histórica: a versão vigente consome o snapshot `inteligencia/data.js`, competência outubro/2026. Atualização requer nova conciliação e publicação do snapshot. O painel mantém seus três KPIs aprovados por período; pagamentos acumulados de 2026 ficam no Boletim e na inteligência financeira, sem imputação mensal ou por filtro.
+
+Validação em centavos: resumo, 411 lançamentos, 542 linhas de faturamento, 10 competências mensais e débito 2026 conciliados; estoque calculado R$ 54.416.708,29. Valores ausentes ou inválidos bloqueiam a carga, assim como divergência de faturamento ou débito de 2026. A diferença contábil de R$ 2,07 continua documentada, sem ajuste. Faturamento e pago históricos referem-se exclusivamente aos lançamentos da base de débitos; a participação em aberto usa débito/(pago+débito), não é inadimplência histórica geral. Comparativos mensais exigem competências consecutivas. Detalhamento do serviço respeita foco faturamento/débito e ordenação cronológica. A janela de registros históricos de comparação interna passou a até 13 observações, sem preencher lacunas com zero.
+
+Seis verificações dirigidas no runtime JavaScript: snapshot real, débito divergente, faturamento ausente, série mensal incompleta, transição dezembro/janeiro e intervalo não consecutivo. Todas aprovadas. Sintaxe conferida. Não houve nova leitura autenticada DAF nesta rodada, regressão integral, inspeção visual ou confirmação do Pages. Mantidos CSS, estrutura visual e Boletim histórico. IPR fora do escopo.

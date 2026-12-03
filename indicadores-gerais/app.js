@@ -296,11 +296,9 @@
   }
 
   function resolverLinha(indicador, diretoria, ano, data = DATA) {
-    const base = data.filter(r => norm(r.Indicador) === norm(indicador) && norm(r.Ano) === norm(ano));
-    return base.find(r => norm(r.Diretoria) === norm(diretoria) && ehConsolidado(r)) ||
-      base.find(r => norm(r.Diretoria) === norm(diretoria)) ||
-      base.find(r => norm(r.Diretoria) === 'COMLURB' && ehConsolidado(r)) ||
-      base.find(ehConsolidado) || base[0] || null;
+    const base = data.filter(r => norm(r.Indicador) === norm(indicador) && norm(r.Ano) === norm(ano) &&
+      norm(r.Diretoria) === norm(diretoria) && ehConsolidado(r));
+    return base.length === 1 ? base[0] : null;
   }
 
   function avaliarComParidade(indicador, diretoria, ano, data = DATA) {
@@ -391,6 +389,57 @@
     return false;
   }
 
+  // Escopo restrito: evidência documental da auditoria de 02/12/2026.
+  const VOLUMES_ADITIVOS = new Set([
+    'Praças', 'Produção do Serviço de Manejo Arbóreo', 'Resíduos Recebidos no CTR Gericinó',
+    'Resíduos Coletados no RJ', 'Resíduos Desviados do Aterro',
+    'Acidente de Trabalho – Típico', 'Acidente de Trabalho – Trajeto', 'Treinamentos Realizados (NR)'
+  ].map(norm));
+  // O cubo operacional é a fonte canônica de ouvidoria; nunca recorrer ao SARC institucional.
+  function integrarOuvidoriaOperacional(data, cube) {
+    const nome = norm('Solicitações Ouvidoria');
+    const base = data.filter(r => !/^SOLICITACOES OUVIDORIA( |$)/.test(norm(r.Indicador)));
+    const all = cube?.periods?.acumulado?.all;
+    const mensal = all?.mensal;
+    const meses = HUB.indicadores.MESES;
+    const nomes = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const row = {Indicador:'Solicitações Ouvidoria',Ano:ANO_FIXO,Diretoria:CONFIG.diretoriaDefault,
+      'Superint.':'-','Gerência':'-',Unidade:'Num.',Sentido:'',Meta:'',Acumulado:'',OrigemOuvidoria:'operacional_indisponivel'};
+    if (Array.isArray(mensal) && mensal.length>0 && mensal.length<=12 &&
+      mensal.every((m,i)=>norm(m.mes)===norm(nomes[i])&&Number.isInteger(m.v2026)&&m.v2026>=0) &&
+      mensal.reduce((s,m)=>s+m.v2026,0)===all.total2026) {
+      mensal.forEach((m,i)=>{row[meses[i]]=String(m.v2026);});
+      row.Acumulado=(all.total2026/mensal.length).toFixed(1).replace('.',',');
+      row.OrigemOuvidoria='operacional';
+    }
+    return [...base,row];
+  }
+
+  function naturezaResultado(k) {
+    const nome = norm(k.indicador);
+    const meses = mesesComValor(k.row);
+    const ultimo = meses[meses.length-1];
+    const periodo = ultimo ? 'Jan a '+ultimo.mes+'/'+k.ano : '';
+    const completo = !!ultimo && meses.length===ultimo.numero;
+    const notaPadrao = 'Valor oficial da coluna Acumulado do SARC. Método de acumulação não comprovado.';
+    if (nome===norm('Solicitações Ouvidoria')) {
+      const valido=k.row?.OrigemOuvidoria==='operacional' && completo;
+      return {rotulo:'Média mensal operacional',nota:valido?'Fonte: módulo Ouvidoria. Exclui registros tratados pela PCO. Competência: '+periodo+'. Consulte os serviços no módulo especializado.':'Fonte operacional indisponível ou inconsistente. Sem substituição pelo SARC.',total:valido?meses.reduce((s,m)=>s+m.valor,0):null};
+    }
+    if (!k.row) return {rotulo:'Resultado corporativo',nota:'Sem linha consolidada única da COMLURB para o exercício.',total:null};
+    if (nome===norm('Taxa de Gravidade de Acidentes') && k.acumulado===0 && meses.some(m=>m.valor>0))
+      return {rotulo:'Resultado oficial',nota:'Acumulado informado como zero apesar de resultados mensais positivos. Apuração de origem pendente.',total:null,ressalva:true};
+    if (/^SOLICITACOES 1746( |$)/.test(nome) || nome===norm('Empregados Afastados')) {
+      const soma = meses.reduce((s,m)=>s+m.valor,0);
+      const coincide = completo && Number.isFinite(k.acumulado) && Math.abs(k.acumulado-soma/meses.length)<=0.5000001;
+      if (coincide) return {rotulo:'Resultado oficial (média mensal observada)',nota:'Coincide com a média mensal arredondada; fórmula de origem não comprovada. '+periodo+'.',total:/^SOLICITACOES /.test(nome)?soma:null};
+      return {rotulo:'Resultado oficial',nota:notaPadrao,total:null};
+    }
+    if (VOLUMES_ADITIVOS.has(nome) && completo && acumuladoEhSomaMensal(k.row))
+      return {rotulo:'Total oficial no exercício',nota:'Indicador de volume; preservado o valor oficial do SARC. '+periodo+'.',total:null};
+    return {rotulo:'Resultado oficial',nota:notaPadrao,total:null};
+  }
+
   function acumuladoEhSomaMensal(row) {
     if (!row) return false;
     const meses = mesesComValor(row);
@@ -418,7 +467,7 @@
 
     if (indicadorNaoAditivo(indicador, unidade)) return { meta: metaAnual, metaAnual, mes: ultimo.mes, mesNumero: ultimo.numero, tipo: 'integral' };
 
-    if (acumuladoEhSomaMensal(row)) {
+    if (VOLUMES_ADITIVOS.has(norm(indicador)) && meses.length === ultimo.numero && acumuladoEhSomaMensal(row)) {
       return { meta: metaAnual * (ultimo.numero / 12), metaAnual, mes: ultimo.mes, mesNumero: ultimo.numero, tipo: 'proporcional' };
     }
 
@@ -426,7 +475,9 @@
   }
 
   function calcularStatusReferencia(valor, meta, sentido, limiteAtencao) {
-    if (valor === null || valor === undefined || meta === null || meta === undefined) return { cor: '', label: 'sem leitura', desvio: null };
+    if (valor === null || valor === undefined) return { cor: '', label: 'sem dado', desvio: null };
+    if (meta === null || meta === undefined) return { cor: '', label: 'sem meta definida', desvio: null };
+    if (!['↑','↓'].includes(clean(sentido))) return { cor: '', label: 'sem sentido', desvio: null };
     const menorMelhor = clean(sentido) === '↓';
     const atingiu = menorMelhor ? valor <= meta : valor >= meta;
     if (atingiu) return { cor: 'green', label: 'dentro da meta', desvio: 0 };
@@ -493,7 +544,8 @@
   function percentualAtingimento(k) {
     if (!k) return null;
     const informado = atingimentoExplicito(k.row);
-    if (informado) return informado;
+    if (k.status && !k.status.cor) return null;
+    if (informado && (!k.referenciaMeta || k.referenciaMeta.tipo === 'integral')) return informado;
     if (k.acumulado === null || k.acumulado === undefined || k.meta === null || k.meta === undefined) return null;
     const atual = Number(k.acumulado);
     const meta = Number(k.meta);
@@ -520,11 +572,13 @@
     const anoBase = ANO_FIXO;
     const aval = avaliarComParidade(entry.indicador, diretoriaSelecionada, anoBase);
     const k = Object.assign({ eixo: entry.eixo, eixoLabel: EIXO_LABEL[entry.eixo] || entry.eixo, ano: anoBase }, aval);
+    k.natureza = naturezaResultado(k);
     k.metaAnual = k.meta;
     k.referenciaMeta = referenciaMetaPeriodo(k.row, k.indicador, k.metaAnual, k.unidade);
     k.meta = k.referenciaMeta.meta;
     k.status = calcularStatusReferencia(k.acumulado, k.meta, k.sentido, CONFIG.limiteAtencao);
-    k.distanciaTexto = distanciaMeta(k);
+    if (k.natureza.ressalva) k.status = {cor:'',label:'apuração pendente',desvio:null};
+    k.distanciaTexto = k.natureza.ressalva ? 'Apuração de origem pendente' : distanciaMeta(k);
     k.atingimento = percentualAtingimento(k);
     k.variacao = variacaoTemporal(k.row, k.sentido, k.unidade);
     k.rowComparacao = null;
@@ -550,7 +604,7 @@
   // usados pela camada "Todos os indicadores".
   // ------------------------------------------------------------------
 
-  function statusTag(k) { return k.status.cor === 'green' ? ['ok', 'Dentro da meta'] : k.status.cor === 'orange' ? ['att', 'Atenção'] : k.status.cor === 'red' ? ['crit', 'Crítico'] : ['purple', k.status.label === 'sem dado' ? 'Sem dado' : 'Sem meta']; }
+  function statusTag(k) { return k.status.cor === 'green' ? ['ok', 'Dentro da meta'] : k.status.cor === 'orange' ? ['att', 'Atenção'] : k.status.cor === 'red' ? ['crit', 'Crítico'] : ['purple', k.status.label === 'sem dado' ? 'Sem dado' : k.status.label === 'apuração pendente' ? 'Apuração pendente' : k.status.label === 'sem sentido' ? 'Sem critério' : 'Sem meta']; }
 
   // Contagem por grupo institucional. acompanhamento = críticos + atenção
   // (regra obrigatória: sem meta NUNCA entra nessa contagem). tendencia é o
@@ -706,7 +760,7 @@
   function cardHTML(k) {
     const tag = statusTag(k);
     const movimento = k.variacao ? k.variacao.texto : '';
-    return `<article class="indCard" data-indicador="${esc(k.indicador)}" tabindex="0" role="button" aria-haspopup="dialog"><div><div class="indCardTop"><h3>${esc(k.indicador)}</h3><span class="tag ${tag[0]}">${esc(tag[1])}</span></div><div class="indValue ${esc(k.status.cor || '')}">${esc(formatValorIndicador(k, k.acumulado))}</div>${k.atingimento ? `<div class="indAchievement">${esc(k.atingimento.texto)}</div>` : ''}<div class="indNote">${esc(k.distanciaTexto)}</div>${movimento ? `<div class="indTrend">${esc(movimento)}</div>` : ''}</div><div class="indAction">Abrir ficha →</div></article>`;
+    return `<article class="indCard" data-indicador="${esc(k.indicador)}" tabindex="0" role="button" aria-haspopup="dialog"><div><div class="indCardTop"><h3>${esc(k.indicador)}</h3><span class="tag ${tag[0]}">${esc(tag[1])}</span></div><div class="indValue ${esc(k.status.cor || '')}">${esc(formatValorIndicador(k, k.acumulado))}</div>${k.atingimento ? `<div class="indAchievement">${esc(k.atingimento.texto)}</div>` : ''}<div class="indNote">${esc(k.natureza.rotulo)} · ${esc(k.distanciaTexto)}</div>${movimento ? `<div class="indTrend">${esc(movimento)}</div>` : ''}</div><div class="indAction">Abrir ficha →</div></article>`;
   }
 
   const TENDENCIA_LABEL = { piora: 'Piora', melhora: 'Melhora', estavel: 'Estável' };
@@ -770,7 +824,7 @@
   }
 
   function renderExecutiveCockpit(kpis) {
-    const avaliaveis = kpis.filter(k => k.metaAnual !== null && k.metaAnual !== undefined && k.acumulado !== null && k.acumulado !== undefined);
+    const avaliaveis = kpis.filter(k => !!k.status.cor);
     const resumo = resumoStatus(avaliaveis);
     const situacao = gerarSituacaoCorporativa(avaliaveis);
 
@@ -810,7 +864,7 @@
   }
 
   function renderAxisPerformance(kpis) {
-    const avaliaveis = kpis.filter(k => k.metaAnual !== null && k.metaAnual !== undefined && k.acumulado !== null && k.acumulado !== undefined);
+    const avaliaveis = kpis.filter(k => !!k.status.cor);
     const grupos = blocosVisaoEstrategica(avaliaveis);
     const container = document.getElementById('axisPerformance');
     container.innerHTML = grupos.map(g => {
@@ -984,7 +1038,7 @@
     if (header) {
       const atual = Number.isFinite(k.acumulado) ? formatValorIndicador(k,k.acumulado) : 'Sem resultado';
       const tone = k.status.cor === 'green' ? 'govChartGood' : k.status.cor === 'orange' || k.status.cor === 'red' ? 'govChartAttention' : '';
-      header.innerHTML = '<h4>'+esc(k.indicador)+'</h4><div class="govChartHeadline"><div><strong class="'+tone+'">'+esc(atual)+'</strong><span>Resultado acumulado</span></div>'+(Number.isFinite(k.meta)?'<span>'+esc(rotuloMetaReferencia(k))+': '+esc(formatValorIndicador(k,k.meta))+'</span>':'')+'</div>';
+      header.innerHTML = '<h4>'+esc(k.indicador)+'</h4><div class="govChartHeadline"><div><strong class="'+tone+'">'+esc(atual)+'</strong><span>'+esc(k.natureza.rotulo)+'</span></div>'+(Number.isFinite(k.meta)?'<span>'+esc(rotuloMetaReferencia(k))+': '+esc(formatValorIndicador(k,k.meta))+'</span>':'')+'</div>';
     }
     canvas.setAttribute('aria-label', `Evolução mensal de ${k.indicador}`);
     const formatar = valor => formatValorIndicador(k, valor);
@@ -1021,8 +1075,8 @@
         (k.atingimento ? caixa('Atingimento informado', k.atingimento.texto.replace(' de atingimento', '')) : '') +
         `<div class="detailBox"><small>Status</small><span class="tag ${tag[0]}">${esc(Number.isFinite(k.acumulado) ? tag[1] : 'Aguardando resultado')}</span></div>`
       : caixa('Finalidade', 'Acompanhamento do volume ou da evolução');
-    document.getElementById('drawerDetails').innerHTML = caixa('Resultado acumulado', resultado) + avaliacao;
-    document.getElementById('drawerCriterio').innerHTML = `<h3>Critério de avaliação</h3><p>${esc(sentidoAmigavel(k.sentido))}</p>${indicadorCTR(k) ? `<p>Unidade: ${esc(unidadeDescritiva(k.unidade))}.</p>` : ''}${k.variacao ? `<p>${esc(k.variacao.texto)}${k.variacao.detalhe ? ` · ${esc(k.variacao.detalhe)}` : ''}.</p>` : ''}`;
+    document.getElementById('drawerDetails').innerHTML = caixa(k.natureza.rotulo, resultado) + (k.natureza.total!==null ? caixa('Soma dos meses disponíveis',formatValorIndicador(k,k.natureza.total)) : '') + avaliacao;
+    document.getElementById('drawerCriterio').innerHTML = `<h3>Critério de avaliação</h3><p>${esc(k.natureza.nota)}</p><p>${esc(sentidoAmigavel(k.sentido))}</p>${indicadorCTR(k) ? `<p>Unidade: ${esc(unidadeDescritiva(k.unidade))}.</p>` : ''}${k.variacao ? `<p>${esc(k.variacao.texto)}${k.variacao.detalhe ? ` · ${esc(k.variacao.detalhe)}` : ''}.</p>` : ''}`;
     document.getElementById('drawerMonths').innerHTML = ciclosHTML(k);
     const dialog = document.getElementById('drawer');
     if (!dialog.open) dialog.showModal();
@@ -1093,7 +1147,7 @@
           if (nome.startsWith(prefixo)) INDICADORES_AR.add(nome);
         });
       }
-      DATA = aplicarHoraExtra(linhas.filter(r => clean(r.Indicador) && !INDICADORES_AR.has(norm(r.Indicador))), fontesHoraExtra);
+      DATA = integrarOuvidoriaOperacional(aplicarHoraExtra(linhas.filter(r => clean(r.Indicador) && !INDICADORES_AR.has(norm(r.Indicador))), fontesHoraExtra), window.OUVIDORIA_CUBE);
       popularFiltros(); render();
       document.getElementById('conteudo').hidden = false;
       const linhasHoraExtra = fontesHoraExtra.reduce((total, rows) => total + rows.length, 0);
@@ -1112,7 +1166,7 @@
     normalizarRow, eixoDaLinha, normalizarEixo, eixoPorPalavras, catalogoIndicadores, ehConsolidado, mesclarBases,
     numeroFlexivel, competenciaDaLinha, agregarFonteHoraExtra, consolidarHoraExtra, aplicarHoraExtra,
     atingimentoExplicito, resolverLinha, avaliarComParidade, distanciaMeta, distanciaMetaValor, percentualAtingimento, referenciaMetaPeriodo, calcularStatusReferencia,
-    variacaoTemporal, sentidoAmigavel, resumoStatus, indicadorCTR,
+    variacaoTemporal, sentidoAmigavel, resumoStatus, indicadorCTR, naturezaResultado, integrarOuvidoriaOperacional,
     contarPorGrupo, blocosVisaoEstrategica, resumoGrupo, concentracaoPrincipal, gerarSituacaoCorporativa, gerarSinteseExecutiva,
     GRUPO_ORDEM, GRUPO_LABEL
   };

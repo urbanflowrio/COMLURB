@@ -1,6 +1,8 @@
 name: HUB - Validacao de integracao
 on:
   push:
+    branches: [main, 'homologacao/**']
+  pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:

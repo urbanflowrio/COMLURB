@@ -13,3 +13,9 @@ Etapa 7, iniciada em 03/12/2026. Não confundir com a Fase 6 histórica de snaps
 - Nenhum dado bruto de Pessoas ou 1746 entra no repositório. IPR fora do escopo.
 
 Próxima entrega: validação de candidatos em branch separada antes de merge, seguida de gerador DAF a partir de fonte autorizada. Não publicar novo fechamento sem conciliação e aprovação aplicáveis.
+
+## Validação pré-publicação de candidatos (03/12/2026)
+
+Criar branch `homologacao/<modulo>-<competencia>` a partir do HEAD de main. Gerar somente arquivos agregados autorizados. Abrir pull request para main e conferir diff, competência, corte, totais e eventuais retificações. O workflow Validacao de integracao executa nas branches de homologação e nos PRs destinados a main, com permissões de leitura. Exigir sucesso dos jobs regressao e navegador, inclusive controle de competências, no commit candidato vigente; se a base mudar, atualizar a branch e repetir os testes. A aprovação editorial e de revisões históricas continua humana. Não incorporar mudanças automaticamente. Não carregar dados brutos, segredos ou identificadores pessoais em branches, PRs, logs ou artifacts.
+
+A proteção obrigatória da branch depende da configuração administrativa do repositório: o workflow por si só não impede merge ou push direto. Não alterar configuração do Pages, workflow semanal de snapshots AR/DTE ou regras de proteção nesta entrega. Confirmar que Pages usa main antes de publicar candidatos. Registrar PR, SHA, evidências e decisão. O fluxo é obrigatório para novos fechamentos, não para o snapshot auxiliar AR/DTE já autorizado.

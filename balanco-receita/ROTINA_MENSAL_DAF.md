@@ -38,3 +38,6 @@ Arquivos publicados: `balanco-receita/inteligencia/data.js` (base detalhada est�
 
 ## Prompt mensal pronto para usar
 > Atualize o módulo Balanço Receita / DAF do HUB COMLURB com os novos arquivos do fechamento [mês/ano]. Preserve o visual e a navegação aprovados. Faça backup da versão atual, reconcilie todas as abas e o histórico, atualize exclusivamente os dados estáticos do módulo, compare com o mês anterior, valide os filtros e entregue um parecer com divergências, totais e commit publicado. Não publique se houver diferença material sem justificativa. Preserve o HUB oficial e nunca transforme falha de carga em zero.
+
+## Integração dos pagamentos acumulados (03/12/2026)
+Regerar também `pagamentosAcumulados` (servico, unidade, bruto, pago) a partir das linhas detalhadas da Visão Geral, excluindo subtotais. Validar correspondência única com faturamentoDetalhado e soma em centavos com resumo.pagos. Não distribuir por mês; filtro mensal exibe Sem informação mensal. Preservar os três KPIs existentes e o detalhamento interativo de serviços. Registrar `pagamentosFonte` e competência. Outubro: 59 posições conciliadas; R$ 170.091.311,28.

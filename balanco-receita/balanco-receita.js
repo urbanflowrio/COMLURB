@@ -7,7 +7,7 @@ const percent=new Intl.NumberFormat("pt-BR",{style:"percent",maximumFractionDigi
 const MONTHS={janeiro:1,fevereiro:2,"março":3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
 const MONTH_LABELS={1:"Janeiro",2:"Fevereiro",3:"Março",4:"Abril",5:"Maio",6:"Junho",7:"Julho",8:"Agosto",9:"Setembro",10:"Outubro",11:"Novembro",12:"Dezembro"};
 const SERVICE_SECRETARY={APA:"SME",Capina:"SME","Manejo e Poda de árvores":"SME","Higienização Escolar":"SME","Gestão de Resíduos":"SME","Controle de Vetores e Pragas":"SME","Gestão de Resíduos Hospitalares":"SMPDA",Dengue:"SMS","Limpeza Hospitalar":"SMS"};
-let debtRows=[],billed2026Rows=[],period="2026",rankingChart=null,monthlyChart=null,selectedDebtPosition=null,selectedBilledMonth=null,selectedDebtYear=null,serviceDebtDrillOpen=false;
+let payment2026Rows=[],debtRows=[],billed2026Rows=[],period="2026",rankingChart=null,monthlyChart=null,selectedDebtPosition=null,selectedBilledMonth=null,selectedDebtYear=null,serviceDebtDrillOpen=false;
 
 const valueLabelsPlugin={id:"hubValueLabels",afterDatasetsDraw(chart,args,options){
   if(!options?.display)return;
@@ -112,7 +112,15 @@ function buildAnalysis(){
     const filteredBilled=applyFilters(periodBilledRows());
     const positions=mergePositions(filteredBilled,filteredDebt);
     const billed=totals(filteredBilled).billed,debt=totals(filteredDebt).debt;
-    return{positions,billed,paid:0,debt,paidRecords:0,focus:debt>0?"debt":"billed"};
+    const f=selectedFilters();
+    const payments=new Map(payment2026Rows.map(r=>[JSON.stringify([r.secretaria,r.service,r.unit]),r.paid]));
+    for(const p of positions){
+      const k=JSON.stringify([p.secretaria,p.service,p.unit]);
+      p.paidProvided=!f.month&&payments.has(k);
+      p.paid=p.paidProvided?payments.get(k):0;
+    }
+    const sum=totals(positions);
+    return{positions,billed,paid:sum.paid,debt,paidRecords:sum.paidRecords,focus:debt>0?"debt":"billed"};
   }
   const positions=aggregatePrior(filteredDebt),sum=totals(filteredDebt);
   return{positions,billed:sum.billed,paid:sum.paid,debt:sum.debt,paidRecords:sum.paidRecords,focus:"debt"};
@@ -330,7 +338,8 @@ function renderServices(cards,focus){
 }
 function renderTable(rows){
   $("statusColumn").textContent=period==="2026"?"Situação":"Em aberto";
-  $("detailBody").innerHTML=rows.map(r=>`<tr><td>${escapeHTML(r.secretaria)}</td><td>${escapeHTML(r.service)}</td><td><b>${escapeHTML(r.unit)}</b></td><td>${escapeHTML(money.format(r.billed))}</td><td>${period==="2026"?"Sem informação":r.paidProvided?escapeHTML(money.format(r.paid)):"Sem informação"}</td><td><b>${escapeHTML(money.format(r.debt))}</b></td><td>${period==="2026"?(r.debt>0?"Débito identificado":"Sem débito identificado"):escapeHTML(percent.format(currentRate(r)))}</td></tr>`).join("");
+  $("paidColumn").textContent=period==="2026"?"Valor pago acumulado":"Valor pago";
+  $("detailBody").innerHTML=rows.map(r=>`<tr><td>${escapeHTML(r.secretaria)}</td><td>${escapeHTML(r.service)}</td><td><b>${escapeHTML(r.unit)}</b></td><td>${escapeHTML(money.format(r.billed))}</td><td>${r.paidProvided?escapeHTML(money.format(r.paid)):period==="2026"&&selectedFilters().month?"Sem informação mensal":"Sem informação"}</td><td><b>${escapeHTML(money.format(r.debt))}</b></td><td>${period==="2026"?(r.debt>0?"Débito identificado":"Sem débito identificado"):escapeHTML(percent.format(currentRate(r)))}</td></tr>`).join("");
 }
 
 function fillSelect(id,items,placeholder,current,label=value=>value){const select=$(id);select.innerHTML=`<option value="">${placeholder}</option>`+items.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(label(value))}</option>`).join("");select.value=items.includes(current)?current:"";}
@@ -359,6 +368,14 @@ function validarSnapshot(snapshot){
   const abrev=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   if(!Array.isArray(months)||!months.length||months.length>12||!months.every((m,i)=>m.mes===abrev[i]&&validMoney(m.valor)&&sum(fat.filter(x=>x.mes===i+1),"valor")===cents(m.valor))||fat.some(x=>x.mes>months.length))return fail("Competências de faturamento não conciliadas");
   if(sum(months,"valor")!==cents(res.faturamento))return fail("Série mensal não conciliada");
+  const payments=snapshot.pagamentosAcumulados;
+  if(!Array.isArray(payments)||!payments.length||!payments.every(p=>validMoney(p.pago)&&validMoney(p.bruto)))return fail("Pagamentos acumulados ausentes ou inválidos");
+  const key=r=>JSON.stringify([standardService(r.servico),standardUnit(r.unidade)]);
+  const billedByKey=new Map();
+  for(const r of fat)billedByKey.set(key(r),(billedByKey.get(key(r))||0)+cents(r.valor));
+  const keys=new Set(payments.map(key));
+  if(keys.size!==payments.length||keys.size!==billedByKey.size||payments.some(p=>!billedByKey.has(key(p))||Math.abs(billedByKey.get(key(p))-cents(p.bruto))>2))return fail("Pagamentos sem correspondência com faturamento");
+  if(sum(payments,"pago")!==cents(res.pagos))return fail("Pagamentos acumulados não conciliados");
   return {ok:true,estoque:sum(rows,"debito")/100};
 }
 function competenciasConsecutivas(a,b){
@@ -388,6 +405,10 @@ async function load(){
     return {secretaria:SERVICE_SECRETARY[service]||"Não informada",service,
       unit:standardUnit(r.unidade),year:2026,month:Number(r.mes),
       billed:Number(r.valor)||0,paid:0,paidProvided:false,debt:0,launches:0,type:""};
+  });
+  payment2026Rows=snapshot.pagamentosAcumulados.map(r=>{
+    const service=standardService(r.servico);
+    return {secretaria:SERVICE_SECRETARY[service]||"Não informada",service,unit:standardUnit(r.unidade),paid:r.pago};
   });
   const actual=totals(billed2026Rows).billed;
   const expected=Number(snapshot.resumo?.faturamento);

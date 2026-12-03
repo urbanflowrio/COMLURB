@@ -23,3 +23,7 @@ A proteção obrigatória da branch depende da configuração administrativa do 
 ## Consolidação parcial e relatório integrado (etapa 7)
 
 `node automacao/consolidar-boletim.cjs` recalcula os componentes DAF e 1746 a partir dos arquivos versionados da mesma competência e confronta o snapshot histórico. Se as competências diferirem, marca o componente pendente, não substitui dados históricos. Não produz snapshot mensal completo. SARC, AR, DTE, Pessoas histórico, financeiro anterior e textos editoriais permanecem pendentes. `node automacao/relatorio-integrado.cjs` agrega os três relatórios JSON do CI (competencias, 1746, boletim), não autoriza publicação. Testes usam o fechamento outubro/2026 atualmente homologado; atualizar expectativas explicitamente em competência nova. Não há dados privados nos artifacts.
+
+## Monitoramento e homologação candidata
+
+`node automacao/monitorar-fontes.cjs` reutiliza o cálculo de hash e defasagem do snapshot-core, confere ponteiro e último relatório persistido de AR/DTE. Não cria agendamento nem consulta a fonte ao vivo; ciclos sem mudança podem não gravar relatório. Alerta de 10 dias exige consulta ao Actions. DTE auxiliar não comprova competência do painel de produção. O Boletim agora também confere quatro totais históricos de Pessoas com arquivo independente da data exata, sem usar dezembro para outubro. SARC, AR mensal, DTE de outubro e demais campos de Pessoas ainda exigem evidência da competência. Nenhuma publicação autorizada automaticamente.

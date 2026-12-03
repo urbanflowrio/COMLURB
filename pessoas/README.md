@@ -89,3 +89,9 @@ O total de garis soma efetivos e temporários. O indicador de restrição perman
 - Perfil etário usa denominadores corporativos publicados de cada família, não soma de células visíveis. Férias usa quadro menos afastados (universo declarado). Zero não ganha barra artificial; gráfico de admissões sem valores positivos evita escala zero. Preservadas estrutura visual, supressão, agregados e fontes.
 - Boletim de outubro mantém fotografia de 26/10/2026, sem retroagir a base de dezembro. Taxa cadastral não é absenteísmo ou disponibilidade operacional efetiva.
 - Validação limitada aos agregados e funções do código; não houve releitura de microdados privados, regressão integral ou teste visual em navegador. IPR fora do escopo.
+
+## Execução integrada privada — etapa 7
+
+`python3 automacao/preparar_pessoas.py --sipe-xlsx /privado/sipe.xlsx --sipe-json /privado/sipe.json --setores /privado/setores.json --desligados /privado/desligados.xlsx --totais /privado/totais.json --publicado-anterior /privado/anterior.json --referencia AAAA-MM-DD --fonte-desligados "referência oficial" --saida /privado/candidato`.
+
+Executar localmente com pandas, numpy, scipy e openpyxl. Os dois formatos SIPE devem provir da mesma extração autenticada; a rotina não extrai fontes nem comprova essa identidade. Exige totais independentes e contagens públicas anteriores. Não usa rascunho. Verifica referência, conciliação de desligados, limites de supressão e chaves individuais proibidas. Os geradores originais mantêm suas próprias verificações; o controle adicional não substitui auditoria de privacidade. Nenhum dado bruto deve entrar em GitHub, logs ou artifacts. Saída fora do checkout, somente após sucesso dos dois geradores. Revisar antes de incorporar os agregados em branch candidata. CI verifica os agregados vigentes, não executa geradores com fontes privadas.

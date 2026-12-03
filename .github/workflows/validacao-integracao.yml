@@ -23,6 +23,8 @@ jobs:
         run: |
           python3 testes/testar-gerador-daf.py
           python3 testes/testar-extrator-daf.py
+      - name: Controle integrado de Pessoas
+        run: python3 testes/testar-preparar-pessoas.py
       - name: Teste do controle de competencias
         run: node testes/testar-competencias.cjs
       - name: Inventario de referencias versionadas

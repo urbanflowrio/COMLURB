@@ -41,3 +41,9 @@ Arquivos publicados: `balanco-receita/inteligencia/data.js` (base detalhada est�
 
 ## Integração dos pagamentos acumulados (03/12/2026)
 Regerar também `pagamentosAcumulados` (servico, unidade, bruto, pago) a partir das linhas detalhadas da Visão Geral, excluindo subtotais. Validar correspondência única com faturamentoDetalhado e soma em centavos com resumo.pagos. Não distribuir por mês; filtro mensal exibe Sem informação mensal. Preservar os três KPIs existentes e o detalhamento interativo de serviços. Registrar `pagamentosFonte` e competência. Outubro: 59 posições conciliadas; R$ 170.091.311,28.
+
+## Preparador de candidato (etapa 7)
+
+`python3 balanco-receita/gerar_candidato_daf.py extrato.json --anterior balanco-receita/inteligencia/data.js --saida /caminho/fora-do-checkout/candidato` gera data.js e relatorio.json em diretório novo fora do repositório. Entrada: competencia YYYY-MM (2026 nesta versão), fonte, pagamentosFonte, registros e faturamentoDetalhado no formato publicado; visaoGeralDetalhada com servico, unidade, bruto, retencoes, pago e aPagar; totaisOficiais com faturamento, retencoes, pagos, aPagar e estoqueHistorico. Valores numéricos sem formatação monetária. Normalizar nomes de serviço/unidade conforme mapeamentos oficiais antes de executar. Não incluir subtotais. Totais oficiais extraídos independentemente do detalhe. O extrato é uma etapa intermediária, não leitura direta do Sheets. A extração autenticada ainda não foi implementada.
+
+O preparador concilia centavos, competências, pagamentos, cobertura, estoque e série mensal; executa validar_daf.py e compara faturamento fechado e movimentação do estoque com a versão anterior. Resíduo contábil, diferenças centesimais por posição e revisão histórica exigem decisão registrada; nenhum candidato tem autorização automática. Testes sintéticos: python3 testes/testar-gerador-daf.py. Reproduzir outubro com fontes autenticadas antes de considerar o gerador homologado.

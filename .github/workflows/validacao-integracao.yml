@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
+      - name: Testes do preparador financeiro
+        run: python3 testes/testar-gerador-daf.py
       - name: Teste do controle de competencias
         run: node testes/testar-competencias.cjs
       - name: Inventario de referencias versionadas

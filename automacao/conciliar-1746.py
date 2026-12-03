@@ -4,7 +4,9 @@
 import argparse
 from collections import Counter, defaultdict
 import json
+from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unicodedata import combining, normalize
 
 from openpyxl import load_workbook
@@ -178,9 +180,162 @@ def reconcile(source, root):
         workbook.close()
 
 
+def build_period(rows, months):
+    def grouped(values, column):
+        groups = defaultdict(list)
+        for row in values:
+            groups[row[column]].append(row)
+        return groups
+
+    def pair(values):
+        return [sum(row[column] for row in values) for column in (0, 1)]
+
+    def ratios(previous, current):
+        return current - previous, (current - previous) / previous if previous else None
+
+    def series(values, column, total, delta):
+        output = []
+        for name, group in grouped(values, column).items():
+            previous, current = pair(group)
+            if not (previous or current):
+                continue
+            diff, variation = ratios(previous, current)
+            output.append({
+                "nome": name, "v2025": previous, "v2026": current, "dif": diff,
+                "var": variation, "contrib": diff / delta if delta else None,
+                "part": current / total if total else None,
+            })
+        return sorted(output, key=lambda item: -item["v2026"])
+
+    def summarize(values, child_column=None):
+        previous, current = pair(values)
+        delta, variation = ratios(previous, current)
+        monthly = grouped(values, 2)
+        result = {
+            "total2025": previous, "total2026": current, "dif": delta, "var": variation,
+            "mensal": [], "children": [],
+        }
+        for number in months:
+            a, b = pair(monthly.get(number, []))
+            diff, change = ratios(a, b)
+            result["mensal"].append({
+                "mes": MONTHS[number - 1].capitalize(), "v2025": a, "v2026": b,
+                "dif": diff, "var": change,
+            })
+        for key, column in (("ap", 3), ("gerencias", 4), ("bairros", 5)):
+            result[key] = series(values, column, current, delta)
+        if child_column is not None:
+            result["children"] = series(values, child_column, current, delta)
+        return result
+
+    services = grouped(rows, 6)
+    return {
+        "all": summarize(rows, 6),
+        "byTipo": {name: summarize(values, 7) for name, values in services.items()},
+        "byTipoSubtipo": {
+            name: {sub: summarize(items) for sub, items in grouped(values, 7).items()}
+            for name, values in services.items()
+        },
+    }
+
+
+def comparable_period(value):
+    """Desconsidera a ordem visual dos rankings ao comparar recortes históricos."""
+    if isinstance(value, dict):
+        return {key: comparable_period(item) for key, item in value.items()}
+    if isinstance(value, list) and value and isinstance(value[0], dict) and "nome" in value[0]:
+        return sorted(value, key=lambda item: item["nome"])
+    return value
+
+
+def generation_rows(sheet, label, last_month):
+    header = next(sheet.iter_rows(min_row=4, max_row=4, max_col=15, values_only=True))
+    columns = [header.index(name) for name in (
+        f"{label} 2025", f"{label} 2026", "Nº do mês", "Área de Planejamento no HUB",
+        "Gerência", "Bairro", "Serviço no HUB", "Subtipo no HUB",
+    )]
+    status = header.index("Tratamento do registro")
+    for row in sheet.iter_rows(min_row=5, max_col=15, values_only=True):
+        if row[status] != "Incluído" or row[columns[2]] > last_month:
+            continue
+        a, b, month, *names = (row[column] for column in columns)
+        yield (int(a), int(b), int(month), *(str(name or "").strip() for name in names))
+
+
+def generate(source, root, output, competence, cutoff_date):
+    """Gera somente os dois cubos candidatos e os respectivos arquivos de corte."""
+    year, month = map(int, competence.split("-"))
+    if year != 2026 or not 1 <= month <= 12 or competence != f"{year}-{month:02}":
+        raise ValueError("Competência fora do esquema 2025–2026 dos cubos")
+    if date.fromisoformat(cutoff_date) < date(year, month, 1):
+        raise ValueError("Corte anterior à competência")
+    if output.exists() or output.resolve().is_relative_to(root.resolve()):
+        raise ValueError("Use um diretório de saída novo, fora do checkout de referência")
+    workbook = load_workbook(source, read_only=True, data_only=True)
+    try:
+        references = set()
+        with TemporaryDirectory(dir=output.parent) as temporary:
+            candidate = Path(temporary) / "candidato"
+            for label, directory, filename, variable, excluded in CHANNELS:
+                folder = root / directory
+                manifest = json.loads((folder / "data-cutoff.json").read_text(encoding="utf-8"))
+                last = manifest["competencia_mais_recente"]
+                last_month = int(last.split("-")[1])
+                references.add(last)
+                if last not in (competence, f"{year}-{month - 1:02}"):
+                    raise ValueError("Geração permitida para repetir o fechamento vigente ou avançar um mês")
+                raw = (folder / filename).read_text(encoding="utf-8").strip()
+                prefix = f"window.{variable}="
+                published = json.loads(raw.removeprefix(prefix).removesuffix(";"))
+                sheet = workbook[f"Dados {label}"]
+                frozen = workbook[f"Fechado {label}"]
+                totals(sheet, label, month, excluded)
+                verify_frozen(frozen, sheet, month)
+                verify_dimensions(sheet, published["periods"], label, last_month)
+                rows = list(generation_rows(sheet, label, month))
+                for key, reference in published["periods"].items():
+                    covered = range(1, last_month + 1) if key == "acumulado" else [MONTHS.index(key) + 1]
+                    rebuilt = build_period([row for row in rows if row[2] in covered], covered)
+                    if comparable_period(rebuilt) != comparable_period(reference):
+                        raise ValueError(f"{label}: conteúdo do cubo publicado diverge em {key}")
+                period = MONTHS[month - 1]
+                periods = dict(published["periods"])
+                periods[period] = build_period([row for row in rows if row[2] == month], [month])
+                periods["acumulado"] = build_period(rows, range(1, month + 1))
+                existing_types = published["types"]
+                new_types = {row[6] for row in rows}.difference(existing_types)
+                types = existing_types + sorted(new_types, key=canonical_label)
+                generated = {"periods": periods, "types": types}
+                dst = candidate / directory
+                dst.mkdir(parents=True)
+                (dst / filename).write_text(prefix + json.dumps(generated, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+                manifest.update({
+                    "competencia_mais_recente": competence, "data_corte": cutoff_date,
+                    "situacao_tecnica": "candidato", "fechamentos_congelados_ate": last,
+                    "referencia_aprovacao": "Pendente de aprovação do candidato",
+                    "regra": "Candidato agregado das abas Dados da auditoria; somente registros Incluído.",
+                })
+                (dst / "data-cutoff.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            if len(references) != 1:
+                raise ValueError("Competências publicadas divergentes entre canais")
+            report = reconcile(source, candidate)
+            candidate.rename(output)
+            return report
+    finally:
+        workbook.close()
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exportacao", type=Path)
     parser.add_argument("candidato", type=Path)
+    parser.add_argument("--gerar", type=Path, metavar="SAIDA")
+    parser.add_argument("--competencia")
+    parser.add_argument("--corte")
     args = parser.parse_args()
-    print(json.dumps(reconcile(args.exportacao, args.candidato), ensure_ascii=False, indent=2))
+    if args.gerar and not (args.competencia and args.corte):
+        parser.error("--gerar exige --competencia e --corte")
+    report = (
+        generate(args.exportacao, args.candidato, args.gerar, args.competencia, args.corte)
+        if args.gerar else reconcile(args.exportacao, args.candidato)
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))

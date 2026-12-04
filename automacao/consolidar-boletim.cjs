@@ -46,6 +46,25 @@ function peopleReference(dir,snap){
  const errors=Object.keys(fields).filter(k=>fields[k]!==r.totais[k]).map(k=>'people.'+k);
  return {estado:'conferencia_historica_parcial',data:date,campos:Object.keys(fields),erros:errors,limite:'Não comprova férias, ativos ou quantidade de garis efetivos/temporários.'};
 }
+function historicalPeople(snapshot, file){
+ const published=load(path.dirname(file),path.basename(file),'PESSOAS_DADOS');
+ assert.equal(published.meta.referencia,snapshot.people.date,'Pessoas: referência histórica incompatível');
+ assert.equal(published.meta.status,'conferido','Pessoas: agregado sem conferência');
+ const company=published.arvore.COMLURB;
+ const {sit,fam}=published.meta.rotulos;
+ const fields={
+  quadro:[snapshot.people.n,company.n],
+  ativos:[snapshot.people.sit[0],company.sit[sit.indexOf('Ativo')]],
+  ferias:[snapshot.people.sit[1],company.sit[sit.indexOf('Férias')]],
+  restricao:[snapshot.people.sit[2],company.sit[sit.indexOf('Restrição')]],
+  afastados:[snapshot.people.sit[3],company.sit[sit.indexOf('Afastado')]],
+  garisEfetivos:[snapshot.people.garis,company.fam[fam.indexOf('Gari efetivo')]],
+  garisTemporarios:[snapshot.people.garisTemporarios,company.fam[fam.indexOf('Gari temporário')]],
+  garisEfetivosComRestricao:[snapshot.people.restr,company.resGarisEf]
+ };
+ const errors=Object.entries(fields).filter(([,pair])=>!pair.every(Number.isSafeInteger)||pair[0]!==pair[1]).map(([field])=>'people.historico.'+field);
+ return {estado:errors.length?'divergente':'conciliado',data:published.meta.referencia,campos:Object.keys(fields),erros:errors};
+}
 function historicalFinance(snapshot, file){
  assert.equal(snapshot.competencia,'2026-10','DAF histórico: campos legados vinculados a outubro de 2026');
  const reference=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -64,15 +83,17 @@ function historicalFinance(snapshot, file){
  if(fields.priorQuarter.length!==quarter.length||quarter.some((value,index)=>cents(fields.priorQuarter[index])!==value))errors.push('finance.priorQuarter');
  return {estado:errors.length?'divergente':'conciliado',exercicio:reference.year,origem:reference.source,meses:values.length,erros:errors};
 }
-function inspect(dir=root, historicalFile){
+function inspect(dir=root, historicalFile, peopleFile){
  const snap=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_SNAPSHOT');
  const report={competencia:snap.competencia,componentes:{},erros:[],pendencias:['SARC','AR','DTE','Pessoas histórico','Histórico financeiro do ano anterior','Textos editoriais e guardas de competência'],publicacao_autorizada:false};
+ const editorial=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_EDITORIAL');
+ if(editorial?.competencia!==snap.competencia)report.erros.push('editorial.competencia');
  let f,c;
  try{f=finance(load(dir,'balanco-receita/inteligencia/data.js','DAF_DATA'),snap.competencia);report.componentes.finance={estado:'calculado',dados:f};}catch(e){report.componentes.finance={estado:'pendente',motivo:e.message};}
  try{c=citizen(load(dir,'chamados-1746/chamados_cube.js','CHAMADOS_CUBE'),load(dir,'ouvidoria/ouvidoria_cube.js','OUVIDORIA_CUBE'),snap.competencia,inspect1746(dir));report.componentes.citizen={estado:'calculado',dados:c};}catch(e){report.componentes.citizen={estado:'pendente',motivo:e.message};}
- if(f&&c)report.erros=reconcile(snap,f,c);
- else if(f)report.erros=reconcile(snap,f,snap.citizen);
- else if(c)report.erros=reconcile(snap,snap.finance,c);
+ if(f&&c)report.erros.push(...reconcile(snap,f,c));
+ else if(f)report.erros.push(...reconcile(snap,f,snap.citizen));
+ else if(c)report.erros.push(...reconcile(snap,snap.finance,c));
  try{const p=peopleReference(dir,snap);report.componentes.people=p;report.erros.push(...p.erros);}catch(e){report.componentes.people={estado:'pendente',motivo:e.message};}
  if(historicalFile){
   try{
@@ -83,6 +104,17 @@ function inspect(dir=root, historicalFile){
   }catch(e){
    report.componentes.financeHistory={estado:'pendente',motivo:e.message};
    report.erros.push('finance.historicalSource');
+  }
+ }
+ if(peopleFile){
+  try{
+   const historical=historicalPeople(snap,peopleFile);
+   report.componentes.peopleHistory=historical;
+   report.erros.push(...historical.erros);
+   if(!historical.erros.length)report.pendencias=report.pendencias.filter(item=>item!=='Pessoas histórico');
+  }catch(e){
+   report.componentes.peopleHistory={estado:'pendente',motivo:e.message};
+   report.erros.push('people.historicalSource');
   }
  }
  return report;
@@ -110,10 +142,10 @@ function includeWorkbooks(report, sarc, dte){
 if(require.main===module){
  try{
   const {values:options}=parseArgs({options:{
-   'historico-daf':{type:'string'},sarc:{type:'string'},dte:{type:'string'}
+   'historico-daf':{type:'string'},'pessoas-historico':{type:'string'},sarc:{type:'string'},dte:{type:'string'}
   }});
   if(Boolean(options.sarc)!==Boolean(options.dte))throw Error('Informe --sarc e --dte juntos');
-  const report=inspect(root,options['historico-daf']);
+  const report=inspect(root,options['historico-daf'],options['pessoas-historico']);
   if(options.sarc)includeWorkbooks(report,options.sarc,options.dte);
   console.log(JSON.stringify(report,null,2));
   if(report.erros.length)process.exitCode=1;

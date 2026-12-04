@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>1746 · Leitura Jan–Out/2026 | HUB COMLURB</title>
+<title>1746 · Leitura Jan–Nov/2026 | HUB COMLURB</title>
 <link rel="stylesheet" href="../assets/css/hub-premium.css">
 <style>
 :root{
@@ -31,7 +31,7 @@ h1{font-size:clamp(36px,5vw,64px);line-height:1.02;max-width:1150px;margin:12px 
 .btn:hover{border-color:#65a3ce;background:#12304b}.btn.primary{border-color:#277b77;color:#dffffc}
 .section{margin-top:72px}
 .sectionTitle{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#9eb2c5;margin-bottom:24px}
-.timeline{position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));padding:42px 4px 28px}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));padding:42px 4px 28px}
 .timeline:before{content:"";position:absolute;left:2%;right:2%;top:72px;height:2px;background:linear-gradient(90deg,#31516d,#4b708d 65%,var(--orange))}
 .month{position:relative;text-align:center;min-height:102px;cursor:pointer;border-radius:12px;padding:2px 3px;transition:.16s}
 .month:hover{background:rgba(64,106,141,.12)}
@@ -118,7 +118,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
 .timeline-page .btn:hover{background:#21466a;border-color:#8ec5f3}
 .timeline-page .section{margin-top:54px}
 .timeline-page .sectionTitle{font-weight:800;color:#b8c9de}
-.timeline-page .timeline{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.timeline-page .timeline{grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
 .timeline-page .month{min-width:0}
 .timeline-page .month:hover{background:rgba(91,155,213,.12)}
 .timeline-page .turns{gap:28px;padding-top:33px}
@@ -164,18 +164,18 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
   <main class="timeline-page">
     <div class="timeline-main">
       <div class="kicker">RELACIONAMENTO COM O CIDADÃO | 1746</div>
-      <h2 class="timeline-hero-title">Jan–Out/2026: crescimento da demanda, com variações importantes ao longo do ano.</h2>
+      <h2 class="timeline-hero-title">Jan–Nov/2026: crescimento da demanda, com variações importantes ao longo do ano.</h2>
       
   <p class="lead">
     O acumulado permanece acima de 2025, mas a evolução mensal não é uniforme.
     Março concentra a maior aceleração dos chamados; julho e agosto elevam novamente o volume;
-    setembro mostra desaceleração, enquanto outubro apresenta nova redução das ouvidorias operacionais e variação positiva de chamados.
+    em novembro, os chamados ficaram 35,6% acima de 2025 e as ouvidorias operacionais, 3,8% acima.
   </p>
 
   <div class="metrics" id="topMetrics"></div>
   <div class="actions">
-    <button class="btn primary" onclick="openAccum()">Explorar Jan–Out</button>
-    <button class="btn" onclick="openMonth('Outubro')">Detalhar outubro</button>
+    <button class="btn primary" onclick="openAccum()">Explorar Jan–Nov</button>
+    <button class="btn" onclick="openMonth('Novembro')">Detalhar novembro</button>
   </div>
 
   <section class="section">
@@ -230,7 +230,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
       <p>Foram 1.247 Ouvidorias operacionais a mais que em agosto de 2025. O aumento do volume de Chamados respondeu por 721 e a mudança na composição dos serviços, por 461. A variação das taxas por serviço reduziu o total em 27. Serviços com Ouvidorias e sem Chamados no ano correspondente contribuíram com mais 92.</p>
       <p>O cálculo aplica primeiro a variação do total de Chamados à distribuição de serviços de 2025. Em seguida, mede o efeito da mudança dessa distribuição com as taxas de 2025 e o efeito da mudança das taxas com os volumes de 2026. Para serviços que passaram a ter Chamados em 2026, a taxa de 2026 serve de referência. Ouvidorias de serviços sem Chamados no ano correspondente entram na parcela sem denominador. Os valores são arredondados para exibição.</p>
     </details>
-    <div class="timeline-methodology"><strong>Fonte:</strong> Bases do 1746 extraídas em 11/11/2026. Janeiro a outubro foram recalculados. Análise restrita às ouvidorias operacionais, com exclusão dos registros tratados internamente pela PCO.</div>
+    <div class="timeline-methodology"><strong>Fonte:</strong> Novembro usa a extração de 04/12/2026. Janeiro a outubro foram preservados. Análise restrita às ouvidorias operacionais, com exclusão dos registros tratados internamente pela PCO.</div>
     </div>
   </main>
   <div id="hubFooter"></div>
@@ -254,13 +254,13 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
 <script src="../assets/components/hub-utils.js"></script>
 <script src="../assets/components/hub-layout.js"></script>
 <script>
-HUB.header.render("hubHeader",{logo:false,systemLabel:"RELACIONAMENTO COM O CIDADÃO | 1746",title:"Linha do Tempo 1746",subtitle:"Evolução mensal de chamados e ouvidorias operacionais, janeiro a outubro de 2026",homeHref:"../",homeLabel:"Voltar ao HUB"});
+HUB.header.render("hubHeader",{logo:false,systemLabel:"RELACIONAMENTO COM O CIDADÃO | 1746",title:"Linha do Tempo 1746",subtitle:"Evolução mensal de chamados e ouvidorias operacionais, janeiro a novembro de 2026",homeHref:"../",homeLabel:"Voltar ao HUB"});
 const timelineHeader=document.querySelector("#hubHeader .header");
 if(timelineHeader){const logo=document.createElement("div");logo.className="logoWrap";logo.innerHTML='<img class="logoImg" src="../assets/logos/RIOPREFEITURA%20Comlurb%20horizontal%20monocromatica%20branco.png" alt="Prefeitura do Rio e COMLURB">';timelineHeader.prepend(logo);}
 HUB.footer.render("hubFooter");
 </script>
-<script src="./data.js?v=20261111"></script>
-<script src="./cascade_data.js?v=20261111"></script>
+<script src="./data.js?v=20261204"></script>
+<script src="./cascade_data.js?v=20261204"></script>
 <script>
 const D=window.TIMELINE1746_DATA;
 const C=window.TIMELINE1746_CASCADE;
@@ -277,7 +277,7 @@ document.getElementById('topMetrics').innerHTML=`
  <div class="metric"><b>${pt(oTot)}</b><span>ouvidorias operacionais · ${pct(oTot/o25-1)}</span></div>
  <div class="metric"><b>${rateFmt(rate(oTot,cTot))}</b><span>taxa acumulada · ${pct(rate(oTot,cTot)/rate(o25,c25)-1)}</span></div>`;
 
-const emph=new Set(['Março','Agosto','Outubro']);
+const emph=new Set(['Março','Agosto','Novembro']);
 document.getElementById('timeline').innerHTML=D.monthly.map(x=>`
  <div class="month ${emph.has(x.mes)?'emph':''}" onclick="openMonth('${x.mes}')">
    <div class="m">${shortMonth(x.mes)}</div><div class="dot"></div>
@@ -287,14 +287,14 @@ document.getElementById('timeline').innerHTML=D.monthly.map(x=>`
 
 let S={period:null,svc:null,sub:null,ap:null,ger:null,stage:'service'};
 function periodData(){return C.full[S.period]||C.monthly[S.period]||{}}
-function compLabel(){return S.period==='Jan–Out/2026'?'Jan–Out/2025':S.period.replace('/2026','/2025')}
+function compLabel(){return S.period==='Jan–Nov/2026'?'Jan–Nov/2025':S.period.replace('/2026','/2025')}
 function hasTerritory(){return !!C.full[S.period]}
 function currentSummary(){
  let d=periodData(), s=S.svc?d[S.svc]?.summary:null;
  if(S.sub) s=d[S.svc]?.subtipos?.[S.sub]?.summary||s;
  return s;
 }
-function openAccum(){S={period:'Jan–Out/2026',svc:null,sub:null,ap:null,ger:null,stage:'service'};openDrawer()}
+function openAccum(){S={period:'Jan–Nov/2026',svc:null,sub:null,ap:null,ger:null,stage:'service'};openDrawer()}
 function openMonth(m){S={period:m+'/2026',svc:null,sub:null,ap:null,ger:null,stage:'service'};openDrawer()}
 function openDrawer(){
  document.getElementById('drawerTitle').textContent=S.period;

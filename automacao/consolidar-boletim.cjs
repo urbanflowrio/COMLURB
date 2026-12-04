@@ -23,10 +23,20 @@ function finance(d,competence){
  return {...d.resumo,stock:sum(d.registros,'debito')/100,stockGross:sum(d.registros,'debitoBruto')/100,months:d.faturamentoMensal,count:d.registros.length};
 }
 function citizen(c,o,competence,validated){
- assert.equal(validated.chamados.competencia,competence,'Chamados: competência incompatível');
- assert.equal(validated.ouvidorias.competencia,competence,'Ouvidorias: competência incompatível');
  assert(!validated.chamados.errors.length&&!validated.ouvidorias.errors.length,'Cubos não conciliados');
- const m=months[Number(competence.slice(-2))-1],a=c.periods[m].all,b=o.periods[m].all;
+ const month=Number(competence.slice(-2));
+ const name=months[month-1];
+ assert(name&&/^\d{4}-(0[1-9]|1[0-2])$/.test(competence),'Competência do Boletim inválida');
+ function closedMonth(cube,latest,label){
+  assert(latest.slice(0,4)===competence.slice(0,4)&&latest>=competence,label+': competência incompatível');
+  const period=cube.periods[name]?.all;
+  const entry=cube.periods.acumulado.all.mensal[month-1];
+  assert(period&&entry,label+': mês fechado indisponível');
+  assert.deepEqual([period.total2025,period.total2026],[entry.v2025,entry.v2026],label+': mês diverge do acumulado');
+  return period;
+ }
+ const a=closedMonth(c,validated.chamados.competencia,'Chamados');
+ const b=closedMonth(o,validated.ouvidorias.competencia,'Ouvidorias');
  return {calls:a.total2026,priorCalls:a.total2025,omb:b.total2026,priorOmb:b.total2025};
 }
 function reconcile(snapshot,f,c){

@@ -65,9 +65,8 @@ function historicalPeople(snapshot, file){
  const errors=Object.entries(fields).filter(([,pair])=>!pair.every(Number.isSafeInteger)||pair[0]!==pair[1]).map(([field])=>'people.historico.'+field);
  return {estado:errors.length?'divergente':'conciliado',data:published.meta.referencia,campos:Object.keys(fields),erros:errors};
 }
-function historicalFinance(snapshot, file){
+function historicalFinance(snapshot, reference){
  assert.equal(snapshot.competencia,'2026-10','DAF histórico: campos legados vinculados a outubro de 2026');
- const reference=JSON.parse(fs.readFileSync(file,'utf8'));
  for(const key of ['url','sheet','row']){
   assert.equal(reference.source?.[key],snapshot.historicalSources.finance[key],'DAF histórico: origem incompatível');
  }
@@ -83,7 +82,7 @@ function historicalFinance(snapshot, file){
  if(fields.priorQuarter.length!==quarter.length||quarter.some((value,index)=>cents(fields.priorQuarter[index])!==value))errors.push('finance.priorQuarter');
  return {estado:errors.length?'divergente':'conciliado',exercicio:reference.year,origem:reference.source,meses:values.length,erros:errors};
 }
-function inspect(dir=root, historicalFile, peopleFile){
+function inspect(dir=root, historicalFile, peopleFile, dafWorkbook){
  const snap=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_SNAPSHOT');
  const report={competencia:snap.competencia,componentes:{},erros:[],pendencias:['SARC','AR','DTE','Pessoas histórico','Histórico financeiro do ano anterior','Textos editoriais e guardas de competência'],publicacao_autorizada:false};
  const editorial=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_EDITORIAL');
@@ -95,9 +94,12 @@ function inspect(dir=root, historicalFile, peopleFile){
  else if(f)report.erros.push(...reconcile(snap,f,snap.citizen));
  else if(c)report.erros.push(...reconcile(snap,snap.finance,c));
  try{const p=peopleReference(dir,snap);report.componentes.people=p;report.erros.push(...p.erros);}catch(e){report.componentes.people={estado:'pendente',motivo:e.message};}
- if(historicalFile){
+ if(historicalFile||dafWorkbook){
   try{
-   const historical=historicalFinance(snap,historicalFile);
+   const reference=historicalFile
+    ?JSON.parse(fs.readFileSync(historicalFile,'utf8'))
+    :extractDaf(dir,dafWorkbook);
+   const historical=historicalFinance(snap,reference);
    report.componentes.financeHistory=historical;
    report.erros.push(...historical.erros);
    if(!historical.erros.length)report.pendencias=report.pendencias.filter(item=>item!=='Histórico financeiro do ano anterior');
@@ -118,6 +120,13 @@ function inspect(dir=root, historicalFile, peopleFile){
   }
  }
  return report;
+}
+function extractDaf(dir, workbook){
+ const script=path.join(__dirname,'conferir-boletim-fontes.py');
+ const snapshot=path.join(dir,'boletim-executivo','snapshot.js');
+ const run=spawnSync('python3',[script,snapshot,'--daf',workbook],{encoding:'utf8'});
+ assert.equal(run.status,0,'DAF histórico: falha na extração do XLSX');
+ return JSON.parse(run.stdout);
 }
 function includeWorkbooks(report, sarc, dte){
  const script=path.join(__dirname,'conferir-boletim-fontes.py');
@@ -174,10 +183,11 @@ function draftEditorial(report, snapshot){
 if(require.main===module){
  try{
   const {values:options}=parseArgs({options:{
-   'historico-daf':{type:'string'},'pessoas-historico':{type:'string'},sarc:{type:'string'},dte:{type:'string'},'minuta-editorial':{type:'boolean'}
+   'historico-daf':{type:'string'},'historico-daf-xlsx':{type:'string'},'pessoas-historico':{type:'string'},sarc:{type:'string'},dte:{type:'string'},'minuta-editorial':{type:'boolean'}
   }});
   if(Boolean(options.sarc)!==Boolean(options.dte))throw Error('Informe --sarc e --dte juntos');
-  const report=inspect(root,options['historico-daf'],options['pessoas-historico']);
+  if(options['historico-daf']&&options['historico-daf-xlsx'])throw Error('Informe apenas uma fonte histórica da DAF');
+  const report=inspect(root,options['historico-daf'],options['pessoas-historico'],options['historico-daf-xlsx']);
   if(options.sarc)includeWorkbooks(report,options.sarc,options.dte);
   if(options['minuta-editorial']){
    try{

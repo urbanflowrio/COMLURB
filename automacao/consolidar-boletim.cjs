@@ -1,6 +1,8 @@
 'use strict';
 // Reconcilia componentes versionados do Boletim, sem alterar o snapshot oficial.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {spawnSync}=require('node:child_process');
+const {parseArgs}=require('node:util');
 const {normalize}=require('./competencias.cjs');
 const {inspect:inspect1746}=require('./validar-1746.cjs');
 const root=path.resolve(__dirname,'..');
@@ -44,17 +46,163 @@ function peopleReference(dir,snap){
  const errors=Object.keys(fields).filter(k=>fields[k]!==r.totais[k]).map(k=>'people.'+k);
  return {estado:'conferencia_historica_parcial',data:date,campos:Object.keys(fields),erros:errors,limite:'Não comprova férias, ativos ou quantidade de garis efetivos/temporários.'};
 }
-function inspect(dir=root){
+function historicalPeople(snapshot, file){
+ const published=load(path.dirname(file),path.basename(file),'PESSOAS_DADOS');
+ assert.equal(published.meta.referencia,snapshot.people.date,'Pessoas: referência histórica incompatível');
+ assert.equal(published.meta.status,'conferido','Pessoas: agregado sem conferência');
+ const company=published.arvore.COMLURB;
+ const {sit,fam}=published.meta.rotulos;
+ const fields={
+  quadro:[snapshot.people.n,company.n],
+  ativos:[snapshot.people.sit[0],company.sit[sit.indexOf('Ativo')]],
+  ferias:[snapshot.people.sit[1],company.sit[sit.indexOf('Férias')]],
+  restricao:[snapshot.people.sit[2],company.sit[sit.indexOf('Restrição')]],
+  afastados:[snapshot.people.sit[3],company.sit[sit.indexOf('Afastado')]],
+  garisEfetivos:[snapshot.people.garis,company.fam[fam.indexOf('Gari efetivo')]],
+  garisTemporarios:[snapshot.people.garisTemporarios,company.fam[fam.indexOf('Gari temporário')]],
+  garisEfetivosComRestricao:[snapshot.people.restr,company.resGarisEf]
+ };
+ const errors=Object.entries(fields).filter(([,pair])=>!pair.every(Number.isSafeInteger)||pair[0]!==pair[1]).map(([field])=>'people.historico.'+field);
+ return {estado:errors.length?'divergente':'conciliado',data:published.meta.referencia,campos:Object.keys(fields),erros:errors};
+}
+function historicalFinance(snapshot, reference){
+ assert.equal(snapshot.competencia,'2026-10','DAF histórico: campos legados vinculados a outubro de 2026');
+ for(const key of ['url','sheet','row']){
+  assert.equal(reference.source?.[key],snapshot.historicalSources.finance[key],'DAF histórico: origem incompatível');
+ }
+ assert.equal(reference.year,2025,'DAF histórico: exercício incompatível');
+ const values=reference.monthlyCents;
+ assert(Array.isArray(values)&&values.length===12&&values.every(v=>Number.isSafeInteger(v)&&v>=0),'DAF histórico: série mensal inválida');
+ const accumulated=values.slice(0,10).reduce((sum,value)=>sum+value,0);
+ const quarter=values.slice(9);
+ const fields=snapshot.finance;
+ const errors=[];
+ if(cents(fields.priorJanOct)!==accumulated)errors.push('finance.priorJanOct');
+ if(cents(fields.priorOctober)!==values[9])errors.push('finance.priorOctober');
+ if(fields.priorQuarter.length!==quarter.length||quarter.some((value,index)=>cents(fields.priorQuarter[index])!==value))errors.push('finance.priorQuarter');
+ return {estado:errors.length?'divergente':'conciliado',exercicio:reference.year,origem:reference.source,meses:values.length,erros:errors};
+}
+function inspect(dir=root, historicalFile, peopleFile, dafWorkbook){
  const snap=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_SNAPSHOT');
  const report={competencia:snap.competencia,componentes:{},erros:[],pendencias:['SARC','AR','DTE','Pessoas histórico','Histórico financeiro do ano anterior','Textos editoriais e guardas de competência'],publicacao_autorizada:false};
+ const editorial=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_EDITORIAL');
+ if(editorial?.competencia!==snap.competencia)report.erros.push('editorial.competencia');
  let f,c;
  try{f=finance(load(dir,'balanco-receita/inteligencia/data.js','DAF_DATA'),snap.competencia);report.componentes.finance={estado:'calculado',dados:f};}catch(e){report.componentes.finance={estado:'pendente',motivo:e.message};}
  try{c=citizen(load(dir,'chamados-1746/chamados_cube.js','CHAMADOS_CUBE'),load(dir,'ouvidoria/ouvidoria_cube.js','OUVIDORIA_CUBE'),snap.competencia,inspect1746(dir));report.componentes.citizen={estado:'calculado',dados:c};}catch(e){report.componentes.citizen={estado:'pendente',motivo:e.message};}
- if(f&&c)report.erros=reconcile(snap,f,c);
- else if(f)report.erros=reconcile(snap,f,snap.citizen);
- else if(c)report.erros=reconcile(snap,snap.finance,c);
+ if(f&&c)report.erros.push(...reconcile(snap,f,c));
+ else if(f)report.erros.push(...reconcile(snap,f,snap.citizen));
+ else if(c)report.erros.push(...reconcile(snap,snap.finance,c));
  try{const p=peopleReference(dir,snap);report.componentes.people=p;report.erros.push(...p.erros);}catch(e){report.componentes.people={estado:'pendente',motivo:e.message};}
+ if(historicalFile||dafWorkbook){
+  try{
+   const reference=historicalFile
+    ?JSON.parse(fs.readFileSync(historicalFile,'utf8'))
+    :extractDaf(dir,dafWorkbook);
+   const historical=historicalFinance(snap,reference);
+   report.componentes.financeHistory=historical;
+   report.erros.push(...historical.erros);
+   if(!historical.erros.length)report.pendencias=report.pendencias.filter(item=>item!=='Histórico financeiro do ano anterior');
+  }catch(e){
+   report.componentes.financeHistory={estado:'pendente',motivo:e.message};
+   report.erros.push('finance.historicalSource');
+  }
+ }
+ if(peopleFile){
+  try{
+   const historical=historicalPeople(snap,peopleFile);
+   report.componentes.peopleHistory=historical;
+   report.erros.push(...historical.erros);
+   if(!historical.erros.length)report.pendencias=report.pendencias.filter(item=>item!=='Pessoas histórico');
+  }catch(e){
+   report.componentes.peopleHistory={estado:'pendente',motivo:e.message};
+   report.erros.push('people.historicalSource');
+  }
+ }
  return report;
 }
-if(require.main===module){const r=inspect();console.log(JSON.stringify(r,null,2));if(r.erros.length)process.exitCode=1;}
-module.exports={finance,citizen,reconcile,inspect};
+function extractDaf(dir, workbook){
+ const script=path.join(__dirname,'conferir-boletim-fontes.py');
+ const snapshot=path.join(dir,'boletim-executivo','snapshot.js');
+ const run=spawnSync('python3',[script,snapshot,'--daf',workbook],{encoding:'utf8'});
+ assert.equal(run.status,0,'DAF histórico: falha na extração do XLSX');
+ return JSON.parse(run.stdout);
+}
+function includeWorkbooks(report, sarc, dte){
+ const script=path.join(__dirname,'conferir-boletim-fontes.py');
+ const snapshot=path.join(root,'boletim-executivo','snapshot.js');
+ const run=spawnSync('python3',[script,snapshot,sarc,dte],{encoding:'utf8'});
+ if(run.error||!run.stdout){
+  report.erros.push('boletim.fontes');
+  return;
+ }
+ const checked=JSON.parse(run.stdout);
+ assert.equal(checked.competencia,report.competencia,'Relatório de planilhas de outra competência');
+ for(const [name,pending] of [['sarc','SARC'],['ar','AR'],['dte','DTE']]){
+  const result=checked[name];
+  report.componentes[name]={
+   estado:result.divergencias.length?'divergente':result.pendencias.length?'pendente':'conciliado',
+   ...result
+  };
+  if(result.divergencias.length||result.pendencias.length)report.erros.push(name+'.fontes');
+  else report.pendencias=report.pendencias.filter(value=>value!==pending);
+ }
+}
+function draftEditorial(report, snapshot){
+ assert.equal(report.competencia,snapshot.competencia,'Minuta: competência incompatível');
+ assert(!report.erros.length,'Minuta: há divergências na conferência');
+ const {finance,citizen,dte}=report.componentes;
+ assert(finance?.estado==='calculado'&&citizen?.estado==='calculado'&&dte?.estado==='conciliado',
+  'Minuta: são necessárias as conferências de DAF, 1746 e DTE');
+ const month=Number(snapshot.competencia.slice(-2));
+ const etr=snapshot.dte.find(item=>item.sourceRow===9&&item.unit==='t');
+ const billing=finance.dados.months.find(item=>item.mes===short[month-1]);
+ assert(Number.isFinite(billing?.valor),'Minuta: faturamento mensal indisponível');
+ const percentage=(current,previous)=>{
+  assert(Number.isFinite(current)&&current>=0&&Number.isFinite(previous)&&previous>0,
+   'Minuta: base de comparação indisponível');
+  return Math.round((current/previous-1)*1000)/10;
+ };
+ const statement=(subject,change,reference,plural=false)=>{
+  if(change===0)return subject+(plural?' ficaram estáveis':' ficou estável')+' '+reference;
+  const verb=change<0?(plural?'caíram':'caiu'):(plural?'subiram':'subiu');
+  const value=Math.abs(change).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  return subject+' '+verb+' '+value+'% '+reference;
+ };
+ const {omb,priorOmb}=citizen.dados;
+ const ombText=statement('As ouvidorias operacionais',percentage(omb,priorOmb),'ante o mesmo mês do ano anterior',true);
+ const etrText=statement('O volume recebido nas ETRs',percentage(etr?.oct,etr?.sep),'ante o mês anterior');
+ const amount=billing.valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ return {
+  estado:'minuta_para_revisao',
+  competencia:snapshot.competencia,
+  headline:ombText+'. '+etrText+'. O faturamento bruto do mês foi de '+amount+'.',
+  highlights:['ouvidorias-operacionais','etrs','faturamento']
+ };
+}
+if(require.main===module){
+ try{
+  const {values:options}=parseArgs({options:{
+   'historico-daf':{type:'string'},'historico-daf-xlsx':{type:'string'},'pessoas-historico':{type:'string'},sarc:{type:'string'},dte:{type:'string'},'minuta-editorial':{type:'boolean'}
+  }});
+  if(Boolean(options.sarc)!==Boolean(options.dte))throw Error('Informe --sarc e --dte juntos');
+  if(options['historico-daf']&&options['historico-daf-xlsx'])throw Error('Informe apenas uma fonte histórica da DAF');
+  const report=inspect(root,options['historico-daf'],options['pessoas-historico'],options['historico-daf-xlsx']);
+  if(options.sarc)includeWorkbooks(report,options.sarc,options.dte);
+  if(options['minuta-editorial']){
+   try{
+    const snapshot=load(root,'boletim-executivo/snapshot.js','HUB_MONTHLY_SNAPSHOT');
+    report.minutaEditorial=draftEditorial(report,snapshot);
+   }catch(error){
+    report.minutaEditorial={estado:'pendente',motivo:error.message};
+    report.erros.push('editorial.minuta');
+   }
+  }
+  console.log(JSON.stringify(report,null,2));
+  if(report.erros.length)process.exitCode=1;
+ }catch(error){
+  console.error(error.message);
+  process.exitCode=1;
+ }
+}
+module.exports={finance,citizen,reconcile,inspect,draftEditorial};

@@ -1,6 +1,8 @@
 'use strict';
 // Reconcilia componentes versionados do Boletim, sem alterar o snapshot oficial.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {spawnSync}=require('node:child_process');
+const {parseArgs}=require('node:util');
 const {normalize}=require('./competencias.cjs');
 const {inspect:inspect1746}=require('./validar-1746.cjs');
 const root=path.resolve(__dirname,'..');
@@ -85,15 +87,39 @@ function inspect(dir=root, historicalFile){
  }
  return report;
 }
+function includeWorkbooks(report, sarc, dte){
+ const script=path.join(__dirname,'conferir-boletim-fontes.py');
+ const snapshot=path.join(root,'boletim-executivo','snapshot.js');
+ const run=spawnSync('python3',[script,snapshot,sarc,dte],{encoding:'utf8'});
+ if(run.error||!run.stdout){
+  report.erros.push('boletim.fontes');
+  return;
+ }
+ const checked=JSON.parse(run.stdout);
+ assert.equal(checked.competencia,report.competencia,'Relatório de planilhas de outra competência');
+ for(const [name,pending] of [['sarc','SARC'],['ar','AR'],['dte','DTE']]){
+  const result=checked[name];
+  report.componentes[name]={
+   estado:result.divergencias.length?'divergente':result.pendencias.length?'pendente':'conciliado',
+   ...result
+  };
+  if(result.divergencias.length||result.pendencias.length)report.erros.push(name+'.fontes');
+  else report.pendencias=report.pendencias.filter(value=>value!==pending);
+ }
+}
 if(require.main===module){
- const args=process.argv.slice(2);
- if(args.length&&!(args.length===2&&args[0]==='--historico-daf')){
-  console.error('Uso: node automacao/consolidar-boletim.cjs [--historico-daf /privado/faturamento.json]');
+ try{
+  const {values:options}=parseArgs({options:{
+   'historico-daf':{type:'string'},sarc:{type:'string'},dte:{type:'string'}
+  }});
+  if(Boolean(options.sarc)!==Boolean(options.dte))throw Error('Informe --sarc e --dte juntos');
+  const report=inspect(root,options['historico-daf']);
+  if(options.sarc)includeWorkbooks(report,options.sarc,options.dte);
+  console.log(JSON.stringify(report,null,2));
+  if(report.erros.length)process.exitCode=1;
+ }catch(error){
+  console.error(error.message);
   process.exitCode=1;
- }else{
-  const r=inspect(root,args[1]);
-  console.log(JSON.stringify(r,null,2));
-  if(r.erros.length)process.exitCode=1;
  }
 }
 module.exports={finance,citizen,reconcile,inspect};

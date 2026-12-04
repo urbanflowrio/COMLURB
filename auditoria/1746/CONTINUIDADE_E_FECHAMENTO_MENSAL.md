@@ -138,3 +138,10 @@ node automacao/validar-1746.cjs /privado/candidato
 ```
 
 A rotina aceita a competência publicada ou a imediatamente seguinte no esquema 2025–2026. Recalcula o mês e o acumulado das abas Dados, usando exclusivamente as linhas com tratamento Incluído. Antes de gravar o candidato, compara os meses congelados com as abas Fechado, recompõe os recortes publicados e interrompe em divergência. A saída contém os dois cubos e seus arquivos de corte marcados como candidatos. A exportação autenticada, a execução de fecharMes, as demais bases derivadas e a publicação continuam como etapas próprias. Registrar o resultado dos validadores e a aprovação antes de incorporar um novo fechamento.
+
+## Novembro de 2026 em homologação
+
+- Corte de Chamados e Ouvidorias: 04/12/2026. A [auditoria de novembro](https://docs.google.com/spreadsheets/d/1771EgS293NIugw5nAg6yK-ifEz48bX40U3CzKLL976s/edit) usa o modelo oficial de outubro. Foram registradas 1.246 diferenças por recorte e os fechamentos de janeiro a outubro foram preservados.
+- Novembro de 2025/2026: Chamados 22.724 / 30.819; Ouvidorias operacionais 2.656 / 2.757. Janeiro a novembro de 2025/2026: Chamados 268.371 / 309.626; Ouvidorias operacionais 30.848 / 35.344.
+- Os seis painéis foram preparados no [PR de homologação](https://github.com/urbanflowrio/COMLURB/pull/20). Foram aprovadas 70 verificações do validador dos cubos, 297 verificações de histórico e agregações e 12 testes de navegação dos painéis em Chromium, em larguras de 1.440 e 390 px. O teste local serviu as versões declaradas de Chart.js e Leaflet a partir dos respectivos pacotes.
+- Aguardar aprovação para integrar o PR. Após publicação, reconciliar os valores dos seis painéis na planilha, congelar novembro e conferir o registro único de fechamento.

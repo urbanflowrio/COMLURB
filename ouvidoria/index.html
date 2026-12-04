@@ -2170,12 +2170,13 @@ function renderLead(x){
   let headline='',detail='';
 
   if(!filterType){
-    const drivers=mainDrivers(x),a=drivers[0],b=drivers[1],pulse=monthlyPulse(x);
+    const [a]=mainDrivers(x),pulse=monthlyPulse(x);
     if(period===MES.key){
       headline=`${MES.Nome} fechou com <b>${fmt(x.total2026)} ouvidorias operacionais</b>, ${x.dif>=0?'alta':'redução'} de <b>${pctSigned(x.var)}</b> sobre ${MES.nome} de 2025${pulse?` e ${pulse.dif>=0?'avanço':'recuo'} de <b>${pctSigned(pulse.var)}</b> frente a ${MES.anterior}`:''}.`;
-      if(a)detail=`<b>${prettyTypeLabel(a.nome)}</b> representou ${pct(shareOfMovement(a.dif,x.dif))} da ${direction>0?'alta':'redução'} anual do mês`;
-      if(b)detail+=`, seguido por <b>${prettyTypeLabel(b.nome)}</b>, com ${pct(shareOfMovement(b.dif,x.dif))}`;
-      detail+='.';
+      detail=[a,opposite[0]].filter(Boolean).map(driver=>
+        `<b>${prettyTypeLabel(driver.nome)}</b> teve ${fmt(Math.abs(driver.dif))} ouvidorias a ${driver.dif>0?'mais':'menos'}`
+      ).join(', enquanto ');
+      if(detail) detail+=' em relação ao mesmo mês de 2025.';
     }else{
       headline=`De janeiro a ${MES.nome}, o volume chegou a <b>${fmt(x.total2026)} ouvidorias operacionais</b>, ${x.dif>=0?'alta':'redução'} de <b>${pctSigned(x.var)}</b> em relação a 2025.`;
       if(a)detail=`<b>${prettyTypeLabel(a.nome)}</b> representou ${pct(shareOfMovement(a.dif,x.dif))} da variação acumulada`;

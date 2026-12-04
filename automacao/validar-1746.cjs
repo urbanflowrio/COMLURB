@@ -26,6 +26,15 @@ function validate(cube,competence,operational){
    check(!names.some(n=>/(^|[^A-Z0-9])PCO([^A-Z0-9]|$)/i.test(n)),label+' PCO encontrada nas dimensões');
   }
  }
+ // Toda dimensão territorial operacional deve usar exclusivamente AP1 a AP5.
+ for(const [name,p] of Object.entries(cube.periods)){
+  const slices=[['all',p.all],...Object.entries(p.byTipo||{}),...Object.entries(p.byTipoSubtipo||{}).flatMap(([s,subs])=>Object.entries(subs).map(([t,v])=>[s+'/'+t,v]))];
+  for(const [key,s] of slices){
+   const rows=s.ap;
+   check(Array.isArray(rows)&&rows.every(r=>/^AP[1-5]$/.test(r.nome))&&new Set(rows.map(r=>r.nome)).size===rows.length,name+' '+key+' AP inválida ou duplicada');
+   for(const y of [2025,2026])check(Array.isArray(rows)&&sum(rows,'v'+y)===s['total'+y],name+' '+key+' soma AP '+y);
+  }
+ }
  check(acc.all.mensal.length===month,'Acumulado não cobre meses fechados');
  check(acc.all.mensal.every((r,i)=>String(r.mes).toLowerCase()===months[i]),'Ordem de meses incorreta');
  check(period.all.mensal.length===1&&String(period.all.mensal[0].mes).toLowerCase()===months[month-1],'Recorte mensal incorreto');

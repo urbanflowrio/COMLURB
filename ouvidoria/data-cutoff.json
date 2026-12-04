@@ -4,8 +4,8 @@
   "data_corte": "2026-12-04",
   "fonte_analitica": "ouvidoria_cube.js",
   "fonte_geografica": "ouvidoria_data.js",
-  "situacao_tecnica": "candidato",
-  "regra": "Candidato agregado das abas Dados da auditoria; somente registros Incluído.",
+  "situacao_tecnica": "publicado",
+  "regra": "Janeiro a outubro preservados. Novembro calculado com registros incluídos na extração de 04/12/2026.",
   "fechamentos_congelados_ate": "2026-10",
-  "referencia_aprovacao": "Pendente de aprovação do candidato"
+  "referencia_aprovacao": "Publicação de novembro aprovada em 04/12/2026. Auditoria HUB 1746 - 2026-11."
 }

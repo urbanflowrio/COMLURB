@@ -139,14 +139,55 @@ function includeWorkbooks(report, sarc, dte){
   else report.pendencias=report.pendencias.filter(value=>value!==pending);
  }
 }
+function draftEditorial(report, snapshot){
+ assert.equal(report.competencia,snapshot.competencia,'Minuta: competência incompatível');
+ assert(!report.erros.length,'Minuta: há divergências na conferência');
+ const {finance,citizen,dte}=report.componentes;
+ assert(finance?.estado==='calculado'&&citizen?.estado==='calculado'&&dte?.estado==='conciliado',
+  'Minuta: são necessárias as conferências de DAF, 1746 e DTE');
+ const month=Number(snapshot.competencia.slice(-2));
+ const etr=snapshot.dte.find(item=>item.sourceRow===9&&item.unit==='t');
+ const billing=finance.dados.months.find(item=>item.mes===short[month-1]);
+ assert(Number.isFinite(billing?.valor),'Minuta: faturamento mensal indisponível');
+ const percentage=(current,previous)=>{
+  assert(Number.isFinite(current)&&current>=0&&Number.isFinite(previous)&&previous>0,
+   'Minuta: base de comparação indisponível');
+  return Math.round((current/previous-1)*1000)/10;
+ };
+ const statement=(subject,change,reference,plural=false)=>{
+  if(change===0)return subject+(plural?' ficaram estáveis':' ficou estável')+' '+reference;
+  const verb=change<0?(plural?'caíram':'caiu'):(plural?'subiram':'subiu');
+  const value=Math.abs(change).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  return subject+' '+verb+' '+value+'% '+reference;
+ };
+ const {omb,priorOmb}=citizen.dados;
+ const ombText=statement('As ouvidorias operacionais',percentage(omb,priorOmb),'ante o mesmo mês do ano anterior',true);
+ const etrText=statement('O volume recebido nas ETRs',percentage(etr?.oct,etr?.sep),'ante o mês anterior');
+ const amount=billing.valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ return {
+  estado:'minuta_para_revisao',
+  competencia:snapshot.competencia,
+  headline:ombText+'. '+etrText+'. O faturamento bruto do mês foi de '+amount+'.',
+  highlights:['ouvidorias-operacionais','etrs','faturamento']
+ };
+}
 if(require.main===module){
  try{
   const {values:options}=parseArgs({options:{
-   'historico-daf':{type:'string'},'pessoas-historico':{type:'string'},sarc:{type:'string'},dte:{type:'string'}
+   'historico-daf':{type:'string'},'pessoas-historico':{type:'string'},sarc:{type:'string'},dte:{type:'string'},'minuta-editorial':{type:'boolean'}
   }});
   if(Boolean(options.sarc)!==Boolean(options.dte))throw Error('Informe --sarc e --dte juntos');
   const report=inspect(root,options['historico-daf'],options['pessoas-historico']);
   if(options.sarc)includeWorkbooks(report,options.sarc,options.dte);
+  if(options['minuta-editorial']){
+   try{
+    const snapshot=load(root,'boletim-executivo/snapshot.js','HUB_MONTHLY_SNAPSHOT');
+    report.minutaEditorial=draftEditorial(report,snapshot);
+   }catch(error){
+    report.minutaEditorial={estado:'pendente',motivo:error.message};
+    report.erros.push('editorial.minuta');
+   }
+  }
   console.log(JSON.stringify(report,null,2));
   if(report.erros.length)process.exitCode=1;
  }catch(error){
@@ -154,4 +195,4 @@ if(require.main===module){
   process.exitCode=1;
  }
 }
-module.exports={finance,citizen,reconcile,inspect};
+module.exports={finance,citizen,reconcile,inspect,draftEditorial};

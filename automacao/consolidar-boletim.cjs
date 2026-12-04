@@ -44,7 +44,25 @@ function peopleReference(dir,snap){
  const errors=Object.keys(fields).filter(k=>fields[k]!==r.totais[k]).map(k=>'people.'+k);
  return {estado:'conferencia_historica_parcial',data:date,campos:Object.keys(fields),erros:errors,limite:'Não comprova férias, ativos ou quantidade de garis efetivos/temporários.'};
 }
-function inspect(dir=root){
+function historicalFinance(snapshot, file){
+ assert.equal(snapshot.competencia,'2026-10','DAF histórico: campos legados vinculados a outubro de 2026');
+ const reference=JSON.parse(fs.readFileSync(file,'utf8'));
+ for(const key of ['url','sheet','row']){
+  assert.equal(reference.source?.[key],snapshot.historicalSources.finance[key],'DAF histórico: origem incompatível');
+ }
+ assert.equal(reference.year,2025,'DAF histórico: exercício incompatível');
+ const values=reference.monthlyCents;
+ assert(Array.isArray(values)&&values.length===12&&values.every(v=>Number.isSafeInteger(v)&&v>=0),'DAF histórico: série mensal inválida');
+ const accumulated=values.slice(0,10).reduce((sum,value)=>sum+value,0);
+ const quarter=values.slice(9);
+ const fields=snapshot.finance;
+ const errors=[];
+ if(cents(fields.priorJanOct)!==accumulated)errors.push('finance.priorJanOct');
+ if(cents(fields.priorOctober)!==values[9])errors.push('finance.priorOctober');
+ if(fields.priorQuarter.length!==quarter.length||quarter.some((value,index)=>cents(fields.priorQuarter[index])!==value))errors.push('finance.priorQuarter');
+ return {estado:errors.length?'divergente':'conciliado',exercicio:reference.year,origem:reference.source,meses:values.length,erros:errors};
+}
+function inspect(dir=root, historicalFile){
  const snap=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_SNAPSHOT');
  const report={competencia:snap.competencia,componentes:{},erros:[],pendencias:['SARC','AR','DTE','Pessoas histórico','Histórico financeiro do ano anterior','Textos editoriais e guardas de competência'],publicacao_autorizada:false};
  let f,c;
@@ -54,7 +72,28 @@ function inspect(dir=root){
  else if(f)report.erros=reconcile(snap,f,snap.citizen);
  else if(c)report.erros=reconcile(snap,snap.finance,c);
  try{const p=peopleReference(dir,snap);report.componentes.people=p;report.erros.push(...p.erros);}catch(e){report.componentes.people={estado:'pendente',motivo:e.message};}
+ if(historicalFile){
+  try{
+   const historical=historicalFinance(snap,historicalFile);
+   report.componentes.financeHistory=historical;
+   report.erros.push(...historical.erros);
+   if(!historical.erros.length)report.pendencias=report.pendencias.filter(item=>item!=='Histórico financeiro do ano anterior');
+  }catch(e){
+   report.componentes.financeHistory={estado:'pendente',motivo:e.message};
+   report.erros.push('finance.historicalSource');
+  }
+ }
  return report;
 }
-if(require.main===module){const r=inspect();console.log(JSON.stringify(r,null,2));if(r.erros.length)process.exitCode=1;}
+if(require.main===module){
+ const args=process.argv.slice(2);
+ if(args.length&&!(args.length===2&&args[0]==='--historico-daf')){
+  console.error('Uso: node automacao/consolidar-boletim.cjs [--historico-daf /privado/faturamento.json]');
+  process.exitCode=1;
+ }else{
+  const r=inspect(root,args[1]);
+  console.log(JSON.stringify(r,null,2));
+  if(r.erros.length)process.exitCode=1;
+ }
+}
 module.exports={finance,citizen,reconcile,inspect};

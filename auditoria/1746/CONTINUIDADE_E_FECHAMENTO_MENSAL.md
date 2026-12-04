@@ -71,7 +71,7 @@ Atualiza os dois arquivos oficiais de Chamados e Ouvidorias e identifica compet�
 - Limpeza agrega LIMPEZA e LIMPEZA (DLU).
 - Instalação ou retirada de papeleira é distinta de limpeza de papeleira, contêiner e caçamba.
 - Campo Grande inclui os registros de OG18G dentro do bairro. Evitar dupla contagem.
-- AP nula de Chamados foi atribuída à AP3 no recorte conciliado. Jabour pertence à AP5.
+- Nos dois canais, Engenho Novo, Jacaré, Riachuelo, Sampaio, Rocha e São Francisco Xavier com AP nula na fonte devem receber AP3 no campo tratado, preservando o campo original. Jabour pertence à AP5. Outros casos sem AP exigem conciliação territorial antes de publicação. O validador rejeita AP fora de AP1–AP5 em todos os recortes, inclusive serviço e subtipo.
 - Chamados por 10 mil moradores = Chamados do bairro ÷ moradores do bairro no Censo 2022 do IBGE × 10.000. A população do bairro não representa toda a cobertura de uma gerência.
 - As bases são exportações agregadas. A conciliação não comprova cada protocolo individual.
 
@@ -145,3 +145,7 @@ A rotina aceita a competência publicada ou a imediatamente seguinte no esquema 
 - Novembro de 2025/2026: Chamados 22.724 / 30.819; Ouvidorias operacionais 2.656 / 2.757. Janeiro a novembro de 2025/2026: Chamados 268.371 / 309.626; Ouvidorias operacionais 30.848 / 35.344.
 - Os seis painéis foram preparados no [PR de homologação](https://github.com/urbanflowrio/COMLURB/pull/20). Foram aprovadas 70 verificações do validador dos cubos, 297 verificações de histórico e agregações e 12 testes de navegação dos painéis em Chromium, em larguras de 1.440 e 390 px. O teste local serviu as versões declaradas de Chart.js e Leaflet a partir dos respectivos pacotes.
 - Publicação aprovada por Greicy em 04/12/2026. O PR #20 foi integrado no commit `b573b6d`. Os seis painéis públicos e os 162 bairros foram conciliados com a planilha. O fechamento de novembro foi registrado uma vez, com 2.778 linhas de Chamados e 1.606 de Ouvidorias congeladas e os quatro totais conferidos. A gravação usou a API do Google Sheets. As 1.246 diferenças históricas permanecem no registro de revisões.
+
+## Retificação territorial de novembro — 04/12/2026
+
+A regra homologada em outubro foi reaplicada às ouvidorias: 557 linhas na Base Ouvidorias e 43 no fechamento de novembro (41 operacionais e 2 PCO) corrigidas exclusivamente na coluna M; origem preservada. Novembro: 75/56 ouvidorias operacionais transferidas de Nulo para AP3, que passa a 1.022/1.057. Totais municipais inalterados. Janeiro a outubro congelados preservados. Cubo e dados derivados corrigidos em branch. Cruzamentos da Linha do Tempo particionados por competência devido ao limite de transferência do arquivo único; a página carrega as partes em ordem. Não reutilizar o arquivo monolítico legado sem regenerar a classificação. Validação integrada e publicação devem ser confirmadas antes de encerrar a retificação.

@@ -127,3 +127,14 @@ A cópia v3 contém novembro simulado e alterações artificiais. Esses dados n�
 ## Controle de candidatos no CI — etapa 7
 
 Executar `node automacao/validar-1746.cjs` no checkout candidato. Confere fechamento comum, totais por AP, gerência, bairro, serviço, mensal e acumulado, além de presença explícita de PCO nas dimensões operacionais. Relatório no CI, sem autorização automática de publicação. Não substitui a exclusão de PCO na base original, a comparação granular dos meses congelados nem a execução autorizada do Apps Script fecharMes. Não usa novembro simulado. Modelo ainda limitado a 2026. Candidatos reais devem passar pela branch homologacao e revisão de histórico.
+
+## Geração de cubos candidatos a partir do fechamento exportado
+
+Exporte a auditoria oficial em XLSX depois de conferir a competência e o corte na planilha. Em ambiente privado com Python e openpyxl, use o checkout que contém a versão publicada como referência. A saída deve ser um diretório novo fora desse checkout. Exemplo de reprodução de outubro:
+
+```sh
+python automacao/conciliar-1746.py /privado/auditoria.xlsx . --gerar /privado/candidato --competencia 2026-10 --corte 2026-11-11
+node automacao/validar-1746.cjs /privado/candidato
+```
+
+A rotina aceita a competência publicada ou a imediatamente seguinte no esquema 2025–2026. Recalcula o mês e o acumulado das abas Dados, usando exclusivamente as linhas com tratamento Incluído. Antes de gravar o candidato, compara os meses congelados com as abas Fechado, recompõe os recortes publicados e interrompe em divergência. A saída contém os dois cubos e seus arquivos de corte marcados como candidatos. A exportação autenticada, a execução de fecharMes, as demais bases derivadas e a publicação continuam como etapas próprias. Registrar o resultado dos validadores e a aprovação antes de incorporar um novo fechamento.

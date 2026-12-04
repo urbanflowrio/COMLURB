@@ -57,6 +57,13 @@
 </div>
 
 <div id="loadAlert"></div>
+<details id="localSources" hidden>
+  <summary>Conferir com CSVs da fonte oficial</summary>
+  <p class="muted">Na planilha oficial, exporte cada aba em CSV. A leitura ocorre neste navegador. Use arquivos da mesma extração.</p>
+  <p><label>Base_Padronizada <input id="localDebt" type="file" accept=".csv,text/csv"></label></p>
+  <p><label>Valores Faturados 2026 <input id="localBilling" type="file" accept=".csv,text/csv"></label></p>
+  <button type="button" id="btnLocal">Conferir arquivos</button>
+</details>
 <div class="source-grid" id="sourceGrid">
   <div class="source-card"><strong>Base_Padronizada</strong><span class="muted">Aguardando leitura</span><small></small></div>
   <div class="source-card"><strong>Valores Faturados 2026</strong><span class="muted">Aguardando leitura</span><small></small></div>
@@ -241,31 +248,76 @@ function renderLiveKpis(){const cards=document.querySelectorAll("#liveKpis .kpi 
 function renderVlpCoverage(rows){const periods=[["2026",r=>r.year===2026],["Anteriores a 2026",r=>r.year<2026]];document.getElementById("vlpCoverage").innerHTML='<table><thead><tr><th>Período</th><th>Linhas válidas</th><th>Com informação</th><th>Sem informação</th><th>Cobertura</th><th>Valor apurado nas linhas disponíveis</th><th>Leitura correta</th></tr></thead><tbody>'+periods.map(([label,fn])=>{const a=rows.filter(fn),ok=a.filter(r=>r.paidProvided),sum=ok.reduce((s,r)=>s+r.paid,0),coverage=a.length?ok.length/a.length:0;return '<tr><td>'+label+'</td><td>'+a.length+'</td><td>'+ok.length+'</td><td>'+(a.length-ok.length)+'</td><td>'+(coverage*100).toFixed(1).replace('.',',')+'%</td><td>'+(ok.length?money(sum):'sem informação disponível')+'</td><td>'+(coverage===1?'cobertura completa':coverage===0?'não apresentar como R$ 0,00':'valor parcial; não representa o total do período')+'</td></tr>'}).join('')+'</tbody></table>';}
 function clearLiveOutputs(){ultimaConciliacao=[];document.querySelectorAll("#liveKpis .kpi b").forEach(x=>x.textContent="N/D");document.querySelectorAll("#sourceGrid .source-card").forEach(x=>{x.querySelector("span").textContent="Fonte indisponível";x.querySelector("small").textContent="Nenhum dado anterior foi reutilizado."});document.getElementById("vlpCoverage").innerHTML='<p class="muted">fonte indisponível</p>';}
 
+let loadSequence=0;
+function beginLoad(action){
+  document.getElementById("status").textContent=action;
+  document.getElementById("loadAlert").textContent="";
+  clearLiveOutputs();
+  renderSemFonte();
+  return ++loadSequence;
+}
+function showLoadError(status,error){
+  document.getElementById("status").textContent=status;
+  document.getElementById("loadAlert").innerHTML='<div class="err">'+esc(error.message)+'</div>';
+  document.getElementById("localSources").hidden=false;
+}
 async function carregar(){
-  const status=document.getElementById("status"),alertBox=document.getElementById("loadAlert");
-  status.textContent="Carregando fontes…";alertBox.innerHTML="";
-  let baseText=null,billedText=null,erro=null;
+  const sequence=beginLoad("Carregando fontes…");
   try{
     const sources=await Promise.all([fetchOfficial(BASE_URL,"Base_Padronizada"),fetchOfficial(BILLED_2026_URL,"Valores Faturados 2026")]);
-    baseText=sources[0].text;billedText=sources[1].text;renderSourceCards(sources);
-  }catch(e){erro=e;}
-
-  if(erro||!baseText||!billedText){
-    status.textContent="Falha ao carregar as fontes.";
-    alertBox.innerHTML=`<div class="err"><b>Não foi possível ler as planilhas neste carregamento.</b><br>Erro: ${esc(erro?erro.message:"resposta vazia")}.<br>
-    Nenhum valor foi inventado. Todas as tabelas abaixo serão marcadas como <span class="tag semfonte">sem fonte</span> até que esta página consiga acessar <code>Base_Padronizada</code> e <code>Valores Faturados 2026</code> a partir do navegador em que ela está aberta (verifique se o link de compartilhamento do Google Sheets ainda está público/"qualquer pessoa com o link").</div>`;
-    clearLiveOutputs();
-    renderSemFonte();
-    return;
+    if(sequence!==loadSequence)return;
+    renderLoaded(sources[0].text,sources[1].text,false);
+    renderSourceCards(sources);
+  }catch(error){
+    if(sequence===loadSequence)showLoadError("Falha ao carregar as fontes.",error);
   }
-
+}
+function localCsv(text,kind){
+  const parsed=Papa.parse(text,{skipEmptyLines:"greedy"});
+  if(parsed.errors.length)throw new Error("CSV inválido. Exporte novamente a aba no Google Planilhas.");
+  const label=value=>String(value??"").trim().toLowerCase();
+  const rows=parsed.data;
+  if(kind==="debt"){
+    const header=rows.findIndex(r=>label(r[0])==="secretaria"&&label(r[1])==="serviço"&&
+      label(r[5])==="ano exercício"&&label(r[12])==="valor líquido pago"&&label(r[13])==="débito líquido");
+    if(header<0)throw new Error("Cabeçalho de Base_Padronizada não encontrado.");
+    return Papa.unparse(rows.slice(header));
+  }
+  if(!rows.some(r=>label(r[0]).endsWith("ano exercício 2026"))||
+     !rows.some(r=>label(r[0])==="serviço"&&label(r[1])==="local"&&
+       ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"].every((m,i)=>label(r[i+2])===m))){
+    throw new Error("Cabeçalho ou exercício de Valores Faturados 2026 inválido.");
+  }
+  return Papa.unparse(rows);
+}
+async function carregarLocal(){
+  const files=["localDebt","localBilling"].map(id=>document.getElementById(id).files[0]);
+  const sequence=beginLoad("Lendo arquivos locais…");
+  try{
+    if(files.some(file=>!file))throw new Error("Selecione os dois arquivos CSV.");
+    const [debt,billing]=await Promise.all(files.map(file=>file.text()));
+    if(sequence!==loadSequence)return;
+    renderLoaded(localCsv(debt,"debt"),localCsv(billing,"billing"),true);
+    const cards=document.querySelectorAll("#sourceGrid .source-card");
+    [debt,billing].forEach((text,i)=>{
+      cards[i].querySelector("span").textContent="Arquivo local";
+      cards[i].querySelector("small").textContent=files[i].name+" · assinatura "+hashText(text);
+    });
+  }catch(error){
+    if(sequence===loadSequence)showLoadError("Arquivos locais não conciliados.",error);
+  }
+}
+function renderLoaded(baseText,billedText,local){
+  const status=document.getElementById("status"),alertBox=document.getElementById("loadAlert");
   const painelDebt=parseDebtRows_PAINEL(baseText);
   const painelBilled=parseBilled2026_PAINEL(billedText);
   const fonteDebt=parseDebtRows_FONTE(baseText);
   const fonteBilled=parseBilled2026_FONTE(billedText);
 
-  alertBox.innerHTML=`<div class="ok">Fontes carregadas: ${painelDebt.length} linhas válidas em Base_Padronizada · ${painelBilled.sourceRows} linhas válidas em Valores Faturados 2026 (${painelBilled.rows.length} competências mensais processadas).</div>`;
-  status.textContent=`Atualizado em ${new Date().toLocaleString("pt-BR")}`;
+  if(local&&(!painelDebt.length||!painelBilled.rows.length))throw new Error("Os arquivos devem conter lançamentos válidos nas duas abas.");
+  alertBox.innerHTML=`<div class="ok">${local?"Conferência local. ":""}Fontes carregadas: ${painelDebt.length} linhas válidas em Base_Padronizada · ${painelBilled.sourceRows} linhas válidas em Valores Faturados 2026 (${painelBilled.rows.length} competências mensais processadas).</div>`;
+  status.textContent=local?"Conferência local · resultados dos arquivos selecionados":
+    `Atualizado em ${new Date().toLocaleString("pt-BR")}`;
 
   renderConciliacao(painelDebt,painelBilled.rows,fonteDebt,fonteBilled.rows);
   renderLiveKpis();
@@ -445,6 +497,7 @@ function renderAPA(painelBilledRows){
 }
 
 document.getElementById("btnReload").addEventListener("click",carregar);
+document.getElementById("btnLocal").addEventListener("click",carregarLocal);
 document.getElementById("btnExport").addEventListener("click",()=>{
   if(!ultimaConciliacao.length){alert("Carregue os dados antes de exportar.");return;}
   const headers=["Periodo","Servico","Secretaria (fonte)","Secretaria (padronizada)","Fat. Bruto - fonte","Fat. Bruto - replica","Valor Liquido Pago","Debito Liquido - fonte","Debito Liquido - replica","Diferenca","Situacao"];

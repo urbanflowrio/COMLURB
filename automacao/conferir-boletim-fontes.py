@@ -5,6 +5,7 @@ import argparse
 import json
 import math
 from collections import defaultdict
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from unicodedata import combining, normalize
 
@@ -130,7 +131,7 @@ def dte_report(snapshot, sheet):
     return compare(checks)
 
 
-def inspect(snapshot_path, sarc_path, dte_path):
+def read_snapshot(snapshot_path):
     raw = snapshot_path.read_text(encoding="utf-8").strip()
     prefix = "window.HUB_MONTHLY_SNAPSHOT="
     if not raw.startswith(prefix):
@@ -138,6 +139,11 @@ def inspect(snapshot_path, sarc_path, dte_path):
     snapshot = json.JSONDecoder().raw_decode(raw.removeprefix(prefix))[0]
     if snapshot["competencia"] != "2026-10":
         raise ValueError("Mapeamento homologável somente para outubro de 2026")
+    return snapshot
+
+
+def inspect(snapshot_path, sarc_path, dte_path):
+    snapshot = read_snapshot(snapshot_path)
     sarc = load_workbook(sarc_path, read_only=True, data_only=True)
     dte = load_workbook(dte_path, read_only=True, data_only=True)
     try:
@@ -153,11 +159,49 @@ def inspect(snapshot_path, sarc_path, dte_path):
         dte.close()
 
 
+def extract_daf(snapshot_path, daf_path):
+    snapshot = read_snapshot(snapshot_path)
+    source = snapshot["historicalSources"]["finance"]
+    year = int(snapshot["competencia"][:4]) - 1
+    workbook = load_workbook(daf_path, read_only=True, data_only=True)
+    try:
+        sheet = workbook[source["sheet"]]
+        title, headings = sheet.iter_rows(max_row=2, max_col=15, values_only=True)
+        if not str(title[0]).endswith(f"Ano Exercício {year}"):
+            raise ValueError("DAF: exercício histórico incompatível")
+        months = tuple("jan fev mar abr mai jun jul ago set out nov dez".split())
+        if headings[2:14] != months:
+            raise ValueError("DAF: cabeçalho dos meses incompatível")
+        row_number = source["row"]
+        row = next(sheet.iter_rows(min_row=row_number, max_row=row_number, max_col=15, values_only=True))
+        if key(row[0]) != "total geral":
+            raise ValueError("DAF: linha histórica de total geral ausente")
+        values = row[2:14]
+        if any(number(value) is None or value < 0 for value in values):
+            raise ValueError("DAF: série histórica incompleta ou inválida")
+        cents = [
+            int((Decimal(str(value)) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+            for value in values
+        ]
+        return {"source": source, "year": year, "monthlyCents": cents}
+    finally:
+        workbook.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("snapshot", "sarc", "dte"):
-        parser.add_argument(name, type=Path)
+    parser.add_argument("snapshot", type=Path)
+    parser.add_argument("sarc", type=Path, nargs="?")
+    parser.add_argument("dte", type=Path, nargs="?")
+    parser.add_argument("--daf", type=Path)
     args = parser.parse_args()
+    if args.daf:
+        if args.sarc or args.dte:
+            parser.error("--daf é uma extração independente")
+        print(json.dumps(extract_daf(args.snapshot, args.daf), ensure_ascii=False))
+        raise SystemExit(0)
+    if not (args.sarc and args.dte):
+        parser.error("informe SARC e DTE ou use --daf")
     result = inspect(args.snapshot, args.sarc, args.dte)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if any(result[name]["divergencias"] or result[name]["pendencias"] for name in ("sarc", "ar", "dte")):

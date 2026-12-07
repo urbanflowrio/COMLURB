@@ -11,3 +11,19 @@ const ref={erros:[],modulos:[],alertas:[]},ch={chamados:{errors:[]},ouvidorias:{
 assert.equal(combine(ref,ch,r).publicacao_autorizada,false);
 assert.equal(combine({...ref,erros:['teste']},ch,r).estado,'reprovado');
 console.log('Consolidação parcial e relatório integrado: controles aprovados');
+
+const {validateCutoff} = require('../automacao/validar-1746.cjs');
+const corteVirada = {
+ competencia_mais_recente: '2026-12', data_corte: '2027-01-04',
+ fechamentos_congelados_ate: '2026-12', situacao_tecnica: 'publicado',
+ referencia_aprovacao: 'Fechamento aprovado'
+};
+assert.doesNotThrow(() => validateCutoff(corteVirada));
+assert.throws(() => validateCutoff({...corteVirada, data_corte: '2027-02-29'}), /data inválida/);
+assert.throws(() => validateCutoff({...corteVirada, data_corte: '2026-11-30'}), /anterior/);
+assert.throws(() => validateCutoff({...corteVirada, fechamentos_congelados_ate: '2026-11'}), /congelamento/);
+assert.throws(() => validateCutoff({...corteVirada, referencia_aprovacao: ''}), /aprovação/);
+assert.doesNotThrow(() => validateCutoff({
+ ...corteVirada, competencia_mais_recente: '2027-01',
+ situacao_tecnica: 'candidato', referencia_aprovacao: ''
+}));

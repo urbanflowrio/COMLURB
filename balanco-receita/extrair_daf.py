@@ -4,24 +4,7 @@ Não autentica, não consulta rede, não publica.
 """
 import argparse,json,re
 from pathlib import Path
-from gerar_candidato_daf import cents, money, build, MONTHS
-ALIASES={
- "H. M. Miguel Couto":"Hospital Municipal Miguel Couto",
- "H.M. Miguel Couto":"Hospital Municipal Miguel Couto",
- "H.M. Lourenço Jorge":"Hospital Municipal Lourenço Jorge",
- "H.M. Lourenço Jorge e Maternidade Leila Diniz":"Hospital Municipal Lourenço Jorge e Maternidade Leila Diniz",
- "H.M. Salgado Filho":"Hospital Municipal Salgado Filho",
- "H.M. Souza Aguiar":"Hospital Municipal Souza Aguiar",
-}
-def unit(v):
-    v=str(v).strip()
-    return ALIASES.get(v,v)
-def text(v):
-    if v is None or str(v).strip()=="": raise ValueError("dimensão obrigatória ausente")
-    return str(v).strip()
-def identifier(v):
-    if isinstance(v,(int,float)) and not isinstance(v,bool): return str(int(v)) if v==int(v) else str(v)
-    return text(v)
+from gerar_candidato_daf import cents, money, build, identifier, text, unit
 def val(v): return money(cents(v))
 def pivot(rows):
     service=None; totals=[]
@@ -64,10 +47,22 @@ def extract(raw):
         if len(r)<6:raise ValueError("Visão Geral incompleta")
         overview.append(dict(servico=service,unidade=u,bruto=val(r[2]),retencoes=val(r[3]),pago=val(r[4]),aPagar=val(r[5])))
     g=grand(raw["visao"]);f=grand(raw["faturados"])
-    if cents(g[2])!=cents(f[14]):raise ValueError("totais gerais divergentes")
+    delta = cents(g[2]) - cents(f[14])
+    ressalva = raw.get("ressalvaTotalPivo")
+    if delta or ressalva is not None:
+        if (not isinstance(ressalva, dict)
+                or type(ressalva.get("centavos")) is not int
+                or ressalva["centavos"] != delta
+                or not isinstance(ressalva.get("justificativa"), str)
+                or not ressalva["justificativa"].strip()):
+            raise ValueError("totais gerais divergentes sem ressalva correspondente")
     for m in range(1,month+1):
         if sum(cents(r["valor"]) for r in details if r["mes"]==m)!=cents(f[m+1]):raise ValueError("total mensal divergente")
-    return dict(competencia=competence,fonte=raw["fonte"],pagamentosFonte=raw["pagamentosFonte"],registros=records,faturamentoDetalhado=details,visaoGeralDetalhada=overview,totaisOficiais=dict(faturamento=val(g[2]),retencoes=val(g[3]),pagos=val(g[4]),aPagar=val(g[5]),estoqueHistorico=val(raw["estoqueHistorico"])))
+    extrato = dict(competencia=competence,fonte=raw["fonte"],pagamentosFonte=raw["pagamentosFonte"],registros=records,faturamentoDetalhado=details,visaoGeralDetalhada=overview,totaisOficiais=dict(faturamento=val(g[2]),retencoes=val(g[3]),pagos=val(g[4]),aPagar=val(g[5]),estoqueHistorico=val(raw["estoqueHistorico"])))
+    if delta:
+        extrato["ressalvaTotalPivo"] = ressalva
+    return extrato
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("matrizes");p.add_argument("--saida",required=True);a=p.parse_args()
     out=Path(a.saida).resolve();root=Path(__file__).resolve().parents[1]

@@ -181,3 +181,10 @@ A regra homologada em outubro foi reaplicada às ouvidorias: 557 linhas na Base 
 Os seis painéis foram abertos no navegador em produção. Conferidos os totais mensais e acumulados visíveis, troca de período nos canais e no Comparativo, mapa de Chamados, drill-down de novembro no Histórico e abertura do detalhamento na Linha do Tempo. Os cartões sem RG exibiram 147,5 → 133,6 e 144,8 → 137,8. Esta inspeção desktop não equivale a testar todas as combinações de filtros ou a uma nova reauditoria integral.
 
 Correção autorizada: a nota da série exploratória agora distingue outubro parcial e ausência de novembro nessa série do fechamento oficial de novembro. Nas tabelas e detalhes, uma categoria só recebe o selo Taxa válida se ambos os anos tiverem denominador positivo; caso contrário, recebe Só volume. Valores e taxas individuais disponíveis permanecem preservados. Nenhuma base, congelado ou revisão foi alterada. Implementação: commit 3700c780c847bb9c061af3bf68a80569baead770. Confirmação da entrega desta alteração deve ser feita na versão publicada.
+
+
+## Reprodução da auditoria de novembro — 07/12/2026
+
+A auditoria oficial foi exportada pela conta COMLURB. O gerador de candidatos reproduziu os dois cubos fora do repositório, com 11 meses fechados e 20 recortes conferidos em cada canal. O validador aprovou 601 verificações de Chamados e 801 de Ouvidorias operacionais. Volumes de novembro e acumulados coincidiram com a publicação. O controle passou a validar o corte e o limite congelado em cada manifesto, além de exigir referência de aprovação para a situação publicada.
+
+O teste de virada aceitou corte em janeiro para dezembro fechado e manifesto candidato de janeiro após congelamento de dezembro. A geração do cubo e as páginas ainda usam o esquema 2025–2026. A validação do manifesto, isoladamente, não homologa o fechamento de janeiro/2027. Para migrar, validar em cópia a troca dos anos das abas, o Apps Script, a assinatura do congelamento, os cubos, as bases derivadas, os seletores e a janela móvel de 13 meses. Preservar separadamente as séries já fechadas.

@@ -16,4 +16,33 @@ class TestExtract(unittest.TestCase):
     def test_total(self):
         f=fixture();f["faturados"][-1][14]=101
         with self.assertRaises(ValueError):extract(f)
+    def test_ressalva_total_geral_exige_valor_exato_e_preserva_totais(self):
+        f = fixture()
+        f["faturados"][-1][14] = 99.96
+        f["ressalvaTotalPivo"] = {"centavos": 3, "justificativa": "Conferência da fonte"}
+        with self.assertRaisesRegex(ValueError, "ressalva"):
+            extract(f)
+        f["ressalvaTotalPivo"]["centavos"] = 4
+        dados, relatorio = build(extract(f))
+        self.assertEqual(dados["resumo"]["faturamento"], 100)
+        self.assertEqual(relatorio["ressalva_total_pivo"]["centavos"], 4)
+        self.assertFalse(relatorio["publicacao_autorizada"])
+        f["faturados"][-1][2] = 99.96
+        with self.assertRaisesRegex(ValueError, "total mensal"):
+            extract(f)
+
+    def test_reproducao_nao_registra_revisao_apenas_por_grafia(self):
+        f = fixture()
+        for aba, coluna in (("base", 2), ("faturados", 1), ("visao", 1)):
+            f[aba][0][coluna] = "H.M. Souza Aguiar"
+        f["base"][0][3] = 123
+        extrato = extract(f)
+        anterior, _ = build(extract(f))
+        anterior["registros"] = [dict(anterior["registros"][0], contrato="123.0", nf="1.0")]
+        for row in (anterior["registros"][0], anterior["faturamentoDetalhado"][0]):
+            row["unidade"] = "H.M. Souza Aguiar"
+        _, relatorio = build(extrato, anterior)
+        self.assertEqual(relatorio["revisoes_faturamento"], [])
+        self.assertEqual(relatorio["movimentacao_estoque"], {"retirados": 0, "incluidos": 0})
+
 if __name__=="__main__":unittest.main()

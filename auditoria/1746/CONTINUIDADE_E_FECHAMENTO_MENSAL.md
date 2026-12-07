@@ -174,3 +174,10 @@ A regra homologada em outubro foi reaplicada às ouvidorias: 557 linhas na Base 
 - [Implantação Pages 47389239663](https://github.com/urbanflowrio/COMLURB/actions/runs/47389239663) do mesmo commit concluída com sucesso nos jobs build, deploy e report-build-status.
 - [Relatório e capturas do navegador](https://github.com/urbanflowrio/COMLURB/actions/runs/47389239032/artifacts/15870285580) disponíveis até 18/12/2026; [controle 1746](https://github.com/urbanflowrio/COMLURB/actions/runs/47389239032/artifacts/15869715040) até 04/03/2027. Os logs mostram tentativas de caminhos alternativos de logo na DAF com 404 seguidas de recuperação 200; não caracterizam falha do 1746.
 - Nova tentativa de acesso aos seis endereços públicos indisponível; a home recuperada é uma captura antiga. Não comprova renderização atual. Mantém-se a inspeção visual em produção como pendência, sem reabrir os números homologados. Não alterar congelados, revisões ou placar por causa dessa limitação.
+
+
+## Inspeção direta e ajustes do Histórico — 07/12/2026
+
+Os seis painéis foram abertos no navegador em produção. Conferidos os totais mensais e acumulados visíveis, troca de período nos canais e no Comparativo, mapa de Chamados, drill-down de novembro no Histórico e abertura do detalhamento na Linha do Tempo. Os cartões sem RG exibiram 147,5 → 133,6 e 144,8 → 137,8. Esta inspeção desktop não equivale a testar todas as combinações de filtros ou a uma nova reauditoria integral.
+
+Correção autorizada: a nota da série exploratória agora distingue outubro parcial e ausência de novembro nessa série do fechamento oficial de novembro. Nas tabelas e detalhes, uma categoria só recebe o selo Taxa válida se ambos os anos tiverem denominador positivo; caso contrário, recebe Só volume. Valores e taxas individuais disponíveis permanecem preservados. Nenhuma base, congelado ou revisão foi alterada. Implementação: commit 3700c780c847bb9c061af3bf68a80569baead770. Confirmação da entrega desta alteração deve ser feita na versão publicada.

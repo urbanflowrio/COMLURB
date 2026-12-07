@@ -27,3 +27,14 @@ assert.doesNotThrow(() => validateCutoff({
  ...corteVirada, competencia_mais_recente: '2027-01',
  situacao_tecnica: 'candidato', referencia_aprovacao: ''
 }));
+
+const {prepareCandidate}=require('../automacao/consolidar-boletim.cjs');
+const candidato=prepareCandidate('2026-11');
+assert.deepEqual(candidato.erros,[]);
+assert.equal(candidato.componentes.financeiro.estado,'pendente');
+assert.equal(candidato.componentes.financeiro.referencia,'2026-10');
+assert.equal(candidato.componentes.pessoas.estado,'pendente');
+assert.equal(candidato.componentes.pessoas.referencia,'2026-12-01');
+assert.deepEqual(candidato.componentes.canais1746.dados,{calls:30819,priorCalls:22724,omb:2757,priorOmb:2656});
+assert.equal(candidato.publicacao_autorizada,false);
+assert.throws(()=>prepareCandidate('2026-13'));

@@ -98,3 +98,5 @@ Executar localmente com pandas, numpy, scipy e openpyxl. Exporte BASE SIPE, List
 
 
 Na reprodução de 07/12/2026, a busca na conta COMLURB encontrou BASE SIPE atualizada em 01/12/2026. O orquestrador e os dois geradores produziram 18.542 vínculos após quatro exclusões, com os totais corporativos iguais aos publicados. A movimentação reproduziu a série de 2018 a 2026, inclusive 741 admissões e 1.685 saídas em 2026. Com as contagens públicas de outubro e a proteção da referência vigente, 11 agrupamentos diferiram no candidato em situação ou família por situação. Nenhuma célula analisada que estava suprimida passou a exibir um número. O candidato requer revisão das supressões antes de eventual substituição dos agregados.
+
+A revisão dos 11 agrupamentos confirmou 14 supressões adicionais (13 em situação e uma em família por situação). Nenhum valor protegido foi revelado. O total corporativo e a série de movimentação permanecem os mesmos. Esta revisão incorpora somente o agregado protegido da mesma fotografia de 01/12/2026.

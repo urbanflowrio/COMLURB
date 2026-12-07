@@ -2103,7 +2103,7 @@ function mainDrivers(x){
     .filter(d=>d.dif!==0&&Math.sign(d.dif)===direction)
     .sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif));
 }
-function shareOfMovement(value,total){return total?Math.abs(value/total):0;}
+
 
 // Pacote de confiabilidade 1 (out/2026): competência e data de corte lidas do
 // data-cutoff.json publicado junto com o cubo. Se o arquivo não carregar, a
@@ -2179,7 +2179,7 @@ function renderLead(x){
       if(detail) detail+=' em relação ao mesmo mês de 2025.';
     }else{
       headline=`De janeiro a ${MES.nome}, o volume chegou a <b>${fmt(x.total2026)} ouvidorias operacionais</b>, ${x.dif>=0?'alta':'redução'} de <b>${pctSigned(x.var)}</b> em relação a 2025.`;
-      if(a)detail=`<b>${prettyTypeLabel(a.nome)}</b> representou ${pct(shareOfMovement(a.dif,x.dif))} da variação acumulada`;
+      if(a)detail=`<b>${prettyTypeLabel(a.nome)}</b> registrou ${signed(a.dif)} ouvidorias no saldo acumulado`;
       if(pulse)detail+=`. No mês mais recente, ${MES.nome} ficou <b>${pctSigned(pulse.var)}</b> em relação a ${MES.anterior}`;
       detail+='.';
     }
@@ -2363,7 +2363,6 @@ function renderStructure(x){
 
 function renderInsights(x){
   const comp=componentsFor(x);if(!comp.length){document.getElementById('insights').innerHTML='';return;}
-  const direction=x.dif>=0?1:-1;
   const vol=[...comp].sort((a,b)=>b.v2026-a.v2026)[0];
   const movement=[...comp].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif))[0];
   const relevant=relevantForRate(comp,x.total2026);
@@ -2376,13 +2375,19 @@ function renderInsights(x){
   const rateTag=rateTop?(rateTop.var>=0?'Maior variação percentual positiva':'Maior variação percentual negativa'):'Variação percentual';
   const rateText=rateTop?`${pctSigned(rateTop.var)} frente a 2025.`:'Sem categoria elegível para destaque.';
   if(!filterType){
-    const drivers=mainDrivers(x),a=drivers[0],b=drivers[1],pulse=monthlyPulse(x);
-    const combined=(a&&b)?shareOfMovement(a.dif+b.dif,x.dif):(a?shareOfMovement(a.dif,x.dif):0);
-    if(period===MES.key){
-      document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Ritmo recente</div><b>${pulse&&Math.abs(pulse.var)<.02?`${MES.Nome} manteve o patamar`:pulse&&pulse.dif>=0?`${MES.Nome} acelerou`:`${MES.Nome} perdeu ritmo`}</b><p>${pulse?`O volume passou de <strong>${fmt(pulse.previous)}</strong> em ${MES.anterior} para <strong>${fmt(pulse.current)}</strong> em ${MES.nome}, variação de <strong>${pctSigned(pulse.var)}</strong>.`:'Comparação mensal indisponível.'}</p></div><div class="insightCard"><div class="tag">Principal contribuição para a variação</div><b>${a?.nome||'Não informado'}</b><p>${a?`Representou <strong>${pct(shareOfMovement(a.dif,x.dif))}</strong> da variação anual de ${MES.nome}, com <strong>${signed(a.dif)}</strong> registros.`:'Sem movimento relevante.'}</p></div><div class="insightCard"><div class="tag">Concentração da variação</div><b>${a?.nome||''}${b?` + ${b.nome}`:''}</b><p>As duas principais contribuições representam <strong>${pct(combined)}</strong> da variação do mês frente a ${MES.nome} de 2025.</p></div>`;
-    }else{
-      document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Resultado acumulado</div><b>${fmt(x.total2026)} registros</b><p>Entre janeiro e ${MES.nome}, as ouvidorias operacionais ficaram <strong>${pctSigned(x.var)}</strong> em relação ao mesmo período de 2025.</p></div><div class="insightCard"><div class="tag">Principal contribuição</div><b>${a?.nome||'Não informado'}</b><p>${a?`Representou <strong>${pct(shareOfMovement(a.dif,x.dif))}</strong> da variação acumulada, com <strong>${signed(a.dif)}</strong> registros.`:'Sem movimento relevante.'}</p></div><div class="insightCard"><div class="tag">Sinal mais recente</div><b>${pulse&&Math.abs(pulse.var)<.02?'Estabilidade em nível elevado':pulse&&pulse.dif>=0?`${MES.Nome} acima de ${MES.anterior}`:`${MES.Nome} abaixo de ${MES.anterior}`}</b><p>${pulse?`O mês mais recente variou <strong>${pctSigned(pulse.var)}</strong>, de ${fmt(pulse.previous)} para ${fmt(pulse.current)} registros.`:'Comparação mensal indisponível.'}</p></div>`;
-    }
+    const pulse=monthlyPulse(x);
+    const changes=[...comp].sort((a,b)=>b.dif-a.dif);
+    const increase=changes[0]?.dif>0?changes[0]:null;
+    const decrease=changes.at(-1)?.dif<0?changes.at(-1):null;
+    const recent=pulse
+      ?`O volume passou de <strong>${fmt(pulse.previous)}</strong> em ${MES.anterior} para <strong>${fmt(pulse.current)}</strong> em ${MES.nome}, variação de <strong>${pctSigned(pulse.var)}</strong>.`
+      :'Comparação mensal indisponível.';
+    const result=period===MES.key?recent:
+      `Entre janeiro e ${MES.nome}, as ouvidorias operacionais ficaram <strong>${pctSigned(x.var)}</strong> em relação ao mesmo período de 2025.`;
+    document.getElementById('insights').innerHTML=
+      `<div class="insightCard"><div class="tag">${period===MES.key?'Comparação mensal':'Resultado acumulado'}</div><b>${fmt(x.total2026)} registros</b><p>${result}</p></div>
+       <div class="insightCard"><div class="tag">Maior aumento em quantidade</div><b>${increase?prettyTypeLabel(increase.nome):'Sem aumento'}</b><p>${increase?`${fmt(increase.dif)} ouvidorias operacionais adicionais frente ao mesmo período de 2025.`:''}</p></div>
+       <div class="insightCard"><div class="tag">Maior redução em quantidade</div><b>${decrease?prettyTypeLabel(decrease.nome):'Sem redução'}</b><p>${decrease?`${fmt(-decrease.dif)} ouvidorias operacionais a menos frente ao mesmo período de 2025.`:''}</p></div>`;
     return;
   }
   if(level()==='tipo'&&vol.part>=.9){
@@ -2401,15 +2406,15 @@ function renderDetailCard(item){const el=document.getElementById('bairroDetail')
 
 function renderAP(x){
   destroyChart('ap');
-  const arr=[...x.ap].sort((a,b)=>a.nome==='SEM AP (AGO)'?1:b.nome==='SEM AP (AGO)'?-1:String(a.nome).localeCompare(String(b.nome)));
+  const arr=[...x.ap].sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
   const c=chartBase();
   document.getElementById('apHint').textContent=period==='acumulado'?`${currentPeriodShort()} • ${contextLabel()} • registros sem AP na fonte atribuídos à AP3, conforme regra do fechamento.`:`${currentPeriodShort()} • ${contextLabel()} • volume do período atual e variação em relação a ${previousPeriodShort()}`;
   document.getElementById('apChartWrap').style.display='block';
   document.getElementById('apEmpty').style.display='none';
   charts.ap=new Chart(document.getElementById('chartAP'),{
     data:{labels:arr.map(d=>d.nome),datasets:[
-      {type:'bar',label:'2025',data:arr.map(d=>d.v2025),backgroundColor:arr.map(d=>d.nome==='SEM AP (AGO)'?'rgba(148,163,184,.42)':'rgba(184,201,222,.30)'),borderColor:arr.map(d=>d.nome==='SEM AP (AGO)'?'#94a3b8':'#b8c9de'),borderWidth:1,borderRadius:7},
-      {type:'bar',label:'2026',data:arr.map(d=>d.v2026),backgroundColor:arr.map(d=>d.nome==='SEM AP (AGO)'?'rgba(100,116,139,.82)':'rgba(75,134,189,.75)'),borderColor:arr.map(d=>d.nome==='SEM AP (AGO)'?'#64748b':'#5b9bd5'),borderWidth:1,borderRadius:7},
+      {type:'bar',label:'2025',data:arr.map(d=>d.v2025),backgroundColor:'rgba(184,201,222,.30)',borderColor:'#b8c9de',borderWidth:1,borderRadius:7},
+      {type:'bar',label:'2026',data:arr.map(d=>d.v2026),backgroundColor:'rgba(75,134,189,.75)',borderColor:'#5b9bd5',borderWidth:1,borderRadius:7},
       {type:'line',label:'Variação %',data:arr.map(d=>d.var==null?null:d.var*100),yAxisID:'y1',borderColor:'#e87535',backgroundColor:'#e87535',tension:.3,pointRadius:4}
     ]},
     plugins:[apValueLabels],

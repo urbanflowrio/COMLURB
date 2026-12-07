@@ -75,6 +75,12 @@ Antes da homologação executiva, arquivar no Drive restrito de auditoria, por m
 
 No 1746, registrar os links da planilha e da fundamentação na aba Fechamento da auditoria da competência. Identificar Chamados e Ouvidorias operacionais, aplicar os critérios homologados e usar o histórico congelado nos meses encerrados. Aplicar o mesmo procedimento aos demais módulos analíticos com as fontes e regras de cada módulo. Manter as evidências e os links internos no Drive restrito.
 
+## Histórico mensal do Boletim Executivo
+
+Após confirmar a publicação da competência, arquivar na pasta restrita do mês uma cópia autônoma do Boletim Executivo 1746 em HTML, com opção de impressão, e a versão em PDF. Identificar ambos pelo ano e mês do boletim, manter o corte visível e conferir texto, números e legibilidade. Em republicações, guardar uma nova versão identificada e preservar a anterior.
+
+Usar `Boletim_Executivo_1746_AAAA-MM.html` e `Boletim_Executivo_1746_AAAA-MM.pdf`. Conferir se os dois arquivos já existem antes de gerar. Registrar os links na aba Fechamento da auditoria mensal.
+
 ## Regras de dados
 
 - Chamados excluem registros com marcação OUV conforme catálogo. Ouvidorias operacionais excluem PCO.

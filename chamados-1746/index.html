@@ -2438,15 +2438,15 @@ function renderDetailCard(item){const el=document.getElementById('bairroDetail')
 
 function renderAP(x){
   destroyChart('ap');
-  const arr=[...x.ap].sort((a,b)=>a.nome==='SEM AP (AGO)'?1:b.nome==='SEM AP (AGO)'?-1:String(a.nome).localeCompare(String(b.nome)));
+  const arr=[...x.ap].sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
   const c=chartBase();
   document.getElementById('apHint').textContent=period==='acumulado'?`${currentPeriodShort()} • ${contextLabel()} • registros sem AP na fonte atribuídos à AP3, conforme regra do fechamento.`:`${currentPeriodShort()} • ${contextLabel()} • volume do período atual e variação em relação a ${previousPeriodShort()}`;
   document.getElementById('apChartWrap').style.display='block';
   document.getElementById('apEmpty').style.display='none';
   charts.ap=new Chart(document.getElementById('chartAP'),{
     data:{labels:arr.map(d=>d.nome),datasets:[
-      {type:'bar',label:'2025',data:arr.map(d=>d.v2025),backgroundColor:arr.map(d=>d.nome==='SEM AP (AGO)'?'rgba(148,163,184,.42)':'rgba(184,201,222,.30)'),borderColor:arr.map(d=>d.nome==='SEM AP (AGO)'?'#94a3b8':'#b8c9de'),borderWidth:1,borderRadius:7},
-      {type:'bar',label:'2026',data:arr.map(d=>d.v2026),backgroundColor:arr.map(d=>d.nome==='SEM AP (AGO)'?'rgba(100,116,139,.82)':'rgba(75,134,189,.75)'),borderColor:arr.map(d=>d.nome==='SEM AP (AGO)'?'#64748b':'#5b9bd5'),borderWidth:1,borderRadius:7},
+      {type:'bar',label:'2025',data:arr.map(d=>d.v2025),backgroundColor:'rgba(184,201,222,.30)',borderColor:'#b8c9de',borderWidth:1,borderRadius:7},
+      {type:'bar',label:'2026',data:arr.map(d=>d.v2026),backgroundColor:'rgba(75,134,189,.75)',borderColor:'#5b9bd5',borderWidth:1,borderRadius:7},
       {type:'line',label:'Variação %',data:arr.map(d=>d.var==null?null:d.var*100),yAxisID:'y1',borderColor:'#e87535',backgroundColor:'#e87535',tension:.3,pointRadius:4}
     ]},
     plugins:[apValueLabels],

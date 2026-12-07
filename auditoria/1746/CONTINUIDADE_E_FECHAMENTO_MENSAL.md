@@ -64,6 +64,17 @@ Atualiza os dois arquivos oficiais de Chamados e Ouvidorias e identifica compet�
 10. Em interrupções, conferir o estado já gravado e retomar sem duplicar. O script v3.1 trata retomada por conteúdo das linhas em A:O, desconsiderando sua ordem. Meses já concluídos não devem ser regravados com uma revisão posterior sem aprovação.
 11. Entregar link da auditoria, resultado dos controles, revisões e limitações. Em ausência de nova extração, nenhuma nova auditoria deve ser criada.
 
+## Sustentação técnica dos insights de cada fechamento
+
+Antes da homologação executiva, arquivar no Drive restrito de auditoria, por módulo, ano e competência:
+
+- Uma planilha de memória de cálculo com uma linha de índice para cada afirmação quantitativa do boletim, dos cartões e dos quadros. Registrar a frase, o período comparado, a fonte oficial, a data de corte, o recorte, o intervalo de comprovação e a situação da validação.
+- Na mesma planilha, guardar a referência à aba e às linhas ou à chave de origem, os volumes dos dois períodos, os denominadores, as fórmulas, os filtros e as exclusões. Incluir as tabelas completas e os rankings quando a frase destacar liderança, concentração, aumento ou redução.
+- Um documento de fundamentação com a evidência, a justificativa, os limites da conclusão e um link direto para o intervalo de cálculo de cada insight.
+- A conciliação entre os valores recontados nas fontes oficiais e os valores do boletim. Registrar diferenças e pendências antes de qualquer alteração editorial e conferir o texto servido após a publicação.
+
+No 1746, registrar os links da planilha e da fundamentação na aba Fechamento da auditoria da competência. Identificar Chamados e Ouvidorias operacionais, aplicar os critérios homologados e usar o histórico congelado nos meses encerrados. Aplicar o mesmo procedimento aos demais módulos analíticos com as fontes e regras de cada módulo. Manter as evidências e os links internos no Drive restrito.
+
 ## Regras de dados
 
 - Chamados excluem registros com marcação OUV conforme catálogo. Ouvidorias operacionais excluem PCO.

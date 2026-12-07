@@ -1,19 +1,22 @@
 # HUB 1746 — continuidade e fechamento mensal
 
-Atualizado em 17/11/2026. Responsável pela decisão de incorporar revisões e pela homologação executiva — Greicy Moreira.
+Atualizado em 07/12/2026. Responsável pela decisão de incorporar revisões e pela homologação executiva — Greicy Moreira.
 
 ## Comece aqui
 
 Este documento registra como continuar o trabalho sem depender do histórico do chat. Antes de atuar, leia este arquivo, a planilha oficial e os arquivos de corte publicados. Confira as versões atuais antes de editar. Execute somente as etapas autorizadas e registre resultados concretos.
+
+Para o próximo mês, use a auditoria oficial de novembro como referência do histórico congelado. Deposite as duas extrações finais da nova competência em base historico, confirme a competência e o corte de cada canal e processe os originais mensais.
 
 ## Arquivos e funções
 
 | Recurso | Endereço | Uso |
 |---|---|---|
 | Bases oficiais | https://drive.google.com/drive/folders/13cmvRlXG2bzzoRQ2qNrzNxZDq4psLbDD | Pasta base historico |
-| Chamados | https://docs.google.com/spreadsheets/d/1JHyp28FigzUrvD9H_EAynap5PgQSrmYQDCOgMtiRkw8/edit | Fonte histórica atualizada pela Greicy |
-| Ouvidorias | https://docs.google.com/spreadsheets/d/1-JdPs02T9grCOQgdUz5522bZvqOAUbD32QIaerjXy0U/edit | Fonte histórica atualizada pela Greicy |
+| Extração mensal de Chamados | `chamados_MM.AA.xlsx` em base historico | Usar a extração da competência. A extração de novembro foi [chamados_11.26.xlsx](https://drive.google.com/file/d/1yYHSsXQc1wKnN6QqQcYdwhyQzdbYO9sx/view), preservada no arquivo histórico |
+| Extração mensal de Ouvidorias | `ouvidorias_MM.AA.xlsx` em base historico | Usar a extração da competência. A extração de novembro foi [ouvidorias_11.26.xlsx](https://drive.google.com/file/d/1JVkalelPasnTMW_kCWPCJvzzvYYw_l-X/view), preservada no arquivo histórico |
 | Auditorias | https://drive.google.com/drive/folders/1al5FkJdvWHEEjZEOYFEtlBa4-m42O-DE | Fechamentos e cópias identificadas |
+| Auditoria oficial novembro | https://docs.google.com/spreadsheets/d/1771EgS293NIugw5nAg6yK-ifEz48bX40U3CzKLL976s/edit | Referência vigente para preparar dezembro. Novembro encerrado e gravado pelo conector do Sheets em 04/12 |
 | Auditoria oficial outubro | https://docs.google.com/spreadsheets/d/1vpL5fEmzyy5c3grf4ZNiDNpDepLYVtTGcPuztwQwt8A/edit | Arquivo correto para consultar outubro. Modelo integrado em 17/11 |
 | Teste Apps Script v3 | https://docs.google.com/spreadsheets/d/16u81q37Nx-yn3UEEwwBykzji14NETN5DHJHQjcemAWo/edit | Contém novembro SIMULADO e revisões sintéticas. Nunca tratar como fonte oficial |
 | Teste anterior | https://docs.google.com/spreadsheets/d/1PHWfjDfmiOa7V7qT_WSUKrhHnz7kn3dIB9Q0p3xo74E/edit | Etapa anterior de validação |
@@ -112,15 +115,17 @@ A migração preservou as bases reais de outubro. A estrutura foi transferida se
 
 ## Pendências e próximo passo
 
+**Dezembro de 2026.** Usar a API do Google Sheets pelo conector para a gravação do fechamento, após receber as extrações finais, validar o candidato e obter a aprovação de publicação. Verificar o estado antes de escrever, registrar a competência uma única vez e conferir depois o congelado, o registro e os totais publicados. A primeira gravação de uma competência nova pelo Apps Script deve ser testada em cópia com dados reais antes de trocar a rota de produção.
+
 | Item | Situação e ação |
 |---|---|
-| Primeiro fechamento real com o novo modelo | Pendente. Quando novembro oficial estiver disponível, validar todo o caminho fonte → classificação → revisão → painel → auditoria → congelamento |
+| Primeiro fechamento real com o novo modelo | Concluído em novembro de 2026 pelo conector do Sheets. A rotina de gravação de uma nova competência pelo Apps Script continua sem validação |
 | Autorização e primeira execução oficial do Apps Script | Pendente. Conferir competência e controles antes de executar e guardar log e tempos |
 | Agendamento no Apps Script | Nenhum acionador confirmado. A tarefa do ChatGPT já faz a verificação diária. Avaliar necessidade antes de criar outra rotina |
 | Data real da extração de Chamados | Não comprovada. Obter registro de extração da COMLURB |
 | Cinco pendências da planilha | Referências de decomposição de outubro sem comprovação como publicação. O cálculo fecha; registrar como pendência de referência, sem convertê-la em aprovação |
-| Conferência visual dos cartões do Histórico | Pendente no navegador. Pelo código e recálculo, jul–ago 2025 → 2026 = 147,5 → 133,6 e setembro = 144,8 → 137,8 por mil, sem Remoção Gratuita |
-| Rótulos antigos nas páginas | Reinspecionar o estado atual. Histórico teve jan–set e corte 05/10, Comparativo teve histórico congelado até não informada, Chamados teve Sem AP (Ago). Corrigir somente os rótulos que ainda estiverem presentes e documentar a mudança |
+| Conferência visual dos cartões do Histórico | Inspeções de desktop e móvel registradas em 07/12/2026, conforme evidências abaixo |
+| Rótulos antigos nas páginas | Tratados nas regularizações de novembro e nas revisões de 07/12. Conferir o texto da competência candidata em cada novo fechamento |
 | Documento antigo RASTREABILIDADE.md | Mantém números anteriores de 05/11. Consultar o aviso de versão e este documento para a referência de 16/11 |
 | Virada 2026 → 2027 | O modelo compara colunas 2025 e 2026 e o script não avança dezembro para janeiro. Adaptar parâmetros, colunas, assinaturas e registros para incluir o ano antes de usar em 2027 |
 | Desempenho | Acompanhar o tempo real das novas competências e as abas de dados que replicam a base |

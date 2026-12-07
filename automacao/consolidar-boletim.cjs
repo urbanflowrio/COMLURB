@@ -190,11 +190,57 @@ function draftEditorial(report, snapshot){
   highlights:['ouvidorias-operacionais','etrs','faturamento']
  };
 }
+function prepareCandidate(competencia, dir=root){
+ const target=normalize(competencia,'mes');
+ const componentes={};
+ const erros=[];
+ function check(id, resolve){
+  try{componentes[id]=resolve();}
+  catch(error){componentes[id]={estado:'revisar',motivo:error.message};erros.push(id);}
+ }
+ check('financeiro',()=>{
+  const data=load(dir,'balanco-receita/inteligencia/data.js','DAF_DATA');
+  const referencia=normalize(data.corte,'mes_pt');
+  return referencia===target
+   ? {estado:'calculado',referencia,dados:finance(data,target)}
+   : {estado:'pendente',referencia,motivo:'Fechamento oficial de outra competência'};
+ });
+ check('canais1746',()=>{
+  const audit=inspect1746(dir);
+  const referencia=audit.chamados.competencia;
+  if(referencia<target||referencia.slice(0,4)!==target.slice(0,4))
+   return {estado:'pendente',referencia,motivo:'Competência ausente nos cubos oficiais'};
+  return {estado:'calculado',referencia:target,dados:citizen(
+   load(dir,'chamados-1746/chamados_cube.js','CHAMADOS_CUBE'),
+   load(dir,'ouvidoria/ouvidoria_cube.js','OUVIDORIA_CUBE'),target,audit)};
+ });
+ check('pessoas',()=>{
+  const data=load(dir,'pessoas/dados-pessoas.js','PESSOAS_DADOS');
+  const referencia=normalize(data.meta.referencia,'data');
+  const motivo=referencia.slice(0,7)===target
+   ?'Conferir data e universo da fotografia para o novo Boletim'
+   :'Fotografia disponível pertence a outra competência';
+  return {estado:'pendente',referencia,motivo};
+ });
+ for(const id of ['sarc','ar','dte','governanca']){
+  componentes[id]={estado:'pendente',motivo:'Conferir fonte e mapeamento oficiais da competência'};
+ }
+ return {competencia:target,estado:erros.length?'revisar':'candidato_parcial',componentes,erros,
+  publicacao_autorizada:false};
+}
+
 if(require.main===module){
  try{
   const {values:options}=parseArgs({options:{
-   'historico-daf':{type:'string'},'historico-daf-xlsx':{type:'string'},'pessoas-historico':{type:'string'},sarc:{type:'string'},dte:{type:'string'},'minuta-editorial':{type:'boolean'}
+   'competencia-candidata':{type:'string'},'historico-daf':{type:'string'},'historico-daf-xlsx':{type:'string'},'pessoas-historico':{type:'string'},sarc:{type:'string'},dte:{type:'string'},'minuta-editorial':{type:'boolean'}
   }});
+  if(options['competencia-candidata']){
+   if(Object.keys(options).length!==1)throw Error('A geração candidata usa somente a competência solicitada');
+   const report=prepareCandidate(options['competencia-candidata']);
+   console.log(JSON.stringify(report,null,2));
+   if(report.erros.length)process.exitCode=1;
+   return;
+  }
   if(Boolean(options.sarc)!==Boolean(options.dte))throw Error('Informe --sarc e --dte juntos');
   if(options['historico-daf']&&options['historico-daf-xlsx'])throw Error('Informe apenas uma fonte histórica da DAF');
   const report=inspect(root,options['historico-daf'],options['pessoas-historico'],options['historico-daf-xlsx']);
@@ -215,4 +261,4 @@ if(require.main===module){
   process.exitCode=1;
  }
 }
-module.exports={finance,citizen,reconcile,inspect,draftEditorial};
+module.exports={finance,citizen,reconcile,inspect,draftEditorial,prepareCandidate};

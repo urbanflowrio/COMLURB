@@ -27,3 +27,12 @@ A proteção obrigatória da branch depende da configuração administrativa do 
 ## Monitoramento e homologação candidata
 
 `node automacao/monitorar-fontes.cjs` reutiliza o cálculo de hash e defasagem do snapshot-core, confere ponteiro e último relatório persistido de AR/DTE. Não cria agendamento nem consulta a fonte ao vivo; ciclos sem mudança podem não gravar relatório. Alerta de 10 dias exige consulta ao Actions. DTE auxiliar não comprova competência do painel de produção. O Boletim agora também confere quatro totais históricos de Pessoas com arquivo independente da data exata, sem usar dezembro para outubro. SARC, AR mensal, DTE de outubro e demais campos de Pessoas ainda exigem evidência da competência. Nenhuma publicação autorizada automaticamente.
+
+
+## Continuidade da etapa 7 em 07/12/2026
+
+O HEAD de referência foi `db69de5`. A reprodução com fontes autenticadas foi registrada nos procedimentos de [Pessoas](../pessoas/README.md), [DAF](../balanco-receita/ROTINA_MENSAL_DAF.md), [1746](../auditoria/1746/CONTINUIDADE_E_FECHAMENTO_MENSAL.md) e [Boletim](../boletim-executivo/METODOLOGIA-E-PADRAO.md). Os candidatos privados são descartáveis e podem ser reproduzidos com as exportações da competência. Para recuperar uma execução, mantenha o fechamento oficial e repita os geradores com as mesmas entradas em novo diretório; se um fechamento publicado exigir retificação, use PR específico com comparação contra o último commit aprovado e evidência da regressão. Preserve o snapshot histórico da competência.
+
+A API de branches do GitHub retornou `protected: false` para `main` no HEAD de referência. Os workflows validam candidatos, mas a exigência administrativa de PR e de checks segue pendente. Nenhuma regra administrativa foi alterada.
+
+O critério institucional versionado confirma seis das sete etapas, ou 85,7% das etapas encerradas. A etapa 7 avançou com os geradores e conciliações, mas ainda exige extração agendada e fechamento integral do 1746, snapshot mensal completo do Boletim, teste real da virada 2026–2027 e controle de publicação obrigatório. As ressalvas de método em AR e Segurança do Trabalho não impedem a continuidade técnica.

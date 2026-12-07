@@ -7,6 +7,32 @@ from pathlib import Path
 from validar_daf import check, read
 MONTHS="janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 SHORT="jan fev mar abr mai jun jul ago set out nov dez".split()
+ALIASES={
+ "H. M. Miguel Couto":"Hospital Municipal Miguel Couto",
+ "H.M. Miguel Couto":"Hospital Municipal Miguel Couto",
+ "H.M. Lourenço Jorge":"Hospital Municipal Lourenço Jorge",
+ "H.M. Lourenço Jorge e Maternidade Leila Diniz":"Hospital Municipal Lourenço Jorge e Maternidade Leila Diniz",
+ "H.M. Salgado Filho":"Hospital Municipal Salgado Filho",
+ "H.M. Souza Aguiar":"Hospital Municipal Souza Aguiar",
+}
+def unit(v):
+    v=str(v).strip()
+    return ALIASES.get(v,v)
+
+def text(value):
+    if value is None or not str(value).strip():
+        raise ValueError("dimensão obrigatória ausente")
+    return str(value).strip()
+
+def identifier(value):
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return str(int(value)) if value == int(value) else str(value)
+    return text(value)
+
+def historical_identifier(value):
+    normalized = identifier(value)
+    return re.sub(r"^(\d+)\.0+$", r"\1", normalized)
+
 def cents(v):
     if isinstance(v,bool) or v is None: raise ValueError("valor monetário ausente")
     d=Decimal(str(v))
@@ -54,6 +80,9 @@ def build(src,previous=None):
         if y>year or (y==year and m>month): raise ValueError("débito com competência futura")
     residual=cents(summary["faturamento"])-cents(summary["retencoes"])-cents(summary["pagos"])-cents(summary["aPagar"])
     warnings=[]
+    ressalva_pivo = src.get("ressalvaTotalPivo")
+    if ressalva_pivo:
+        warnings.append("Total geral da aba de faturamento difere da Visão Geral; revisar ressalva do pivô.")
     if residual: warnings.append("Diferença contábil de R$ %.2f; requer decisão registrada."%money(residual))
     if rounding: warnings.append("Diferenças centesimais por posição requerem revisão.")
     data=dict(corte=MONTHS[month-1]+"/"+str(year),registros=records,faturamentoMensal=[dict(mes=SHORT[m-1],valor=money(monthly[m])) for m in sorted(monthly)],resumo=summary,fonte=src["fonte"],faturamentoDetalhado=details,pagamentosAcumulados=payments,pagamentosFonte=src["pagamentosFonte"])
@@ -65,15 +94,30 @@ def build(src,previous=None):
         if int(oldyear)!=year: raise ValueError("comparação entre exercícios requer migração")
         oldmonth=MONTHS.index(oldname)+1
         if month<oldmonth: raise ValueError("retrocesso de competência")
-        def series(d): return {(key(r),r["mes"]):cents(r["valor"]) for r in d["faturamentoDetalhado"]}
+        def series(data):
+            result = {}
+            for row in data["faturamentoDetalhado"]:
+                position = (row["servico"].strip(), unit(row["unidade"])), row["mes"]
+                if position in result:
+                    raise ValueError("Chave histórica ambígua após normalizar a unidade")
+                result[position] = cents(row["valor"])
+            return result
         a,b=series(previous),series(data)
         changes=[dict(servico=k[0][0],unidade=k[0][1],mes=k[1],anterior_centavos=a.get(k),candidato_centavos=b.get(k)) for k in sorted(set(a)|set(b)) if k[1]<=oldmonth and a.get(k)!=b.get(k)]
         if changes: warnings.append("Revisões de faturamento fechado exigem aprovação.")
-        def signature(r): return tuple(str(r.get(f)) for f in ("secretaria","servico","unidade","contrato","ano","mes","nf","bruto","pago","debito","debitoBruto"))
+        def signature(row):
+            return (
+                row["secretaria"].strip(), row["servico"].strip(), unit(row["unidade"]),
+                historical_identifier(row["contrato"]), int(row["ano"]), row["mes"].lower(),
+                historical_identifier(row["nf"]),
+                *(cents(row[field]) for field in ("bruto", "pago", "debito", "debitoBruto")),
+            )
         old,new=Counter(map(signature,previous["registros"])),Counter(map(signature,records))
         movement={"retirados":sum((old-new).values()),"incluidos":sum((new-old).values())}
     else: movement=None;warnings.append("Comparação histórica não realizada.")
     report.update(residual_centavos=residual,alertas=warnings,revisoes_faturamento=changes,diferencas_posicao=rounding,movimentacao_estoque=movement,publicacao_autorizada=False)
+    if ressalva_pivo:
+        report["ressalva_total_pivo"] = ressalva_pivo
     return data,report
 def main():
     p=argparse.ArgumentParser();p.add_argument("extrato");p.add_argument("--anterior",required=True);p.add_argument("--saida",required=True);a=p.parse_args()

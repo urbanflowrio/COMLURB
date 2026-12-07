@@ -182,6 +182,12 @@ Os seis painéis foram abertos no navegador em produção. Conferidos os totais 
 
 Correção autorizada: a nota da série exploratória agora distingue outubro parcial e ausência de novembro nessa série do fechamento oficial de novembro. Nas tabelas e detalhes, uma categoria só recebe o selo Taxa válida se ambos os anos tiverem denominador positivo; caso contrário, recebe Só volume. Valores e taxas individuais disponíveis permanecem preservados. Nenhuma base, congelado ou revisão foi alterada. Implementação: commit 3700c780c847bb9c061af3bf68a80569baead770. Confirmação da entrega desta alteração deve ser feita na versão publicada.
 
+
+## Reprodução da auditoria de novembro — 07/12/2026
+
+A auditoria oficial foi exportada pela conta COMLURB. O gerador de candidatos reproduziu os dois cubos fora do repositório, com 11 meses fechados e 20 recortes conferidos em cada canal. O validador aprovou 601 verificações de Chamados e 801 de Ouvidorias operacionais. Volumes de novembro e acumulados coincidiram com a publicação. O controle passou a validar o corte e o limite congelado em cada manifesto, além de exigir referência de aprovação para a situação publicada.
+
+O teste de virada aceitou corte em janeiro para dezembro fechado e manifesto candidato de janeiro após congelamento de dezembro. A geração do cubo e as páginas ainda usam o esquema 2025–2026. A validação do manifesto, isoladamente, não homologa o fechamento de janeiro/2027. Para migrar, validar em cópia a troca dos anos das abas, o Apps Script, a assinatura do congelamento, os cubos, as bases derivadas, os seletores e a janela móvel de 13 meses. Preservar separadamente as séries já fechadas.
 ## Tratamento do parecer independente de 07/12/2026
 
 O parecer confirmou os números publicados e classificou a auditoria como aprovada com ressalvas. O registro abaixo incorpora as medidas e limites ao procedimento oficial. Janeiro a outubro permanecem congelados. Novembro mantém o corte de 04/12/2026 e os universos operacionais aprovados.
@@ -202,3 +208,7 @@ O parecer confirmou os números publicados e classificou a auditoria como aprova
 ### Procedimento adicional de conferência
 
 Execute `python automacao/auditar-originais-1746.py auditoria.xlsx chamados.xlsx ouvidorias.xlsx` fora da área pública com exportações autenticadas. O programa compara a extração aos recortes congelados, exclui OUV de Chamados e PCO de Ouvidorias, aplica AP3 no recorte autorizado, emite os movimentos de novembro e recalcula a decomposição a partir dos serviços do congelado. Execute também a conciliação de cubos, o teste do Histórico, os testes funcionais e registre commit, URL, data, dispositivo e verificações efetivamente feitas em produção. Depois de gerar um novo agregado para o Histórico, aplique `node automacao/preparar-historico-1746.cjs agregado.js saida.js` e confira as competências e a matriz antes da publicação.
+
+### Complemento à homologação de novembro
+
+O commit 8e82fa4 teve os seis painéis verificados em desktop e em Chromium móvel a 390 × 844. A versão 3.1 de `fecharMes`, verificada no projeto vinculado, foi executada duas vezes na cópia isolada em 07/12. Primeiro reconheceu novembro fechado e avançou o parâmetro da cópia para dezembro. Depois registrou “Já fechado: não gravar nada”. A conferência da cópia confirmou um único fechamento de novembro, os quatro totais congelados e o registro de revisões no intervalo verificado. A evidência consta na aba Aprovação do histórico da auditoria oficial. A abertura de um novo fechamento e a virada de exercício ficam para janeiro, quando dezembro será processado.

@@ -1,6 +1,16 @@
 # Continuidade da homologação do HUB COMLURB
 Registro de transferência para ChatGPT Work | 01/12/2026
 
+## Para retomar a homologação institucional em 08/12/2026
+
+A homologação operacional geral foi encerrada em 02/12/2026. O trabalho restante é comprovar o fechamento institucional da próxima competência e consolidar a autonomia operacional.
+
+1. Para o fechamento de novembro de 2026, localizar todas as fontes oficiais disponíveis de DAF, SARC, Acordo de Resultados, DTE e Governança. Registrar fonte, data de corte ou referência e resultado da conciliação por módulo. Incorporar somente os dados confirmados da competência. Quando faltar uma fonte ou o período estiver divergente, registrar a lacuna e continuar os demais componentes. Preservar acumulados oficiais e guardar a fotografia de Pessoas com sua data própria, confirmando qual referência cabe no Boletim.
+2. Consolidar o Boletim e a Home de novembro após conferir as fontes. Submeter os textos e resultados à revisão e à aprovação previstas e confirmar desktop e celular na versão publicada. O 1746 de novembro está encerrado e entra como referência homologada.
+3. Preparar e testar em cópia a virada 2026–2027, incluindo seletores, comparativos, acumulados e preservação da série de 2026.
+4. Formalizar o responsável por cada fonte e verificar a exigência de revisão e testes na branch de produção.
+5. Manter as ressalvas de método do Acordo de Resultados e da Segurança do Trabalho em paralelo. Empregar os resultados oficiais publicados e registrar os pontos que ainda exigem evidência.
+
 ## Objetivo e escopo
 Homologar visualmente e funcionalmente as páginas publicadas em https://urbanflowrio.github.io/COMLURB/ usando navegador, comparando desktop e celular, capturando antes/depois, verificando console, gráficos, rótulos, filtros, abas, pop-ups, mapas, navegação e consistência dos resultados. Corrigir somente divergências do escopo aprovado, com commits por módulo e nova verificação após publicação.
 

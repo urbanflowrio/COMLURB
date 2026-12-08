@@ -101,7 +101,7 @@
       const indicador = clean(row && row.Indicador);
       if (!indicador) return;
       const chave = norm(indicador);
-      if (INDICADORES_AR.has(chave)) return;
+      if (INDICADORES_AR.has(chave) || chave === norm('Taxa de Gravidade de Acidentes')) return;
       const cadastrado = registro.get(chave);
       const eixo = normalizarEixo(eixoDaLinha(row)) || (cadastrado && cadastrado.eixo) || eixoPorPalavras(indicador);
       if (!catalogo.has(chave)) catalogo.set(chave, { indicador, eixo });

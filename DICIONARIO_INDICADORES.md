@@ -148,7 +148,7 @@ Fonte: SARC geral, COMLURB consolidado. [Conciliação de 02/12](AUDITORIA_SARC_
 | SARC-006 | Acidente de Trabalho – Típico | Resultado oficial linha 262 | registros | Mensal; acumulado coincide com soma | Menor conforme fonte | Governança, Boletim | Não inferir taxa |
 | SARC-007 | Acidente de Trabalho – Trajeto | Resultado oficial linha 465 | registros | Mensal; acumulado coincide com soma | Menor conforme fonte | Governança | Não somar com taxa |
 | SARC-008 | Taxa de Frequência de Acidentes | Resultado oficial linha 466 | % (cadastro SARC) | Mensal e acumulado oficial | Menor conforme fonte | Governança | Unidade e fórmula precisam confirmação |
-| SARC-009 | Taxa de Gravidade de Acidentes | Resultado oficial linha 469 | Num. (cadastro SARC) | Mensal e acumulado oficial | Menor conforme fonte | Governança | Acumulado zero com meses positivos; apuração a esclarecer |
+| SARC-009 | Taxa de Gravidade de Acidentes | Resultado oficial linha 469 | Num. (cadastro SARC) | Mensal e acumulado oficial | Menor conforme fonte | Oculto no painel de Governança | Indicador sem acompanhamento. Fórmula em branco até definição oficial; valor da fonte preservado |
 
 ## Pendências de auditoria e ampliação
 

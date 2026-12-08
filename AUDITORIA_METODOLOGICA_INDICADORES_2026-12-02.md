@@ -68,7 +68,7 @@ Periodicidade dos resultados SARC: mensal; AR segue periodicidade cadastrada aba
 | Absenteísmo gerenciável | % / mensal | Exibir T261; hipótese razão de horas de ausência gerenciável | Lista de causas gerenciáveis, horas e denominador | Método observado, não homologado |
 | Acidentes típicos e de trajeto | Num. / mensal | Exibir T262/T465 | Eventos elegíveis, CAT, data, duplicidades e classificação | Soma observada; origem a confirmar |
 | Frequência de acidentes | % cadastrada / mensal | Exibir T466; hipótese eventos × fator / horas de exposição | Eventos com/sem afastamento, horas-homem, fator, unidade | Unidade e fórmula não comprovadas |
-| Gravidade de acidentes | Num. / mensal | Exibir T469 com ressalva documental; hipótese dias perdidos/debitados × fator / horas de exposição | Dias perdidos/debitados, horas-homem, fator, motivo do zero | Inconsistência prioritária; não substituir |
+| Gravidade de acidentes | Num. / mensal |  |  | T469 preservado como está no SARC. Indicador sem acompanhamento e oculto no painel de Governança, conforme decisão de 08/12/2026. |
 | Afastados | Num. / mensal | Exibir T471 | População, referência mensal, classificação SIPE/SARC | Média observada; não somar pessoas |
 | Treinamentos NR | Num. / mensal | Exibir T478 | Eventos, participações ou pessoas únicas; NR, data | Conferir soma; conceito pendente |
 | Grandes geradores / segregação | Num. / mensal | Usar mês para leitura cadastral; T1320/T1321 não reinterpretar | Estoque inicial, entradas, baixas, população e vínculo segregação | Diferença Jan-Out pode indicar variação, não presumir |
@@ -83,7 +83,7 @@ AR_2026 M2/M3/M5/M10:M13 usa SUMIFS/AVERAGEIFS sobre geral!T:T (acumulados já i
 ## Encaminhamentos
 
 1. Solicitar memória de cálculo de E02/E04/E06/C01/C02 com séries N/D mensais, dados brutos, regra anual, revisões e zeros; responsável funcional e corte.
-2. Solicitar esclarecimento formal T469, unidade de frequência/gravidade, fator e horas de exposição, dias perdidos/debitados, eventos elegíveis. Não tratar zero como ausência de acidente.
+2. Para a taxa de frequência, confirmar unidade, fator, horas de exposição e eventos elegíveis. A fórmula de gravidade fica em branco e o indicador permanece oculto até definição oficial.
 3. Confirmar semântica de T1320/T1321, T519 (4,3 nesta leitura, divergente de 4,2 no registro histórico de mapeamento), e janeiro zero da arrecadação pública. Não retificar histórico.
 4. Confirmar universo, SLA e coorte 1746; preservar fontes especializadas.
 5. Revisar controles de disponibilidade E03/E06/P01 e nomenclatura histórica “meta perdida” mediante aprovação; não alterar planilha agora.

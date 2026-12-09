@@ -45,6 +45,60 @@ canvas{width:100%!important;height:100%!important}
 /* Padrões 11.1–11.7 | 01/12/2026 */
 .kpi{min-height:128px;border-radius:12px;padding:16px;box-shadow:none}.kpi:before{height:2px}.kpi .label{font-size:12px;font-weight:600;letter-spacing:normal;text-transform:none}.kpi strong{font-size:clamp(23px,2.2vw,32px);font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0 6px;white-space:normal;overflow:visible}.kpi.hero strong{font-size:clamp(30px,3vw,42px);line-height:1.1}.metricRow .pos{font-weight:650}.metricRow b{font-variant-numeric:tabular-nums}.metricRow{margin:9px 0}
 </style>
+<style>
+#ipl-boletim {
+&{--be-ink:#f7f9ff;--be-soft:#c8d8eb;--be-mute:#8ba4bf;--be-rule:#294866;--be-rule2:rgba(41,72,102,.55);--be-up:#e8ae6d;--be-down:#84d8ad;--be-alert:#efa4a1;--be-accent:#8ec5f3}
+.be{width:100%;min-width:0;padding:22px 2px 6px;color:var(--be-ink)}
+.be-label{display:flex;align-items:center;gap:14px;margin:0 0 22px;color:var(--be-accent);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.be-label:after{content:"";flex:1;height:1px;background:var(--be-rule2)}
+.be-section{margin-top:64px}
+.be-section:first-of-type{margin-top:6px}
+.be-headline{margin:0;max-width:1480px;font-size:clamp(27px,3vw,46px);line-height:1.2;font-weight:700;letter-spacing:-.03em;color:var(--be-soft)}
+.be-headline strong{color:var(--be-ink);font-weight:800}
+.be-figures{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);margin-top:40px;border:1px solid var(--be-rule);border-radius:18px;background:#0a1b31;overflow:hidden}
+.be-fig{min-width:0;padding:26px 30px 24px;border-right:1px solid var(--be-rule)}
+.be-fig:last-child{border-right:0;background:rgba(6,17,31,.45)}
+.be-fig-name{font-size:13px;font-weight:700;color:var(--be-soft)}
+.be-fig-value{margin:6px 0 4px;font-size:clamp(34px,3.3vw,52px);line-height:1.1;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.be-fig-change{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+.be-fig-base{margin-top:10px;font-size:12px;color:var(--be-mute)}
+.be-reading{margin:0;max-width:720px;font-size:clamp(18px,1.45vw,22px);line-height:1.5;color:var(--be-ink);font-weight:500}
+.be-bridge{margin:36px 0 0;padding-top:20px;border-top:1px solid var(--be-rule2);font-size:16px;line-height:1.6;color:var(--be-soft)}
+.be-bridge strong{color:var(--be-ink);font-weight:700}
+.be-where-lead{margin:0 0 16px;width:100%;font-size:clamp(16px,1.1vw,19px);line-height:1.5;color:var(--be-ink);font-weight:500;text-wrap:pretty}
+.be-where-lead + .be-where-lead{margin-bottom:24px;color:var(--be-soft)}
+.be-places{border-top:1px solid var(--be-rule)}
+.be-place{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:start;padding:24px 0;border-bottom:1px solid var(--be-rule)}
+.be-place-name{font-size:20px;font-weight:800;line-height:1.2}
+.be-m small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--be-mute);margin-bottom:6px}
+.be-m span{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.be-m em{display:block;margin-top:3px;font-style:normal;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+.be-place p{margin:0;font-size:13px;line-height:1.65;color:var(--be-soft)}
+.be-place p+p{margin-top:8px;color:var(--be-mute)}
+.be-place p strong{color:var(--be-ink)}
+  margin: 0 0 26px;
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid var(--be-rule);
+  border-radius: 16px;
+  background: #061525;
+  & .be-section { margin-top: 32px }
+  & .be-section:first-of-type { margin-top: 12px }
+  & .be-headline { font-size: clamp(22px, 3vw, 36px) }
+  & .be-figures { margin-top: 24px }
+  & .be-fig-change.alert, & .be-m .alert { color: var(--be-alert) }
+  & .be-place { gap: 14px }
+  & .be-m span { white-space: normal }
+  @media (max-width: 780px) {
+    & .be-figures, & .be-place { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    & .be-fig:last-child { grid-column: 1 / -1; border-top: 1px solid var(--be-rule) }
+  }
+  @media (max-width: 480px) {
+    & .be-figures { grid-template-columns: minmax(0, 1fr) }
+    & .be-fig { border-right: 0; border-bottom: 1px solid var(--be-rule); padding: 16px }
+    & .be-fig:last-child { border: 0 }
+  }
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -64,6 +118,45 @@ canvas{width:100%!important;height:100%!important}
 <div id="contextBar" class="contextBar" aria-live="polite"></div>
 <div id="status" class="status">Carregando bases territoriais…</div>
 <section id="page-executivo" class="page active">
+<section id="ipl-boletim" aria-labelledby="ipl-boletim-titulo">
+  <h2 id="ipl-boletim-titulo">Leitura executiva de outubro de 2026</h2>
+  <p class="be-fig-base">COMLURB · Outubro comparado a setembro de 2026</p>
+<section class="be-section" aria-labelledby="ipl-resultado">
+<h2 class="be-label" id="ipl-resultado">Resultado</h2>
+<p class="be-headline"><strong>O IPL da COMLURB caiu 3,8 p.p. em outubro, de 87,1% para 83,3%.</strong> O acumulado de janeiro a outubro ficou 3,3 p.p. acima da meta anual.</p>
+<div class="be-figures">
+<div class="be-fig"><div class="be-fig-name">IPL em outubro</div><div class="be-fig-value">83,3%</div><div class="be-fig-change alert">−3,8 p.p.</div><div class="be-fig-base">Setembro de 2026 · 87,1%</div></div>
+<div class="be-fig"><div class="be-fig-name">IPL acumulado</div><div class="be-fig-value">83,3%</div><div class="be-fig-base">Janeiro a outubro · Meta anual de 80,0%</div></div>
+<div class="be-fig"><div class="be-fig-name">Desvio padrão entre gerências</div><div class="be-fig-value">4,3</div><div class="be-fig-base">Janeiro a outubro · Limite anual de 5,9</div></div>
+</div>
+</section>
+<section class="be-section" aria-labelledby="ipl-explica">
+<h2 class="be-label" id="ipl-explica">O que explica</h2>
+<p class="be-reading"><strong>A queda alcançou 26 das 32 gerências e as cinco superintendências.</strong> O desvio padrão mensal entre gerências subiu de 4,1 para 5,4.</p>
+</section>
+<section class="be-section" aria-labelledby="ipl-onde">
+<h2 class="be-label" id="ipl-onde">Onde ocorreu</h2>
+<p class="be-where-lead"><strong>Norte e Barra tiveram as maiores quedas entre as superintendências, de 5,9 e 5,6 p.p., respectivamente.</strong> Entre as gerências, a maior queda foi na BG16J, da Barra.</p>
+<div class="be-places">
+<article class="be-place"><div class="be-place-name">BG16J</div><div class="be-m"><small>SETEMBRO → OUTUBRO</small><span>90,3% → 75,4%</span></div><div class="be-m"><small>VARIAÇÃO</small><em class="alert">−14,9 p.p.</em></div><p>Maior queda mensal entre as gerências.</p></article>
+<article class="be-place"><div class="be-place-name">CG08T</div><div class="be-m"><small>SETEMBRO → OUTUBRO</small><span>82,6% → 72,6%</span></div><div class="be-m"><small>VARIAÇÃO</small><em class="alert">−10,0 p.p.</em></div><p>Menor nota entre as gerências em outubro.</p></article>
+<article class="be-place"><div class="be-place-name">NG25F</div><div class="be-m"><small>ACUMULADO</small><span>75,9%</span></div><div class="be-m"><small>META DA GERÊNCIA</small><span>76,5%</span></div><p>Única gerência abaixo da própria meta no acumulado.</p></article>
+</div>
+<div class="be-bridge">
+<h3 class="be-label">Por bairro</h3>
+<p class="be-where-lead"><strong>Setembro e outubro de 2026 · comparação pendente.</strong> A base de avaliações por trecho consultada na preparação deste boletim vai até agosto de 2026.</p>
+<p class="be-mute">A comparação mostrará a nota média em cada mês, a variação em pontos percentuais e o número de trechos avaliados nos dois meses.</p>
+</div>
+</section>
+
+</section>
+  <div class="panel" style="margin-bottom: 16px">
+    <div class="panelHead clean"><div>
+      <h2>Não conformidade por gerência</h2>
+      <div class="hint">Percentual de logradouros avaliados com pelo menos um item não conforme. Cada código de logradouro conta uma vez por gerência no recorte dos filtros.</div>
+    </div></div>
+    <div class="body" id="nonconformityByManagement" aria-live="polite"></div>
+  </div>
   <div class="executiveCore">
     <div class="panel resultHero"><div class="panelHead clean"><div><h2>Resultado oficial SARC</h2><div class="hint" id="officialHeroHint">Resultado oficial da unidade selecionada</div></div></div><div class="body" id="officialHero"></div></div>
     <div class="panel concentration"><div class="panelHead clean"><div><h2>Concentração das não conformidades</h2><div class="hint">Participação dos principais bairros nos trechos com ocorrência abaixo da referência territorial</div></div></div><div class="body" id="concentrationPanel"></div></div>
@@ -347,7 +440,61 @@ function officialScore(){return valorOficialEntry(entradaOficialAtual())}
 function officialGerRank(){return SARC_DATA.ger.filter(e=>normaliza(e.dir)==='DLU'&&(!$('fSup').value||normaliza(e.sup)===normaliza($('fSup').value))&&(!$('fGer').value||normaliza(e.ger)===normaliza($('fGer').value))).map(e=>({k:e.ger,entry:e,media:valorOficialEntry(e),meta:metaOficialEntry(e)})).filter(x=>x.media!==null)}
 function serieOficial(){const entry=entradaOficialAtual();if(!entry)return[];const mSel=mesSarcAtual();const limite=mSel?MESES_SARC.indexOf(mSel):MESES_SARC.length-1;return MESES_SARC.map((m,i)=>{if(i>limite)return null;const v=entry.notas[m];return v===undefined?null:{mes:m,media:v}}).filter(Boolean)}
 function itemDominante(){const itens={};FILTERED.forEach(r=>r.itensNok.forEach(i=>{itens[i]=(itens[i]||0)+1}));return Object.entries(itens).map(([item,n])=>({item:itemLabel(item),key:item,n})).sort((a,b)=>b.n-a.n)[0]||null}
-function render(){apply();renderContextBar();renderOfficialHero();renderConcentration();renderDesempenhoTerritorial();renderTrend();renderFactors();renderRanks();if(document.getElementById('page-territorial').classList.contains('active')) renderMap()}
+function calculateManagementNonconformity(rows) {
+  const byManagement = new Map();
+  let excluded = 0;
+  for (const row of rows) {
+    const management = String(row.ger ?? '').trim().toUpperCase();
+    const code = String(row.codigoLogradouro ?? '').trim().toUpperCase();
+    if (!management || !code || /^(?:-|N\/?A|N\/D|SEM V[IÍ]NCULO|NÃO INFORMAD[AO])$/i.test(management) || /^(?:-|N\/?A|N\/D)$/i.test(code)) {
+      excluded++;
+      continue;
+    }
+    if (!byManagement.has(management)) byManagement.set(management, new Map());
+    const streets = byManagement.get(management);
+    streets.set(code, Boolean(streets.get(code) || row.itensNok.length));
+  }
+  const rates = Array.from(byManagement, ([management, streets]) => {
+    const nonconforming = Array.from(streets.values()).filter(Boolean).length;
+    return { management, total: streets.size, nonconforming, rate: 100 * nonconforming / streets.size };
+  });
+  rates.sort((a, b) => b.rate - a.rate || b.total - a.total || a.management.localeCompare(b.management, 'pt-BR'));
+  return { rates, excluded };
+}
+
+function renderManagementNonconformity() {
+  const container = $('nonconformityByManagement');
+  const { rates, excluded } = calculateManagementNonconformity(FILTERED);
+  container.replaceChildren();
+  const months = [...new Set(FILTERED.map(row => row.mes).filter(Boolean))].sort();
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = months.length ? 'Competências com avaliações no recorte: ' + months.join(', ') + '.' : 'Sem avaliações no recorte.';
+  if (excluded) note.textContent += ' Avaliações sem código de logradouro ou gerência identificada: ' + excluded.toLocaleString('pt-BR') + '.';
+  container.append(note);
+  if (!rates.length) return;
+
+  const table = document.createElement('table');
+  table.setAttribute('aria-label', 'Percentual de não conformidade por gerência');
+  table.style.width = '100%';
+  const headings = table.createTHead().insertRow();
+  for (const label of ['Gerência', 'Com não conformidade', 'Avaliados', '% não conforme']) {
+    const heading = document.createElement('th');
+    heading.scope = 'col';
+    heading.textContent = label;
+    headings.append(heading);
+  }
+  const body = table.createTBody();
+  for (const rate of rates) {
+    const row = body.insertRow();
+    for (const value of [rate.management, fmt(rate.nonconforming, 0), fmt(rate.total, 0), fmt(rate.rate) + '%']) {
+      row.insertCell().textContent = value;
+    }
+  }
+  container.append(table);
+}
+
+function render(){apply();renderManagementNonconformity();renderContextBar();renderOfficialHero();renderConcentration();renderDesempenhoTerritorial();renderTrend();renderFactors();renderRanks();if(document.getElementById('page-territorial').classList.contains('active')) renderMap()}
 
 function contextoOficial(){return mesSarcAtual()?`Resultado de ${$('fMes').value}`:'Acumulado oficial SARC'}
 function renderContextBar(){const mes=$('fMes').value;const entry=entradaOficialAtual();const nivel=$('fGer').value?'Gerência':$('fSup').value?'Superintendência':'Diretoria';const territorio=mes||'todas as competências disponíveis';const warn=SARC_WARNINGS.length?`<span class="sourceTag warn" title="Valores fora da faixa 0–100 ou gerências sem correspondência entre SARC e camada territorial"><b>Validação SARC:</b> ${SARC_WARNINGS.length} alerta(s) de dado(s)</span>`:'';$('contextBar').innerHTML=`<span class="sourceTag"><b>SARC oficial:</b> ${entry?entryName(entry):'N/D'} · ${mes?'mês '+mes:'campo Acumulado'}</span><span class="sourceTag calc"><b>Diagnóstico territorial:</b> ${territorio} · ponderação A/B/C 90/6/4 · referência ${META}%</span><span><b>Nível oficial:</b> ${nivel}</span><span><b>Avaliações no recorte:</b> ${FILTERED.length.toLocaleString('pt-BR')}</span>${warn}`}

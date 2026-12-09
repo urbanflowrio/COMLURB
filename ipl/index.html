@@ -150,6 +150,13 @@ canvas{width:100%!important;height:100%!important}
 </section>
 
 </section>
+  <div class="panel" style="margin-bottom: 16px">
+    <div class="panelHead clean"><div>
+      <h2>Não conformidade por gerência</h2>
+      <div class="hint">Percentual de logradouros avaliados com pelo menos um item não conforme. Cada código de logradouro conta uma vez por gerência no recorte dos filtros.</div>
+    </div></div>
+    <div class="body" id="nonconformityByManagement" aria-live="polite"></div>
+  </div>
   <div class="executiveCore">
     <div class="panel resultHero"><div class="panelHead clean"><div><h2>Resultado oficial SARC</h2><div class="hint" id="officialHeroHint">Resultado oficial da unidade selecionada</div></div></div><div class="body" id="officialHero"></div></div>
     <div class="panel concentration"><div class="panelHead clean"><div><h2>Concentração das não conformidades</h2><div class="hint">Participação dos principais bairros nos trechos com ocorrência abaixo da referência territorial</div></div></div><div class="body" id="concentrationPanel"></div></div>
@@ -433,7 +440,61 @@ function officialScore(){return valorOficialEntry(entradaOficialAtual())}
 function officialGerRank(){return SARC_DATA.ger.filter(e=>normaliza(e.dir)==='DLU'&&(!$('fSup').value||normaliza(e.sup)===normaliza($('fSup').value))&&(!$('fGer').value||normaliza(e.ger)===normaliza($('fGer').value))).map(e=>({k:e.ger,entry:e,media:valorOficialEntry(e),meta:metaOficialEntry(e)})).filter(x=>x.media!==null)}
 function serieOficial(){const entry=entradaOficialAtual();if(!entry)return[];const mSel=mesSarcAtual();const limite=mSel?MESES_SARC.indexOf(mSel):MESES_SARC.length-1;return MESES_SARC.map((m,i)=>{if(i>limite)return null;const v=entry.notas[m];return v===undefined?null:{mes:m,media:v}}).filter(Boolean)}
 function itemDominante(){const itens={};FILTERED.forEach(r=>r.itensNok.forEach(i=>{itens[i]=(itens[i]||0)+1}));return Object.entries(itens).map(([item,n])=>({item:itemLabel(item),key:item,n})).sort((a,b)=>b.n-a.n)[0]||null}
-function render(){apply();renderContextBar();renderOfficialHero();renderConcentration();renderDesempenhoTerritorial();renderTrend();renderFactors();renderRanks();if(document.getElementById('page-territorial').classList.contains('active')) renderMap()}
+function calculateManagementNonconformity(rows) {
+  const byManagement = new Map();
+  let excluded = 0;
+  for (const row of rows) {
+    const management = String(row.ger ?? '').trim().toUpperCase();
+    const code = String(row.codigoLogradouro ?? '').trim().toUpperCase();
+    if (!management || !code || /^(?:-|N\/?A|N\/D|SEM V[IÍ]NCULO|NÃO INFORMAD[AO])$/i.test(management) || /^(?:-|N\/?A|N\/D)$/i.test(code)) {
+      excluded++;
+      continue;
+    }
+    if (!byManagement.has(management)) byManagement.set(management, new Map());
+    const streets = byManagement.get(management);
+    streets.set(code, Boolean(streets.get(code) || row.itensNok.length));
+  }
+  const rates = Array.from(byManagement, ([management, streets]) => {
+    const nonconforming = Array.from(streets.values()).filter(Boolean).length;
+    return { management, total: streets.size, nonconforming, rate: 100 * nonconforming / streets.size };
+  });
+  rates.sort((a, b) => b.rate - a.rate || b.total - a.total || a.management.localeCompare(b.management, 'pt-BR'));
+  return { rates, excluded };
+}
+
+function renderManagementNonconformity() {
+  const container = $('nonconformityByManagement');
+  const { rates, excluded } = calculateManagementNonconformity(FILTERED);
+  container.replaceChildren();
+  const months = [...new Set(FILTERED.map(row => row.mes).filter(Boolean))].sort();
+  const note = document.createElement('p');
+  note.className = 'hint';
+  note.textContent = months.length ? 'Competências com avaliações no recorte: ' + months.join(', ') + '.' : 'Sem avaliações no recorte.';
+  if (excluded) note.textContent += ' Avaliações sem código de logradouro ou gerência identificada: ' + excluded.toLocaleString('pt-BR') + '.';
+  container.append(note);
+  if (!rates.length) return;
+
+  const table = document.createElement('table');
+  table.setAttribute('aria-label', 'Percentual de não conformidade por gerência');
+  table.style.width = '100%';
+  const headings = table.createTHead().insertRow();
+  for (const label of ['Gerência', 'Com não conformidade', 'Avaliados', '% não conforme']) {
+    const heading = document.createElement('th');
+    heading.scope = 'col';
+    heading.textContent = label;
+    headings.append(heading);
+  }
+  const body = table.createTBody();
+  for (const rate of rates) {
+    const row = body.insertRow();
+    for (const value of [rate.management, fmt(rate.nonconforming, 0), fmt(rate.total, 0), fmt(rate.rate) + '%']) {
+      row.insertCell().textContent = value;
+    }
+  }
+  container.append(table);
+}
+
+function render(){apply();renderManagementNonconformity();renderContextBar();renderOfficialHero();renderConcentration();renderDesempenhoTerritorial();renderTrend();renderFactors();renderRanks();if(document.getElementById('page-territorial').classList.contains('active')) renderMap()}
 
 function contextoOficial(){return mesSarcAtual()?`Resultado de ${$('fMes').value}`:'Acumulado oficial SARC'}
 function renderContextBar(){const mes=$('fMes').value;const entry=entradaOficialAtual();const nivel=$('fGer').value?'Gerência':$('fSup').value?'Superintendência':'Diretoria';const territorio=mes||'todas as competências disponíveis';const warn=SARC_WARNINGS.length?`<span class="sourceTag warn" title="Valores fora da faixa 0–100 ou gerências sem correspondência entre SARC e camada territorial"><b>Validação SARC:</b> ${SARC_WARNINGS.length} alerta(s) de dado(s)</span>`:'';$('contextBar').innerHTML=`<span class="sourceTag"><b>SARC oficial:</b> ${entry?entryName(entry):'N/D'} · ${mes?'mês '+mes:'campo Acumulado'}</span><span class="sourceTag calc"><b>Diagnóstico territorial:</b> ${territorio} · ponderação A/B/C 90/6/4 · referência ${META}%</span><span><b>Nível oficial:</b> ${nivel}</span><span><b>Avaliações no recorte:</b> ${FILTERED.length.toLocaleString('pt-BR')}</span>${warn}`}

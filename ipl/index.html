@@ -183,7 +183,7 @@ canvas{width:100%!important;height:100%!important}
 @media(max-width:530px){.ipl-item-controls{grid-template-columns:1fr}.ipl-drill-row{gap:5px;font-size:12px;grid-template-columns:68px minmax(0,1fr) 94px}}
 </style>
 <style>
-#ipl-executive-boletim .page{min-height:500px;background:#091827;border-radius:14px;padding:clamp(15px,3.7vw,34px);color:#f4f8ff;font:15px/1.5 Inter,system-ui,sans-serif}
+#ipl-executive-boletim .ipl-boletim-surface{min-height:500px;background:#091827;border-radius:14px;padding:clamp(15px,3.7vw,34px);color:#f4f8ff;font:15px/1.5 Inter,system-ui,sans-serif}
 #ipl-executive-boletim *{box-sizing:border-box}
 #ipl-executive-boletim h1,#ipl-executive-boletim h2,#ipl-executive-boletim h3,#ipl-executive-boletim p{margin:0}
 #ipl-executive-boletim header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding-bottom:11px;border-bottom:1px solid #2b4660;color:#acc8e2;font-size:13px}
@@ -215,8 +215,8 @@ canvas{width:100%!important;height:100%!important}
 #ipl-executive-boletim .axis div{display:flex;justify-content:space-between}
 #ipl-executive-boletim details{margin-top:10px;border-top:1px solid #2b4660;padding:6px 0}
 #ipl-executive-boletim summary{color:#afd6f5;padding:5px 0}
-@media(max-width:680px){#ipl-executive-boletim .page{min-height:740px}#ipl-executive-boletim .dual{grid-template-columns:1fr;gap:12px}#ipl-executive-boletim .dual article+article{border-left:0;border-top:1px solid #2b4660;padding:12px 0 0}}
-#ipl-executive-boletim .page{min-height:0;margin-bottom:16px}
+@media(max-width:680px){#ipl-executive-boletim .ipl-boletim-surface{min-height:740px}#ipl-executive-boletim .dual{grid-template-columns:1fr;gap:12px}#ipl-executive-boletim .dual article+article{border-left:0;border-top:1px solid #2b4660;padding:12px 0 0}}
+#ipl-executive-boletim .ipl-boletim-surface{min-height:0;margin-bottom:16px}
 #ipl-executive-boletim .ipl-boletim-note{margin-top:14px;padding-top:10px;border-top:1px solid #2b4660;color:#b8cde1}
 #ipl-executive-boletim .ipl-boletim-method p{color:#b8cde1}
 </style>
@@ -240,7 +240,7 @@ canvas{width:100%!important;height:100%!important}
 <div id="status" class="status">Carregando dados do IPL…</div>
 <section id="page-executivo" class="page active">
 <section id="ipl-executive-boletim" aria-label="Boletim executivo do IPL">
-<div class="page"><p class="period">Avaliações de novembro comparadas a outubro de 2026</p>
+<div class="ipl-boletim-surface"><p class="period">Avaliações de novembro comparadas a outubro de 2026</p>
 <h2 class="executive-opening">IPL acumulado de 83,3%. Em novembro, fezes tiveram a maior queda na frequência e coleta domiciliar, a maior alta ponderada.</h2>
 <div class="official"><strong>83,3%</strong><span>IPL oficial acumulado · Janeiro a outubro</span><small>Meta anual de 80,0% · Nota oficial de novembro pendente</small></div>
 <p class="legend"><span><i class="oct"></i>Outubro</span><span><i class="nov"></i>Novembro</span></p><div class="dual"><article><h3>Ocorrências de fezes</h3><p class="muted">Maior redução na cidade</p><div class="chart" role="group" aria-label="Ocorrências de fezes de outubro para novembro de 2026"><div class="row"><b class="level0">COMLURB</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:47%;--w:4%"></i><i class="dot oct" style="--l:51%"></i><i class="dot nov" style="--l:47%"></i></div><div class="val">51,0% → 47,0%<small class="good">−4,0 p.p.</small></div></div><div class="row"><b class="level1">Barra</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:32%;--w:11%"></i><i class="dot oct" style="--l:43%"></i><i class="dot nov" style="--l:32%"></i></div><div class="val">43,0% → 32,0%<small class="good">−11,0 p.p.</small></div></div><div class="row"><b class="level2">BG24R</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:20%;--w:15%"></i><i class="dot oct" style="--l:35%"></i><i class="dot nov" style="--l:20%"></i></div><div class="val">35,0% → 20,0%<small class="good">−15,0 p.p.</small></div></div><div class="row axis" aria-hidden="true"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div></div></article><article><h3>Coleta domiciliar</h3><p class="muted">Maior alta ponderada no IPL</p><div class="chart" role="group" aria-label="Coleta domiciliar de outubro para novembro de 2026"><div class="row"><b class="level0">COMLURB</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:12%;--w:2%"></i><i class="dot oct" style="--l:12%"></i><i class="dot nov" style="--l:14%"></i></div><div class="val">12,0% → 14,0%<small class="bad">+2,0 p.p.</small></div></div><div class="row"><b class="level1">Oeste</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:8%;--w:6%"></i><i class="dot oct" style="--l:8%"></i><i class="dot nov" style="--l:14%"></i></div><div class="val">8,0% → 14,0%<small class="bad">+6,0 p.p.</small></div></div><div class="row"><b class="level2">OG18G</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:9%;--w:13%"></i><i class="dot oct" style="--l:9%"></i><i class="dot nov" style="--l:22%"></i></div><div class="val">9,0% → 22,0%<small class="bad">+13,0 p.p.</small></div></div><div class="row axis" aria-hidden="true"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div></div></article></div>

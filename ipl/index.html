@@ -252,9 +252,14 @@ canvas{width:100%!important;height:100%!important}
 .ipl-modal-chart-info{justify-content:space-between;font-size:13px}
 #ipl-modal-acc{font-weight:750}
 .ipl-modal-canvas{position:relative;height:clamp(202px,37vh,320px);margin:8px 0}
-.ipl-modal-chart details{margin-top:8px;color:#c0d9ef}
-#ipl-modal-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
-#ipl-modal-values dd{margin:0;font-weight:650}
+</style>
+<style>
+.ipl-factor-bars{margin:0;padding:0;list-style:none}
+.ipl-factor-bars li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) 74px;align-items:center;gap:14px;padding:11px 0;border-top:1px solid #29415a}
+.ipl-factor-bars small{display:block;color:#abc4dc;margin-top:2px}
+.ipl-factor-bars .ipl-track i{background:#81acd3}
+.ipl-factor-bars li:first-child .ipl-track i{background:#e6a77d}
+@media(max-width:600px){.ipl-factor-bars li{grid-template-columns:minmax(0,1fr) 62px;gap:6px}.ipl-factor-bars .ipl-track{grid-row:2;grid-column:1/-1}.ipl-factor-bars .ipl-bar-value{grid-row:1;grid-column:2}}
 </style>
 </head>
 <body>
@@ -316,7 +321,6 @@ canvas{width:100%!important;height:100%!important}
       <div class="ipl-modal-chart-info"><span id="ipl-modal-acc"></span><span id="ipl-modal-reference"></span></div>
       <div class="ipl-modal-canvas"><canvas id="trendChart" role="img" aria-label="Evolução mensal do IPL"></canvas></div>
       <p>Resultados mensais de janeiro a outubro de 2026. Nota oficial de novembro pendente.</p>
-      <details><summary>Valores mensais</summary><dl id="ipl-modal-values"></dl></details>
     </section>
   </div>
 </dialog>
@@ -342,8 +346,8 @@ canvas{width:100%!important;height:100%!important}
   </section>
 
   <section class="ipl-secondary">
-    <h3 class="ipl-detail-title">Não conformidade ponderada pelo peso do item</h3>
-    <div class="panel"><div class="panelHead clean"><div><div class="hint">COMLURB · Aba GERAL do Relatório Analítico. Ordenação pela frequência de não conformidade multiplicada pelo peso-base do item. O produto indica relevância ponderada.</div></div></div><div class="body" id="factorsPanel"></div></div>
+    <h3 class="ipl-detail-title">Itens com maior não conformidade ponderada</h3>
+    <div class="panel"><div class="panelHead clean"><div><div class="hint">COMLURB · Frequência de não conformidade × peso-base de cada item.</div></div></div><div class="body" id="factorsPanel"></div></div>
   </section>
   </div>
 </section>
@@ -704,17 +708,26 @@ function renderReportFactors(month) {
   header.className = 'ipl-chart-header';
   header.textContent = iplItemMonths[month] + ' de 2026 · COMLURB';
   const list = document.createElement('ul');
-  list.className = 'ipl-bars';
+  list.className = 'ipl-factor-bars';
+  const max = items[0]?.index || 1;
   for (const item of items) {
     const row = document.createElement('li');
+    const text = document.createElement('div');
     const label = document.createElement('strong');
     label.textContent = item.label;
-    const formula = document.createElement('span');
-    formula.textContent = fmt(item.frequency * 100) + '% de não conformidade × ' + fmt(item.weight * 100) + '% de peso-base';
+    const formula = document.createElement('small');
+    formula.textContent = fmt(item.frequency * 100) + '% × ' + fmt(item.weight * 100) + '% de peso-base';
+    text.append(label,formula);
+    const track = document.createElement('span');
+    track.className = 'ipl-track';
+    track.setAttribute('aria-hidden','true');
+    const bar = document.createElement('i');
+    bar.style.width = (100 * item.index / max) + '%';
+    track.append(bar);
     const index = document.createElement('strong');
     index.className = 'ipl-bar-value';
-    index.textContent = fmt(item.index) + ' pontos ponderados';
-    row.append(label,formula,index);
+    index.textContent = fmt(item.index) + ' pts';
+    row.append(text,track,index);
     list.append(row);
   }
   $('factorsPanel').replaceChildren(header,list);
@@ -778,18 +791,9 @@ function renderIplOfficialModal(index) {
   $('ipl-modal-chart-title').textContent = metric.name;
   $('ipl-modal-acc').textContent = displayValue(metric.acc) + ' · Acumulado oficial';
   $('ipl-modal-reference').textContent = reference + ' de ' + displayValue(metric.target);
-  $('ipl-modal-values').replaceChildren(...iplOfficialMonths.map((month,i) => {
-    const row = document.createElement('div');
-    const term = document.createElement('dt');
-    const value = document.createElement('dd');
-    term.textContent = month;
-    value.textContent = displayValue(metric.values[i]);
-    row.append(term,value);
-    return row;
-  }));
   if (trendChart) trendChart.destroy();
   const canvas = $('trendChart');
-  canvas.setAttribute('aria-label', metric.name + ' de janeiro a outubro de 2026');
+  canvas.setAttribute('aria-label', metric.name + ' de janeiro a outubro de 2026. ' + iplOfficialMonths.map((month,i) => month + ': ' + displayValue(metric.values[i])).join('; '));
   const range = [...metric.values,metric.target];
   const step = index ? 0.5 : 1;
   trendChart = new Chart(canvas, {

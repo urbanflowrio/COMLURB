@@ -106,25 +106,41 @@ canvas{width:100%!important;height:100%!important}
 .management-quality th { color: #aac4df; font-size: 12px; }
 .management-quality td:nth-child(4) { font-weight: 750; }
 </style>
-<style>
-#ipl-sintese{margin-bottom:16px;background:#071625;color:#f2f7fc;padding:clamp(16px,4vw,36px);border-radius:14px;font:15px/1.5 Inter,system-ui,sans-serif}
-#ipl-sintese *{box-sizing:border-box}
-#ipl-sintese h1,#ipl-sintese h2,#ipl-sintese p{margin:0}
-#ipl-sintese header{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid #2d4760;color:#aac9e5}
-#ipl-sintese .sintese-titulo{font-size:clamp(24px,4vw,38px);line-height:1.14;margin:17px 0 8px;letter-spacing:-.035em}
-#ipl-sintese .sub,#ipl-sintese small{color:#afc4da}
-#ipl-sintese .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0;border-block:1px solid #2d4760}
-#ipl-sintese article{padding:15px 14px 15px 0}
-#ipl-sintese article+article{border-left:1px solid #2d4760;padding-left:16px}
-#ipl-sintese h2{color:#a5d4fa;font-size:13px;font-weight:700}
-#ipl-sintese .value{font-size:clamp(26px,4.5vw,46px);font-weight:750;line-height:1.2;letter-spacing:-.04em}
-#ipl-sintese .notes{display:grid;gap:8px}
-#ipl-sintese details{margin-top:13px;border-top:1px solid #2d4760;padding-top:9px}
-#ipl-sintese summary{color:#a5d4fa;padding:3px 0}
-#ipl-sintese details p{margin:7px 0}
-@media(max-width:480px){#ipl-sintese .split{grid-template-columns:1fr}#ipl-sintese article+article{border-left:0;border-top:1px solid #2d4760;padding-left:0}}
-</style>
+
 <style>.ipl-item-controls{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:10px;margin-bottom:12px}.ipl-item-controls select{width:100%}@media(max-width:720px){.ipl-item-controls{grid-template-columns:1fr}}</style>
+<style>
+#ipl-foco{box-sizing:border-box;background:#071625;color:#eff6ff;padding:clamp(15px,4vw,36px);border-radius:14px;font:15px/1.4 Inter,system-ui,sans-serif}
+#ipl-foco *{box-sizing:border-box}
+#ipl-foco h1,#ipl-foco h2,#ipl-foco p{margin:0}
+#ipl-foco header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;border-bottom:1px solid #294761;padding-bottom:13px;color:#acd2f4}
+#ipl-foco .official{display:flex;flex-wrap:wrap;align-items:center;gap:9px 16px;padding:10px 0;border-bottom:1px solid #294761;color:#c3d9ed}
+#ipl-foco .official strong{color:#fff;font-size:25px}
+#ipl-foco .focus-title{font-size:clamp(23px,4vw,38px);line-height:1.13;letter-spacing:-.035em;margin:19px 0 4px}
+#ipl-foco .period,#ipl-foco small{color:#a9c2db}
+#ipl-foco figure{margin:16px 0 0}
+#ipl-foco .legend{display:flex;gap:15px;flex-wrap:wrap;margin:0 0 8px;color:#c5d9ee;font-size:13px}
+#ipl-foco .legend span{display:inline-flex;align-items:center;gap:6px}
+#ipl-foco .legend i,#ipl-foco .point{width:10px;height:10px;border-radius:50%;display:inline-block}
+#ipl-foco .oct{background:#10263b;border:2px solid #b5c9db}
+#ipl-foco .nov{background:#ffb484}
+#ipl-foco .line,#ipl-foco .axis{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,3fr) minmax(125px,1.25fr);align-items:center;gap:12px}
+#ipl-foco .line{min-height:53px;border-top:1px solid #253e56}
+#ipl-foco .line b small{display:block;font-weight:400}
+#ipl-foco .track{position:relative;height:27px;background:repeating-linear-gradient(to right,#29445c 0px,#29445c 1px,transparent 1px,transparent 25%);border-right:1px solid #29445c}
+#ipl-foco .segment{position:absolute;left:var(--from);width:var(--span);top:12px;height:3px;background:#7294b3}
+#ipl-foco .point{position:absolute;top:13px;transform:translate(-50%,-50%);left:var(--pos)}
+#ipl-foco .value{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ipl-foco .value small{display:block}
+#ipl-foco .value .up{color:#ffb484}
+#ipl-foco .ticks{display:flex;justify-content:space-between;color:#adc4db;font-size:12px}
+#ipl-foco details{margin-top:17px;border-top:1px solid #294761;padding-top:9px}
+#ipl-foco summary{color:#a9d1f5;padding:5px 0}
+#ipl-foco details p{margin-top:5px}
+@media(max-width:530px){#ipl-foco .line,#ipl-foco .axis{grid-template-columns:minmax(75px,1fr) minmax(0,1.25fr) minmax(105px,1fr);gap:6px}#ipl-foco .value{font-size:12px}#ipl-foco .ticks{font-size:11px}#ipl-foco .ticks span:nth-child(2n){display:none}}
+#ipl-foco{margin-bottom:16px}
+#ipl-foco .strategic-exception{margin-top:16px;padding-top:12px;border-top:1px solid #294761;color:#c3d9ed}
+.ipl-secondary{margin:12px 0}.ipl-secondary summary{padding:9px 0;font-weight:700;color:#b5d9f8}
+</style>
 </head>
 <body>
 <div class="app">
@@ -144,32 +160,30 @@ canvas{width:100%!important;height:100%!important}
 <div id="contextBar" class="contextBar" aria-live="polite"></div>
 <div id="status" class="status">Carregando bases territoriais…</div>
 <section id="page-executivo" class="page active">
-<section id="ipl-sintese">
-<p class="sub">Fechamento oficial · Outubro de 2026</p>
-<h2 class="sintese-titulo">IPL da cidade segue acima da meta. A diferença entre gerências aumentou em outubro.</h2>
-<p class="sub">Outubro caiu 3,8 p.p. frente a setembro, o melhor mês do ano até então. A nota ficou 0,5 p.p. acima da média de janeiro a agosto.</p>
-<div class="split">
-<article><h2>Meta da cidade</h2><p class="value">83,3%</p><p>Acumulado até outubro · Meta anual de 80,0%</p></article>
-<article><h2>Desvio padrão entre gerências</h2><p class="value">4,1 → 5,4</p><p>Setembro → outubro</p><small>Acumulado até outubro: 4,3 · Limite anual: 5,9</small></article>
-</div>
-<div class="notes">
-<p><b>26 das 32 gerências</b> recuaram de setembro para outubro. Quatro ficaram abaixo da própria meta no mês.</p>
-<p><b>NG25F</b> foi a única abaixo da própria meta no acumulado: 75,9% ante 76,5%.</p>
-</div>
-<details><summary>Não conformidade por item · Outubro e novembro de 2026</summary>
-<p><b>Lixo branco:</b> na COMLURB, o percentual caiu de 42,0% para 41,0%. No Centro, subiu de 53,0% para 58,0%. Na CG12I, passou de 48,0% para 75,0%.</p>
-<p><b>Coleta domiciliar:</b> de 12,0% para 14,0% na COMLURB e de 8,0% para 14,0% no Oeste. Capina ficou em 49,0% na COMLURB.</p>
-<p><small>Percentuais do Relatório Analítico do IPL. O recorte por item, superintendência e gerência está em Detalhamento dos indicadores.</small></p>
-</details>
-<details><summary>Evidências das avaliações de campo</summary>
-<p><b>Setembro a outubro.</b> Nos mesmos 303 trechos, a nota média passou de 89,6% para 87,2%. Lixo branco e o grupo de entulho, inservíveis, material de obra e pneus responderam por 66,3% da perda líquida na amostra. A contribuição média caiu 1,1 ponto em lixo branco, 0,6 ponto no grupo de entulho e 0,4 ponto em perfurocortantes e resíduos biológicos.</p>
-<p><b>Outubro a novembro.</b> Dos 516 trechos avaliados nos dois meses, 112 ficaram abaixo de 80% em ambos. A nota oficial de novembro ainda estava pendente no fechamento.</p>
-</details>
+<section id="ipl-foco">
+
+<div class="official"><strong>83,3%</strong><span>IPL oficial acumulado · Janeiro a outubro de 2026</span><small>Meta anual de 80,0%</small><small>3,3 p.p. acima da meta</small></div>
+<h2 class="focus-title">Lixo branco recuou na cidade e aumentou no Centro</h2>
+<p class="period">Logradouros com não conformidade por lixo branco · Outubro e novembro de 2026</p>
+<figure aria-label="Comparação do percentual de não conformidade por lixo branco entre outubro e novembro">
+<div class="legend"><span><i class="oct" aria-hidden="true"></i>Outubro</span><span><i class="nov" aria-hidden="true"></i>Novembro</span></div>
+<div class="line"><b>COMLURB</b><div class="track" aria-hidden="true"><span class="segment" style="--from:41%;--span:1%"></span><i class="point oct" style="--pos:42%"></i><i class="point nov" style="--pos:41%"></i></div><div class="value">42,0% → 41,0%<small>−1,0 p.p.</small></div></div>
+<div class="line"><b>Centro</b><div class="track" aria-hidden="true"><span class="segment" style="--from:53%;--span:5%"></span><i class="point oct" style="--pos:53%"></i><i class="point nov" style="--pos:58%"></i></div><div class="value">53,0% → 58,0%<small class="up">+5,0 p.p.</small></div></div>
+<div class="line"><b>CG10R</b><div class="track" aria-hidden="true"><span class="segment" style="--from:65%;--span:10%"></span><i class="point oct" style="--pos:65%"></i><i class="point nov" style="--pos:75%"></i></div><div class="value">65,0% → 75,0%<small class="up">+10,0 p.p.</small></div></div>
+<div class="line"><b>CG12I</b><div class="track" aria-hidden="true"><span class="segment" style="--from:48%;--span:27%"></span><i class="point oct" style="--pos:48%"></i><i class="point nov" style="--pos:75%"></i></div><div class="value">48,0% → 75,0%<small class="up">+27,0 p.p.</small></div></div>
+<div class="axis" aria-hidden="true"><span></span><div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div>
+</figure>
+<p class="strategic-exception"><strong>NG25F</strong> · Única gerência abaixo da própria meta no acumulado até outubro: <b>75,9%</b> ante <b>76,5%</b>.</p>
+<details><summary>Evidência do impacto na nota</summary><p>Nos mesmos 303 trechos avaliados em setembro e outubro, lixo branco foi o item com a maior redução na pontuação média: <b>1,1 ponto</b>.</p></details>
 </section>
 <details class="panel" id="ipl-detalhamento">
   <summary style="padding:16px;font-weight:700">Detalhamento dos indicadores</summary>
   <div class="body">
     <div id="ipl-boletim">
+<details><summary>Evidências das avaliações de campo</summary>
+<p><b>Setembro a outubro.</b> Nos mesmos 303 trechos, a nota média passou de 89,6% para 87,2%. Lixo branco e o grupo de entulho, inservíveis, material de obra e pneus responderam por 66,3% da perda líquida na amostra. A contribuição média caiu 1,1 ponto em lixo branco, 0,6 ponto no grupo de entulho e 0,4 ponto em perfurocortantes e resíduos biológicos.</p>
+<p><b>Outubro a novembro.</b> Dos 516 trechos avaliados nos dois meses, 112 ficaram abaixo de 80% em ambos. A nota oficial de novembro ainda estava pendente no fechamento.</p>
+</details>
 <section class="be-section" aria-labelledby="ipl-gerencias">
     <h3 class="be-label" id="ipl-gerencias">Destaques por gerência</h3>
     <div class="be-places">
@@ -204,17 +218,14 @@ canvas{width:100%!important;height:100%!important}
     </div>
   </section>
 
-  <div class="executiveCore">
-    <div class="panel resultHero"><div class="panelHead clean"><div><h2>Resultado oficial SARC</h2><div class="hint" id="officialHeroHint">Resultado oficial da unidade selecionada</div></div></div><div class="body" id="officialHero"></div></div>
-    <div class="panel concentration"><div class="panelHead clean"><div><h2>Concentração dos trechos abaixo de 80%</h2><div class="hint">Participação dos três bairros no total de trechos com pelo menos uma avaliação abaixo de 80%</div></div></div><div class="body" id="concentrationPanel"></div></div>
-  </div>
-  <div class="executiveMid">
-    <div class="panel"><div class="panelHead clean"><div><h2>Desempenho por gerência</h2><div class="hint">Valores oficiais por gerência; Ago/26 reconciliado com Nota Histórico IPL</div></div></div><div class="body"><div class="split"><div><div class="splitTitle green">Maiores resultados no período</div><div id="bestGers"></div></div><div><div class="splitTitle red">Gerências abaixo da meta</div><div id="attentionGers"></div></div></div></div></div>
-  </div>
-  <div class="trendGrid">
-    <div class="panel trendPanel"><div class="panelHead clean"><div><h2>Evolução oficial SARC</h2><div class="hint">Série oficial da unidade selecionada · Ago/26 reconciliado com Nota Histórico IPL · eixo ajustado ao recorte</div></div></div><div class="chartBox compact"><canvas id="trendChart" aria-label="Evolução mensal do IPL oficial SARC"></canvas></div><div class="trendFoot compact" id="trendFoot"></div></div>
-    <div class="panel"><div class="panelHead clean"><div><h2>Principais fatores de perda</h2><div class="hint">Impacto médio estimado dos componentes sobre a nota territorial calculada pelo HUB</div></div></div><div class="body" id="factorsPanel"></div></div>
-  </div>
+  <details id="ipl-serie" class="ipl-secondary">
+    <summary>Evolução oficial do IPL</summary>
+    <div class="panel trendPanel"><div class="panelHead clean"><div><div class="hint">Série oficial da unidade selecionada · Ago/26 reconciliado com Nota Histórico IPL · eixo ajustado ao recorte</div></div></div><div class="chartBox compact"><canvas id="trendChart" aria-label="Evolução mensal do IPL oficial SARC"></canvas></div><div class="trendFoot compact" id="trendFoot"></div></div>
+  </details>
+  <details class="ipl-secondary">
+    <summary>Principais fatores de perda</summary>
+    <div class="panel"><div class="panelHead clean"><div><div class="hint">Impacto médio estimado dos componentes sobre a nota territorial calculada pelo HUB</div></div></div><div class="body" id="factorsPanel"></div></div>
+  </details>
   </div>
 </details>
 </section>
@@ -543,70 +554,18 @@ function initItemReport() {
 }
 initItemReport();
 
-$('ipl-detalhamento').addEventListener('toggle', () => {
-  if ($('ipl-detalhamento').open && trendChart) trendChart.resize();
-});
-function render(){apply();renderContextBar();renderOfficialHero();renderConcentration();renderDesempenhoTerritorial();renderTrend();renderFactors();renderRanks();if(document.getElementById('page-territorial').classList.contains('active')) renderMap()}
+for (const id of ['ipl-detalhamento', 'ipl-serie']) {
+  $(id).addEventListener('toggle', () => {
+    if ($('ipl-detalhamento').open && $('ipl-serie').open && trendChart) trendChart.resize();
+  });
+}
+function render(){apply();renderContextBar();renderTrend();renderFactors();renderRanks();if(document.getElementById('page-territorial').classList.contains('active')) renderMap()}
 
 function contextoOficial(){return mesSarcAtual()?`Resultado de ${$('fMes').value}`:'Acumulado oficial SARC'}
 function renderContextBar(){const mes=$('fMes').value;const entry=entradaOficialAtual();const nivel=$('fGer').value?'Gerência':$('fSup').value?'Superintendência':'Diretoria';const territorio=mes||'todas as competências disponíveis';const warn=SARC_WARNINGS.length?`<span class="sourceTag warn" title="Valores fora da faixa 0–100 ou gerências sem correspondência entre SARC e camada territorial"><b>Validação SARC:</b> ${SARC_WARNINGS.length} alerta(s) de dado(s)</span>`:'';$('contextBar').innerHTML=`<span class="sourceTag"><b>SARC oficial:</b> ${entry?entryName(entry):'N/D'} · ${mes?'mês '+mes:'campo Acumulado'}</span><span class="sourceTag calc"><b>Diagnóstico territorial:</b> ${territorio} · ponderação A/B/C 90/6/4 · referência ${META}%</span><span><b>Nível oficial:</b> ${nivel}</span><span><b>Avaliações no recorte:</b> ${FILTERED.length.toLocaleString('pt-BR')}</span>${warn}`}
-function renderOfficialHero(){
-  const entry=entradaOficialAtual(),score=officialScore(),meta=metaOficialEntry(entry),serie=serieOficial();
-  const unidade=entry?`Resultado oficial: ${entryName(entry)}.`:'Resultado oficial indisponível para a unidade selecionada.';
-  $('officialHeroHint').textContent=`${unidade} A referência de agosto de 2026 é conciliada com a Nota Histórico IPL quando há divergência.`;
-  const last=serie[serie.length-1],prev=serie.length>=2?serie[serie.length-2]:null,first=serie[0];
-  const deltaPrev=(last&&prev)?last.media-prev.media:null;
-  const deltaMeta=(score!==null&&meta!==null)?score-meta:null;
-  const deltaPeriodo=(last&&first)?last.media-first.media:null;
-  const situ=meta===null?'Meta não cadastrada na SARC':(deltaMeta!==null?(deltaMeta>=0?'Meta atendida':'Abaixo da meta'):'Sem leitura');
-  const situClass=meta===null?'':( deltaMeta>=0?'good':'bad');
-  $('officialHero').innerHTML=`<div class="officialScore"><div><div class="bigScore">${score!==null?fmt(score)+'%':'N/D'}</div><div class="scoreMeta"><span class="miniChip">Meta oficial ${meta!==null?fmt(meta)+'%':'N/D'}</span><span class="miniChip ${situClass}">${situ}</span><span class="miniChip">${contextoOficial()}</span></div></div><div class="scoreDetails"><div class="scoreBox"><span>Variação mensal</span><b class="${deltaPrev>=0?'good':'bad'}">${deltaPrev!==null?(deltaPrev>=0?'+':'')+fmt(deltaPrev)+' p.p.':'N/D'}</b><small>${prev?prev.mes+' → '+last.mes:''}</small></div><div class="scoreBox"><span>Distância da meta</span><b class="${deltaMeta!==null?(deltaMeta>=0?'good':'bad'):''}">${deltaMeta!==null?(deltaMeta>=0?'+':'')+fmt(deltaMeta)+' p.p.':'N/D'}</b><small>${meta===null?'Meta não cadastrada na SARC para esta unidade':'Meta da unidade na SARC'}</small></div><div class="scoreBox"><span>Variação no período</span><b class="${deltaPeriodo>=0?'good':'bad'}">${deltaPeriodo!==null?(deltaPeriodo>=0?'+':'')+fmt(deltaPeriodo)+' p.p.':'N/D'}</b><small>${first&&last?first.mes+' → '+last.mes:''}</small></div></div></div>`;
-}
-function renderConcentration(){if(!FILTERED.length){$('concentrationPanel').textContent='Sem avaliações territoriais no recorte.';return}const totalTrechos=trechosAbaixoMeta(FILTERED);const bairros=group('bairro').sort((a,b)=>b.trechosAbaixo-a.trechosAbaixo||b.reincidentes-a.reincidentes||a.media-b.media);const top=bairros.filter(x=>x.trechosAbaixo>0).slice(0,3);const topTrechos=top.reduce((s,x)=>s+x.trechosAbaixo,0);const pct=totalTrechos?topTrechos/totalTrechos*100:0;const max=Math.max(...top.map(x=>x.trechosAbaixo),1);$('concentrationPanel').innerHTML=`<div class="concWrap"><div class="concNumber">${fmt(pct)}%<small>${fmt(topTrechos,0)} de ${fmt(totalTrechos,0)} trechos abaixo de 80%</small></div><div class="concList">${top.map((x,i)=>`<div class="concItem"><div><b>${x.k}</b><div class="bar"><i style="width:${Math.max(5,x.trechosAbaixo/max*100)}%;background:${i===0?'#e84855':i===1?'#e87535':'#f4b84a'}"></i></div></div><span class="val ${i===0?'bad':'att'}">${x.trechosAbaixo}</span></div>`).join('')||'<div class="status">Sem trechos abaixo da referência territorial.</div>'}</div></div>`}
 function totalNok(){let total=0;FILTERED.forEach(r=>total+=r.itensNok.length);return total}
 function gerenciaContribuicao(){const g=group('ger').filter(x=>x.k!=='Não informado').sort((a,b)=>b.trechosAbaixo-a.trechosAbaixo||a.media-b.media)[0];const total=trechosAbaixoMeta(FILTERED);return g?{...g,pct:total?g.trechosAbaixo/total*100:0}:null}
 function fatorContribuicao(){const itens={};FILTERED.forEach(r=>r.itensNok.forEach(item=>{const label=itemLabel(item);itens[label]=(itens[label]||0)+1}));const total=Object.values(itens).reduce((a,b)=>a+b,0);const top=Object.entries(itens).map(([item,n])=>({item,n,pct:total?n/total*100:0})).sort((a,b)=>b.n-a.n)[0];return top||null}
-
-function renderDesempenhoTerritorial(){
-  const ranking = officialGerRank().filter(x=>x.media!==null && x.k && x.k!=='-');
-  const renderLista = (arr,tipo) => {
-    if(!arr.length){
-      return tipo==='attention'
-        ? '<div class="status">Nenhuma gerência abaixo da meta no período oficial.</div>'
-        : '<div class="status">Sem classificação oficial SARC para os filtros selecionados.</div>';
-    }
-    return arr.map((g,i)=>{
-      const temMeta = g.meta!==null;
-      const cls = temMeta ? (g.media>=g.meta ? 'good' : 'bad') : '';
-      const cor = temMeta ? (g.media>=g.meta ? '#78aaa3' : '#e84855') : '#6da5d8';
-      const delta = temMeta ? g.media - g.meta : null;
-      const hint = temMeta ? `Meta ${fmt(g.meta)}% · ${delta>=0?'+':''}${fmt(delta)} p.p.` : 'Meta oficial N/D nesta unidade (SARC)';
-      return `<div class="metricRow">
-        <div class="pos">${i+1}</div>
-        <div>
-          <b>${g.k}</b>
-          <div class="hint">${hint}</div>
-          <div class="bar"><i style="width:${Math.max(4,Math.min(100,g.media))}%;background:${cor}"></i></div>
-        </div>
-        <span class="val ${cls}">${fmt(g.media)}%</span>
-      </div>`;
-    }).join('');
-  };
-
-  const melhores = ranking
-    .slice()
-    .sort((a,b)=>b.media-a.media)
-    .slice(0,5);
-
-
-  const atencao = ranking
-    .filter(x=>x.meta!==null && x.media < x.meta)
-    .sort((a,b)=>(a.media-a.meta)-(b.media-b.meta))
-    .slice(0,5);
-
-  $('bestGers').innerHTML = renderLista(melhores,'best');
-  $('attentionGers').innerHTML = renderLista(atencao,'attention');
-}
 
 function renderTrend(){
   const serie=serieOficial(),entry=entradaOficialAtual(),meta=metaOficialEntry(entry),canvas=$('trendChart');

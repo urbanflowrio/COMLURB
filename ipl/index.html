@@ -229,6 +229,33 @@ canvas{width:100%!important;height:100%!important}
 .ipl-audit-note a,.ipl-audit-note button{color:#a9d5fa}
 .ipl-audit-note button{background:#132c44;border:1px solid #3b5c77;border-radius:6px;padding:5px 8px;font:inherit}
 </style>
+<style>
+#ipl-open-result{margin-left:auto}
+#ipl-open-result,#ipl-result-modal button{font:inherit;color:#e9f4ff;background:#122a41;border:1px solid #365774;border-radius:8px;padding:8px 12px}
+#ipl-result-modal{color:#f2f8ff;background:#0d1e31;border:1px solid #35536f;border-radius:14px;width:min(920px,calc(100% - 24px));max-height:90vh;padding:0;overflow:auto}
+#ipl-result-modal::backdrop{background:rgba(2,9,16,.76)}
+#ipl-result-modal .ipl-modal-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid #385269}
+#ipl-result-modal h2,#ipl-result-modal h3,#ipl-result-modal p{margin:0}
+#ipl-result-modal h2{font-size:18px}
+#ipl-result-modal h3{font-size:15px;margin-bottom:9px}
+.ipl-modal-body{padding:9px 16px 16px}
+.ipl-modal-metric{padding:9px 0;border-bottom:1px solid #304a62;margin-bottom:8px}
+.ipl-modal-metric p,.ipl-modal-metric span,.ipl-modal-chart p{color:#b5cde3;font-size:13px}
+.ipl-modal-metric div,.ipl-modal-chart-info{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.ipl-modal-metric strong{font-size:24px}
+.ipl-modal-metric small,#ipl-modal-acc{color:#9fddc6}
+.ipl-modal-selector{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#ipl-result-modal .ipl-modal-selector button{text-align:left}
+#ipl-result-modal .ipl-modal-selector button[aria-pressed=true]{border-color:#8db9dc;background:#193955}
+.ipl-modal-chart{padding:12px;border:1px solid #35536f;border-radius:10px}
+.ipl-modal-chart h3{color:#aad3f2}
+.ipl-modal-chart-info{justify-content:space-between;font-size:13px}
+#ipl-modal-acc{font-weight:750}
+.ipl-modal-canvas{position:relative;height:clamp(202px,37vh,320px);margin:8px 0}
+.ipl-modal-chart details{margin-top:8px;color:#c0d9ef}
+#ipl-modal-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+#ipl-modal-values dd{margin:0;font-weight:650}
+</style>
 </head>
 <body>
 <div class="app">
@@ -251,7 +278,7 @@ canvas{width:100%!important;height:100%!important}
 <section id="ipl-executive-boletim" aria-label="Boletim executivo do IPL">
 <div class="ipl-boletim-surface"><p class="period">Avaliações de novembro comparadas a outubro de 2026</p>
 <h2 class="executive-opening">IPL acumulado de 83,3%. Em novembro, fezes tiveram a maior queda na frequência e coleta domiciliar teve o maior aumento após a aplicação do peso-base.</h2>
-<div class="official"><strong>83,3%</strong><span>IPL oficial acumulado · Janeiro a outubro</span><small>Meta anual de 80,0% · Nota oficial de novembro pendente</small></div>
+<div class="official"><strong>83,3%</strong><span>IPL oficial acumulado · Janeiro a outubro</span><small>Meta anual de 80,0% · Nota oficial de novembro pendente</small><button type="button" id="ipl-open-result" aria-haspopup="dialog">Resultado geral</button></div>
 <p class="legend"><span><i class="oct"></i>Outubro</span><span><i class="nov"></i>Novembro</span></p><div class="dual"><article><h3>Ocorrências de fezes</h3><p class="muted">Maior redução na cidade</p><div class="chart" role="group" aria-label="Ocorrências de fezes de outubro para novembro de 2026"><div class="row"><b class="level0">COMLURB</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:47%;--w:4%"></i><i class="dot oct" style="--l:51%"></i><i class="dot nov" style="--l:47%"></i></div><div class="val">51,0% → 47,0%<small class="good">−4,0 p.p.</small></div></div><div class="row"><b class="level1">Barra</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:32%;--w:11%"></i><i class="dot oct" style="--l:43%"></i><i class="dot nov" style="--l:32%"></i></div><div class="val">43,0% → 32,0%<small class="good">−11,0 p.p.</small></div></div><div class="row"><b class="level2">BG24R</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:20%;--w:15%"></i><i class="dot oct" style="--l:35%"></i><i class="dot nov" style="--l:20%"></i></div><div class="val">35,0% → 20,0%<small class="good">−15,0 p.p.</small></div></div><div class="row axis" aria-hidden="true"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div></div></article><article><h3>Coleta domiciliar</h3><p class="muted">Maior aumento após aplicar o peso-base · (14,0% − 12,0%) × 20,0% = +0,4 ponto</p><div class="chart" role="group" aria-label="Coleta domiciliar de outubro para novembro de 2026"><div class="row"><b class="level0">COMLURB</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:12%;--w:2%"></i><i class="dot oct" style="--l:12%"></i><i class="dot nov" style="--l:14%"></i></div><div class="val">12,0% → 14,0%<small class="bad">+2,0 p.p.</small></div></div><div class="row"><b class="level1">Oeste</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:8%;--w:6%"></i><i class="dot oct" style="--l:8%"></i><i class="dot nov" style="--l:14%"></i></div><div class="val">8,0% → 14,0%<small class="bad">+6,0 p.p.</small></div></div><div class="row"><b class="level2">OG18G</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:9%;--w:13%"></i><i class="dot oct" style="--l:9%"></i><i class="dot nov" style="--l:22%"></i></div><div class="val">9,0% → 22,0%<small class="bad">+13,0 p.p.</small></div></div><div class="row axis" aria-hidden="true"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div></div></article></div>
 <p class="ipl-boletim-note"><strong>NG25F</strong> · Única gerência abaixo da própria meta no acumulado até outubro: <b>75,9%</b> ante <b>76,5%</b>.</p>
 <section class="ipl-audit-note" aria-labelledby="ipl-calculo-titulo">
@@ -263,6 +290,36 @@ canvas{width:100%!important;height:100%!important}
 </section>
 </div>
 </section>
+<dialog id="ipl-result-modal" aria-labelledby="ipl-result-title">
+  <header class="ipl-modal-header">
+    <h2 id="ipl-result-title">Índice Padrão de Limpeza</h2>
+    <form method="dialog"><button type="submit" aria-label="Fechar resultado geral" autofocus>×</button></form>
+  </header>
+  <div class="ipl-modal-body">
+    <section class="ipl-modal-metric">
+      <p>Conformidade IPL</p>
+      <div><strong>83,3%</strong><span>Janeiro a outubro de 2026</span><span>Meta mínima de 80,0%</span></div>
+      <small>3,3 p.p. acima da meta</small>
+    </section>
+    <section class="ipl-modal-metric">
+      <p>Desvio padrão do IPL</p>
+      <div><strong>4,3</strong><span>Janeiro a outubro de 2026</span><span>Limite máximo de 5,9</span></div>
+      <small>1,6 abaixo do limite</small>
+    </section>
+    <h3>Evolução mensal</h3>
+    <div class="ipl-modal-selector" role="group" aria-label="Indicador do gráfico">
+      <button type="button" data-ipl-series="0" aria-pressed="true">Conformidade IPL</button>
+      <button type="button" data-ipl-series="1" aria-pressed="false">Desvio padrão do IPL</button>
+    </div>
+    <section class="ipl-modal-chart">
+      <h3 id="ipl-modal-chart-title">Conformidade IPL</h3>
+      <div class="ipl-modal-chart-info"><span id="ipl-modal-acc"></span><span id="ipl-modal-reference"></span></div>
+      <div class="ipl-modal-canvas"><canvas id="trendChart" role="img" aria-label="Evolução mensal do IPL"></canvas></div>
+      <p>Resultados mensais de janeiro a outubro de 2026. Nota oficial de novembro pendente.</p>
+      <details><summary>Valores mensais</summary><dl id="ipl-modal-values"></dl></details>
+    </section>
+  </div>
+</dialog>
 <section id="ipl-detalhamento" aria-labelledby="ipl-detalhamento-titulo">
   <h2 id="ipl-detalhamento-titulo" class="ipl-detail-title">Indicadores e metodologia</h2>
   <div class="body">
@@ -284,10 +341,6 @@ canvas{width:100%!important;height:100%!important}
     </div>
   </section>
 
-  <section id="ipl-serie" class="ipl-secondary">
-    <h3 class="ipl-detail-title">Evolução oficial do IPL</h3>
-    <div class="panel trendPanel"><div class="panelHead clean"><div><div class="hint">Série oficial da unidade selecionada · Ago/26 reconciliado com Nota Histórico IPL · eixo ajustado ao recorte</div></div></div><div class="chartBox compact"><canvas id="trendChart" aria-label="Evolução mensal do IPL oficial SARC"></canvas></div><div class="trendFoot compact" id="trendFoot"></div></div>
-  </section>
   <section class="ipl-secondary">
     <h3 class="ipl-detail-title">Não conformidade ponderada pelo peso do item</h3>
     <div class="panel"><div class="panelHead clean"><div><div class="hint">COMLURB · Aba GERAL do Relatório Analítico. Ordenação pela frequência de não conformidade multiplicada pelo peso-base do item. O produto indica relevância ponderada.</div></div></div><div class="body" id="factorsPanel"></div></div>
@@ -704,7 +757,7 @@ $('ipl-baixar-auditoria').addEventListener('click', () => {
   }
   downloadIplCsv(rows, 'IPL_memoria_calculo_out_nov_2026.csv');
 });
-function render(){apply();renderContextBar();renderTrend();renderRanks();if(document.getElementById('page-territorial').classList.contains('active')) renderMap()}
+function render(){apply();renderContextBar();renderRanks();if(document.getElementById('page-territorial').classList.contains('active')) renderMap()}
 
 function contextoOficial(){return mesSarcAtual()?`Resultado de ${$('fMes').value}`:'Acumulado oficial SARC'}
 function renderContextBar(){const mes=$('fMes').value;const entry=entradaOficialAtual();const nivel=$('fGer').value?'Gerência':$('fSup').value?'Superintendência':'Diretoria';const territorio=mes||'todas as competências disponíveis';const warn=SARC_WARNINGS.length?`<span class="sourceTag warn" title="Valores fora da faixa 0–100 ou gerências sem correspondência entre SARC e camada territorial"><b>Validação SARC:</b> ${SARC_WARNINGS.length} alerta(s) de dado(s)</span>`:'';$('contextBar').innerHTML=`<span class="sourceTag"><b>SARC oficial:</b> ${entry?entryName(entry):'N/D'} · ${mes?'mês '+mes:'campo Acumulado'}</span><span class="sourceTag calc"><b>Diagnóstico territorial:</b> ${territorio} · ponderação A/B/C 90/6/4 · referência ${META}%</span><span><b>Nível oficial:</b> ${nivel}</span><span><b>Avaliações no recorte:</b> ${FILTERED.length.toLocaleString('pt-BR')}</span>${warn}`}
@@ -712,25 +765,69 @@ function totalNok(){let total=0;FILTERED.forEach(r=>total+=r.itensNok.length);re
 function gerenciaContribuicao(){const g=group('ger').filter(x=>x.k!=='Não informado').sort((a,b)=>b.trechosAbaixo-a.trechosAbaixo||a.media-b.media)[0];const total=trechosAbaixoMeta(FILTERED);return g?{...g,pct:total?g.trechosAbaixo/total*100:0}:null}
 function fatorContribuicao(){const itens={};FILTERED.forEach(r=>r.itensNok.forEach(item=>{const label=itemLabel(item);itens[label]=(itens[label]||0)+1}));const total=Object.values(itens).reduce((a,b)=>a+b,0);const top=Object.entries(itens).map(([item,n])=>({item,n,pct:total?n/total*100:0})).sort((a,b)=>b.n-a.n)[0];return top||null}
 
-function renderTrend(){
-  const serie=serieOficial(),entry=entradaOficialAtual(),meta=metaOficialEntry(entry),canvas=$('trendChart');
-  if(!serie.length){if(trendChart){trendChart.destroy();trendChart=null}$('trendFoot').innerHTML='<div class="status">Sem série oficial válida para o recorte.</div>';return}
-  if(trendChart)trendChart.destroy();
-  const notasPorMes=new Map(serie.map(x=>[x.mes,x.media]));
-  const primeiroMes=MESES_SARC.indexOf(serie[0].mes);
-  const ultimoMes=MESES_SARC.indexOf(serie.at(-1).mes);
-  const meses=MESES_SARC.slice(primeiroMes,ultimoMes+1);
-  const valores=meses.map(mes=>notasPorMes.get(mes)??null);
-  const refs=serie.map(x=>x.media);
-  if(meta!==null)refs.push(meta);
-  const minSerie=Math.min(...refs),maxSerie=Math.max(...refs);
-  const yMin=Math.max(0,Math.floor((minSerie-5)/5)*5),yMax=Math.min(100,Math.ceil((maxSerie+5)/5)*5);
-  const datasets=[{label:'IPL oficial SARC',data:valores,borderColor:'#6da5d8',backgroundColor:'rgba(109,165,216,.14)',tension:.28,cubicInterpolationMode:'monotone',spanGaps:false,fill:true,pointRadius:meses.map((_,index)=>index===meses.length-1?6:3),pointHoverRadius:7}];
-  if(meta!==null)datasets.push({label:`Meta ${fmt(meta)}%`,data:meses.map(()=>meta),borderColor:'#e87535',borderDash:[7,6],pointRadius:0});
-  trendChart=new Chart(canvas,{type:'line',data:{labels:meses,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#c5d5e8',boxWidth:11,font:{weight:'700'}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)}%`}}},scales:{x:{ticks:{color:'#9fb0c7',font:{weight:'700'}},grid:{color:'rgba(255,255,255,.055)'}},y:{min:yMin,max:yMax,ticks:{color:'#9fb0c7',callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.055)'}}}}});
-  const first=serie[0],last=serie[serie.length-1],best=serie.slice().sort((a,b)=>b.media-a.media)[0],worst=serie.slice().sort((a,b)=>a.media-b.media)[0],delta=last.media-first.media;
-  $('trendFoot').innerHTML=`<div class="tf"><span>Δ período</span><b class="${delta>=0?'good':'bad'}">${delta>=0?'+':''}${fmt(delta)} p.p.</b></div><div class="tf"><span>Maior resultado</span><b>${best.mes} · ${fmt(best.media)}%</b></div><div class="tf"><span>Menor resultado</span><b>${worst.mes} · ${fmt(worst.media)}%</b></div><div class="tf"><span>Meta oficial</span><b>${meta!==null?fmt(meta)+'%':'N/D'}</b></div>`;
+const iplOfficialModalSeries = [{"name":"Conformidade IPL","values":[81.6,84,80,80.6,84.2,83.8,84.1,84,87.1,83.3],"acc":83.3,"target":80,"suffix":"%"},{"name":"Desvio padrão do IPL","values":[4.7,5.6,5.4,5.1,5.5,6.3,5.1,5,4.1,5.4],"acc":4.3,"target":5.9,"suffix":""}];
+const iplOfficialModal = $('ipl-result-modal');
+const iplOfficialModalButtons = [...iplOfficialModal.querySelectorAll('[data-ipl-series]')];
+const iplOfficialMonths = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out'];
+
+function renderIplOfficialModal(index) {
+  const metric = iplOfficialModalSeries[index];
+  const reference = index ? 'Limite anual' : 'Meta anual';
+  const displayValue = value => fmt(value) + metric.suffix;
+  iplOfficialModalButtons.forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
+  $('ipl-modal-chart-title').textContent = metric.name;
+  $('ipl-modal-acc').textContent = displayValue(metric.acc) + ' · Acumulado oficial';
+  $('ipl-modal-reference').textContent = reference + ' de ' + displayValue(metric.target);
+  $('ipl-modal-values').replaceChildren(...iplOfficialMonths.map((month,i) => {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const value = document.createElement('dd');
+    term.textContent = month;
+    value.textContent = displayValue(metric.values[i]);
+    row.append(term,value);
+    return row;
+  }));
+  if (trendChart) trendChart.destroy();
+  const canvas = $('trendChart');
+  canvas.setAttribute('aria-label', metric.name + ' de janeiro a outubro de 2026');
+  const range = [...metric.values,metric.target];
+  const step = index ? 0.5 : 1;
+  trendChart = new Chart(canvas, {
+    type:'line',
+    data:{labels:iplOfficialMonths,datasets:[
+      {label:metric.name,data:metric.values,borderColor:'#91bedf',backgroundColor:'#91bedf',tension:.28,cubicInterpolationMode:'monotone',pointRadius:4},
+      {label:reference,data:iplOfficialMonths.map(() => metric.target),borderColor:'#e0ae77',borderDash:[5,6],pointRadius:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{
+      legend:{labels:{color:'#c5d5e8',boxWidth:12}},
+      tooltip:{callbacks:{label: ctx => ctx.dataset.label + ' · ' + displayValue(ctx.parsed.y)}}
+    },scales:{
+      x:{ticks:{color:'#a9c1d9'},grid:{display:false}},
+      y:{min:Math.floor(Math.min(...range)/step)*step,max:Math.ceil((Math.max(...range)+step/2)/step)*step,ticks:{stepSize:step,color:'#a9c1d9',callback:displayValue},grid:{color:'#203951'}}
+    }},
+    plugins:[{id:'iplOfficialValueLabels',afterDatasetsDraw(chart){
+      if (chart.width < 540) return;
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.fillStyle = '#e0edf8';
+      ctx.font = '12px system-ui';
+      ctx.textAlign = 'center';
+      chart.getDatasetMeta(0).data.forEach((point,i) => ctx.fillText(displayValue(metric.values[i]),point.x,point.y-10));
+      ctx.restore();
+    }}]
+  });
 }
+
+$('ipl-open-result').addEventListener('click', () => {
+  iplOfficialModal.showModal();
+  renderIplOfficialModal(0);
+});
+iplOfficialModalButtons.forEach((button,i) => button.addEventListener('click', () => renderIplOfficialModal(i)));
+iplOfficialModal.addEventListener('close', () => {
+  if (trendChart) { trendChart.destroy();trendChart = null; }
+  $('ipl-open-result').focus();
+});
+
 function infoTerritorialBairro(bairro){return TERRITORIO_DLU[normaliza(bairro)]||null}
 function badgeTerritorial(bairro){const info=infoTerritorialBairro(bairro);if(!info)return'';return info.compartilhado?'COMPARTILHADO':(info.candidatos[0]?.ger||'')}
 function rankHTML(arr,gerContexto=''){

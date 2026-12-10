@@ -165,6 +165,23 @@ canvas{width:100%!important;height:100%!important}
 <style>
 .controls[hidden], .tabs[hidden], #contextBar[hidden], #page-territorial[hidden] { display:none }
 </style>
+<style>
+.ipl-item-controls{grid-template-columns:minmax(0,2fr) minmax(0,1fr);max-width:650px}
+.ipl-drill-legend{display:flex;gap:16px;color:#abc4dc;font-size:12px}
+.ipl-drill-legend span::before{display:inline-block;content:"";width:10px;height:7px;margin-right:6px;border-radius:3px}
+.ipl-drill-legend .previous::before,.ipl-drill-track .previous{background:#7290ad}
+.ipl-drill-legend .current::before,.ipl-drill-track .current{background:#f3ab7d}
+.ipl-drill-row{display:grid;grid-template-columns:minmax(72px,1fr) minmax(0,3fr) minmax(110px,1fr);gap:12px;align-items:center;padding:9px 6px;border-top:1px solid #29415a}
+.ipl-drill-chart summary{cursor:pointer;list-style:none}
+.ipl-drill-chart summary::-webkit-details-marker{display:none}
+.ipl-drill-chart summary strong::after{content:" +";color:#b4cde5}
+.ipl-drill-chart details[open]>summary strong::after{content:" −"}
+.ipl-drill-track{display:grid;align-content:center;gap:3px;min-height:18px;background:repeating-linear-gradient(to right,#29445c 0px,#29445c 1px,transparent 1px,transparent 25%);border-right:1px solid #29445c}
+.ipl-drill-track i{display:block;height:5px;border-radius:3px}
+.ipl-drill-management{background:#0a1c30}
+.ipl-drill-management strong{padding-left:10px;color:#bfd8ed}
+@media(max-width:530px){.ipl-item-controls{grid-template-columns:1fr}.ipl-drill-row{gap:5px;font-size:12px;grid-template-columns:68px minmax(0,1fr) 94px}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -228,14 +245,12 @@ canvas{width:100%!important;height:100%!important}
     </div>
   <section class="panel" aria-labelledby="ipl-item-title" style="margin-bottom:16px">
     <div class="panelHead clean"><div><h2 id="ipl-item-title">Não conformidade por item</h2>
-      <div class="hint">Percentual de logradouros com a não conformidade indicada no Relatório Analítico. Dados de janeiro a novembro de 2026.</div>
+      <div class="hint">Percentual de logradouros com a não conformidade indicada no Relatório Analítico. Dados de janeiro a novembro de 2026. Abra uma superintendência para ver suas gerências.</div>
     </div></div>
     <div class="body">
       <div class="ipl-item-controls">
         <div class="field"><label for="ipl-item">Item</label><select id="ipl-item"></select></div>
         <div class="field"><label for="ipl-item-month">Mês</label><select id="ipl-item-month"></select></div>
-        <div class="field"><label for="ipl-item-region">Superintendência</label><select id="ipl-item-region"></select></div>
-        <div class="field"><label for="ipl-item-management">Gerência</label><select id="ipl-item-management"></select></div>
       </div>
       <div id="ipl-item-result" aria-live="polite" style="overflow-x:auto"></div>
       <p class="hint">Percentuais publicados no <a href="https://docs.google.com/spreadsheets/d/1YNlKSB4GDKJ5_Af-8BvJmUF-NfT7q25MG-iJvGRtiFQ/edit">Relatório Analítico do IPL</a>. A planilha apresenta os percentuais por item e unidade.</p>
@@ -532,48 +547,70 @@ const iplItemWeights = {"lixobranco":0.3,"coletadomiciliar":0.2,"caixasderalos":
 function renderItemReport() {
   const item = $('ipl-item').value;
   const month = Number($('ipl-item-month').value);
-  const region = $('ipl-item-region').value;
-  const management = $('ipl-item-management').value;
-  const { map, labels, ids } = iplItemReport;
-  const managementCodes = Object.keys(map).filter(code => code !== region && code !== 'COMLURB' && !labels[code] && map[code].region === region);
-  const units = management ? [management] : region ? [region, ...managementCodes] : ['COMLURB', ...Object.keys(labels)];
-  const selectedUnit = management || region || 'COMLURB';
-  const records = item
-    ? units.map(code => ({ label: labels[code] || code, values: map[code].items[item] }))
-    : Object.entries(ids).map(([key, label]) => ({ label, values: map[selectedUnit].items[key] }))
-      .sort((a,b) => (b.values?.[month] ?? -1) - (a.values?.[month] ?? -1));
-  const percent = value => value == null ? 'Sem dado' : fmt(value * 100) + '%';
+  const { map, labels } = iplItemReport;
+  const container = $('ipl-item-result');
+  const opened = new Set(Array.from(container.querySelectorAll('details[open]'), detail => detail.dataset.region));
   const header = document.createElement('p');
   header.className = 'ipl-chart-header';
-  header.textContent = (item ? ids[item] : labels[selectedUnit] || selectedUnit) + ' · ' +
-    (month ? iplItemMonths[month - 1] + ' e ' : '') + iplItemMonths[month] + ' de 2026';
-  const list = document.createElement('ul');
-  list.className = 'ipl-bars';
-  for (const {label, values} of records) {
+  header.textContent = month ? iplItemMonths[month - 1] + ' × ' + iplItemMonths[month] + ' de 2026' : 'Janeiro de 2026';
+  const legend = document.createElement('p');
+  legend.className = 'ipl-drill-legend';
+  for (const [index, css] of [[month - 1, 'previous'], [month, 'current']]) {
+    if (index < 0) continue;
+    const caption = document.createElement('span');
+    caption.className = css;
+    caption.textContent = iplItemMonths[index];
+    legend.append(caption);
+  }
+
+  function renderUnit(row, code) {
+    row.className = 'ipl-drill-row';
+    const values = map[code].items[item];
     const previous = values?.[month - 1], current = values?.[month];
-    const delta = current == null || previous == null ? null : Math.round((current - previous) * 100);
-    const row = document.createElement('li');
-    const title = document.createElement('strong');
-    title.textContent = label;
+    const label = document.createElement('strong');
+    label.textContent = labels[code] || code;
     const track = document.createElement('span');
-    track.className = 'ipl-track';
+    track.className = 'ipl-drill-track';
     track.setAttribute('aria-hidden','true');
-    const bar = document.createElement('i');
-    bar.style.width = ((current ?? 0) * 100) + '%';
-    track.append(bar);
+    for (const [value, css] of [[previous,'previous'], [current,'current']]) {
+      if (value == null) continue;
+      const bar = document.createElement('i');
+      bar.className = css;
+      bar.style.width = (value * 100) + '%';
+      track.append(bar);
+    }
+    const percent = value => value == null ? 'Sem dado' : fmt(value * 100) + '%';
     const value = document.createElement('span');
     value.className = 'ipl-bar-value';
     value.textContent = month ? percent(previous) + ' → ' + percent(current) : percent(current);
-    if (delta !== null) {
+    if (current != null && previous != null) {
+      const delta = Math.round((current - previous) * 100);
       const change = document.createElement('small');
       change.textContent = (delta > 0 ? '+' : '') + fmt(delta) + ' p.p.';
       if (delta > 0) change.className = 'ipl-increase';
       value.append(change);
     }
-    row.append(title,track,value);
-    list.append(row);
+    row.append(label, track, value);
+    return row;
   }
-  $('ipl-item-result').replaceChildren(header,list);
+
+  const chart = document.createElement('div');
+  chart.className = 'ipl-drill-chart';
+  chart.append(renderUnit(document.createElement('div'), 'COMLURB'));
+  for (const region of Object.keys(labels)) {
+    const detail = document.createElement('details');
+    detail.dataset.region = region;
+    detail.open = opened.has(region);
+    detail.append(renderUnit(document.createElement('summary'), region));
+    const management = document.createElement('div');
+    management.className = 'ipl-drill-management';
+    for (const code of Object.keys(map).filter(code => code !== region && map[code].region === region)) {
+      management.append(renderUnit(document.createElement('div'), code));
+    }
+    detail.append(management);
+    chart.append(detail);
+  }
+  container.replaceChildren(header, legend, chart);
   renderReportFactors(month);
 }
 
@@ -604,31 +641,17 @@ function renderReportFactors(month) {
 }
 
 function initItemReport() {
-  const { ids, labels, map } = iplItemReport;
+  const { ids } = iplItemReport;
   for (const [id, options, initial] of [
-    ['ipl-item', [['', 'Todos os itens'], ...Object.entries(ids)], ''],
-    ['ipl-item-month', iplItemMonths.map((month, index) => [String(index), month + ' de 2026']), '10'],
-    ['ipl-item-region', [['', 'COMLURB'], ...Object.entries(labels)], '']
+    ['ipl-item', Object.entries(ids), 'lixobranco'],
+    ['ipl-item-month', iplItemMonths.map((month, index) => [String(index), month + ' de 2026']), '10']
   ]) {
     const select = $(id);
     for (const [value, label] of options) select.add(new Option(label, value));
     select.value = initial;
+    select.addEventListener('change', renderItemReport);
   }
-  const management = $('ipl-item-management');
-  function updateManagement() {
-    const region = $('ipl-item-region').value;
-    management.replaceChildren(new Option('Todas', ''));
-    if (region) {
-      for (const code of Object.keys(map).filter(code => code !== region && map[code].region === region)) {
-        management.add(new Option(code,code));
-      }
-    }
-    management.disabled = !region;
-    renderItemReport();
-  }
-  $('ipl-item-region').addEventListener('change', updateManagement);
-  for (const id of ['ipl-item','ipl-item-month','ipl-item-management']) $(id).addEventListener('change', renderItemReport);
-  updateManagement();
+  renderItemReport();
 }
 initItemReport();
 

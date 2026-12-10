@@ -220,6 +220,15 @@ canvas{width:100%!important;height:100%!important}
 #ipl-executive-boletim .ipl-boletim-note{margin-top:14px;padding-top:10px;border-top:1px solid #2b4660;color:#b8cde1}
 #ipl-executive-boletim .ipl-boletim-method p{color:#b8cde1}
 </style>
+<style>
+.ipl-detail-title{margin:20px 0 12px;color:#c1def5;font-size:17px}
+#ipl-detalhamento>.body{padding:0}
+.ipl-audit-note{margin-top:14px;padding:14px 0 4px;border-top:1px solid #29455f;color:#bbd0e5}
+.ipl-audit-note h3{margin:0 0 8px;color:#eaf4ff;font-size:16px}
+.ipl-audit-note p,#ipl-executive-boletim .ipl-audit-note p{margin:6px 0}
+.ipl-audit-note a,.ipl-audit-note button{color:#a9d5fa}
+.ipl-audit-note button{background:#132c44;border:1px solid #3b5c77;border-radius:6px;padding:5px 8px;font:inherit}
+</style>
 </head>
 <body>
 <div class="app">
@@ -241,27 +250,34 @@ canvas{width:100%!important;height:100%!important}
 <section id="page-executivo" class="page active">
 <section id="ipl-executive-boletim" aria-label="Boletim executivo do IPL">
 <div class="ipl-boletim-surface"><p class="period">Avaliações de novembro comparadas a outubro de 2026</p>
-<h2 class="executive-opening">IPL acumulado de 83,3%. Em novembro, fezes tiveram a maior queda na frequência e coleta domiciliar, a maior alta ponderada.</h2>
+<h2 class="executive-opening">IPL acumulado de 83,3%. Em novembro, fezes tiveram a maior queda na frequência e coleta domiciliar teve o maior aumento após a aplicação do peso-base.</h2>
 <div class="official"><strong>83,3%</strong><span>IPL oficial acumulado · Janeiro a outubro</span><small>Meta anual de 80,0% · Nota oficial de novembro pendente</small></div>
-<p class="legend"><span><i class="oct"></i>Outubro</span><span><i class="nov"></i>Novembro</span></p><div class="dual"><article><h3>Ocorrências de fezes</h3><p class="muted">Maior redução na cidade</p><div class="chart" role="group" aria-label="Ocorrências de fezes de outubro para novembro de 2026"><div class="row"><b class="level0">COMLURB</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:47%;--w:4%"></i><i class="dot oct" style="--l:51%"></i><i class="dot nov" style="--l:47%"></i></div><div class="val">51,0% → 47,0%<small class="good">−4,0 p.p.</small></div></div><div class="row"><b class="level1">Barra</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:32%;--w:11%"></i><i class="dot oct" style="--l:43%"></i><i class="dot nov" style="--l:32%"></i></div><div class="val">43,0% → 32,0%<small class="good">−11,0 p.p.</small></div></div><div class="row"><b class="level2">BG24R</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:20%;--w:15%"></i><i class="dot oct" style="--l:35%"></i><i class="dot nov" style="--l:20%"></i></div><div class="val">35,0% → 20,0%<small class="good">−15,0 p.p.</small></div></div><div class="row axis" aria-hidden="true"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div></div></article><article><h3>Coleta domiciliar</h3><p class="muted">Maior alta ponderada no IPL</p><div class="chart" role="group" aria-label="Coleta domiciliar de outubro para novembro de 2026"><div class="row"><b class="level0">COMLURB</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:12%;--w:2%"></i><i class="dot oct" style="--l:12%"></i><i class="dot nov" style="--l:14%"></i></div><div class="val">12,0% → 14,0%<small class="bad">+2,0 p.p.</small></div></div><div class="row"><b class="level1">Oeste</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:8%;--w:6%"></i><i class="dot oct" style="--l:8%"></i><i class="dot nov" style="--l:14%"></i></div><div class="val">8,0% → 14,0%<small class="bad">+6,0 p.p.</small></div></div><div class="row"><b class="level2">OG18G</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:9%;--w:13%"></i><i class="dot oct" style="--l:9%"></i><i class="dot nov" style="--l:22%"></i></div><div class="val">9,0% → 22,0%<small class="bad">+13,0 p.p.</small></div></div><div class="row axis" aria-hidden="true"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div></div></article></div>
+<p class="legend"><span><i class="oct"></i>Outubro</span><span><i class="nov"></i>Novembro</span></p><div class="dual"><article><h3>Ocorrências de fezes</h3><p class="muted">Maior redução na cidade</p><div class="chart" role="group" aria-label="Ocorrências de fezes de outubro para novembro de 2026"><div class="row"><b class="level0">COMLURB</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:47%;--w:4%"></i><i class="dot oct" style="--l:51%"></i><i class="dot nov" style="--l:47%"></i></div><div class="val">51,0% → 47,0%<small class="good">−4,0 p.p.</small></div></div><div class="row"><b class="level1">Barra</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:32%;--w:11%"></i><i class="dot oct" style="--l:43%"></i><i class="dot nov" style="--l:32%"></i></div><div class="val">43,0% → 32,0%<small class="good">−11,0 p.p.</small></div></div><div class="row"><b class="level2">BG24R</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:20%;--w:15%"></i><i class="dot oct" style="--l:35%"></i><i class="dot nov" style="--l:20%"></i></div><div class="val">35,0% → 20,0%<small class="good">−15,0 p.p.</small></div></div><div class="row axis" aria-hidden="true"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div></div></article><article><h3>Coleta domiciliar</h3><p class="muted">Maior aumento após aplicar o peso-base</p><div class="chart" role="group" aria-label="Coleta domiciliar de outubro para novembro de 2026"><div class="row"><b class="level0">COMLURB</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:12%;--w:2%"></i><i class="dot oct" style="--l:12%"></i><i class="dot nov" style="--l:14%"></i></div><div class="val">12,0% → 14,0%<small class="bad">+2,0 p.p.</small></div></div><div class="row"><b class="level1">Oeste</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:8%;--w:6%"></i><i class="dot oct" style="--l:8%"></i><i class="dot nov" style="--l:14%"></i></div><div class="val">8,0% → 14,0%<small class="bad">+6,0 p.p.</small></div></div><div class="row"><b class="level2">OG18G</b><div class="rail" aria-hidden="true"><i class="mark" style="--l:9%;--w:13%"></i><i class="dot oct" style="--l:9%"></i><i class="dot nov" style="--l:22%"></i></div><div class="val">9,0% → 22,0%<small class="bad">+13,0 p.p.</small></div></div><div class="row axis" aria-hidden="true"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div></div></article></div>
 <p class="ipl-boletim-note"><strong>NG25F</strong> · Única gerência abaixo da própria meta no acumulado até outubro: <b>75,9%</b> ante <b>76,5%</b>.</p>
-<details class="ipl-boletim-method"><summary>Como ler a comparação</summary><p>Os gráficos mostram o percentual de logradouros com não conformidade em cada mês. Coleta domiciliar teve a maior alta ponderada entre os itens com peso informado: +2,0 p.p. na frequência × peso-base de 20,0% = +0,4 ponto ponderado.</p></details>
+<section class="ipl-audit-note" aria-labelledby="ipl-calculo-titulo">
+<h3 id="ipl-calculo-titulo">Como foi calculado o destaque de coleta domiciliar</h3>
+<p><strong>Variação ponderada = (frequência de novembro − frequência de outubro) × peso-base do item.</strong></p>
+<p>Na aba <strong>GERAL</strong>, bloco <strong>COMLURB</strong>: (14,0% − 12,0%) × 20,0% = <strong>+0,4 ponto ponderado</strong>. A frequência aumentou 2,0 p.p. A ponderação serve para comparar os itens pelo peso-base. A nota oficial é apurada separadamente.</p>
+<p>Para reproduzir, aplique a fórmula aos itens com peso informado, usando <strong>A</strong> (peso), <strong>L</strong> (Out) e <strong>M</strong> (Nov). Na planilha, use <code>=(M6-L6)*A6*100</code> para coleta domiciliar. Classifique os resultados do maior para o menor. Itens sem peso entram somente na comparação de frequência.</p>
+<p><a href="https://docs.google.com/spreadsheets/d/1YNlKSB4GDKJ5_Af-8BvJmUF-NfT7q25MG-iJvGRtiFQ/edit#gid=0">Relatório Analítico do IPL</a> · <button type="button" id="ipl-baixar-auditoria">Baixar memória do cálculo (CSV)</button></p>
+</section>
 </div>
 </section>
-<details class="panel" id="ipl-detalhamento">
-  <summary style="padding:16px;font-weight:700">Detalhamento dos indicadores</summary>
+<section id="ipl-detalhamento" aria-labelledby="ipl-detalhamento-titulo">
+  <h2 id="ipl-detalhamento-titulo" class="ipl-detail-title">Indicadores e metodologia</h2>
   <div class="body">
     <div id="ipl-boletim">
-<details><summary>Evidências das avaliações de campo</summary>
+<section class="ipl-audit-note" aria-label="Evidências das avaliações de campo"><h3>Evidências das avaliações de campo</h3>
 <p><b>Setembro a outubro.</b> Nos mesmos 303 trechos, a nota média passou de 89,6% para 87,2%.</p>
-<p><b>Outubro a novembro.</b> Dos 516 trechos avaliados nos dois meses, 112 ficaram abaixo de 80% em ambos. A nota oficial de novembro ainda estava pendente no fechamento.</p>
-</details>
+<p><b>Outubro a novembro.</b> Dos 516 trechos avaliados nos dois meses, 112 ficaram abaixo de 80% em ambos. A nota oficial de novembro ainda estava pendente no fechamento.</p><p>Os trechos foram pareados por gerência, código do logradouro, bairro e descrição. Quando houve mais de uma avaliação do mesmo trecho no mês, usei a média dessas notas. A média da gerência no recorte dá o mesmo peso a cada trecho comparável. <a href="https://docs.google.com/spreadsheets/d/1rtv_eByY25DLK3lTctm9xh93sAgNvtNGNTjiz88W8Bs/edit">Avaliação Trechos Nota</a>.</p>
+</section>
 <section class="be-section" aria-labelledby="ipl-gerencias">
     <h3 class="be-label" id="ipl-gerencias">Destaques por gerência</h3>
     <div class="be-places">
       <article class="be-place"><strong class="be-place-name">NG25F</strong><div class="be-m"><small>ACUMULADO ATÉ OUTUBRO</small><span>75,9%</span></div><div class="be-m"><small>META DA GERÊNCIA</small><span>76,5%</span></div><p>Única gerência abaixo da própria meta no acumulado.</p></article>
       <article class="be-place"><strong class="be-place-name">BG16J</strong><div class="be-m"><small>QUEDA OFICIAL EM OUTUBRO</small><span>−14,9 p.p.</span></div><div class="be-m"><small>ABAIXO DE 80% NOS DOIS MESES</small><span>6 de 19 trechos</span></div><p>Maior queda oficial entre gerências. Diagnóstico de campo de outubro e novembro.</p></article>
-      <article class="be-place"><strong class="be-place-name">NG31V e CG08T</strong><div class="be-m"><small>MÉDIA EM NOVEMBRO · NG31V</small><span>81,4%</span></div><div class="be-m"><small>MÉDIA EM NOVEMBRO · CG08T</small><span>80,1%</span></div><p>Nos mesmos trechos avaliados em outubro, as médias passaram de 75,7% para 81,4% e de 73,8% para 80,1%, em 23 e 13 trechos, respectivamente.</p></article>
+      <article class="be-place"><strong class="be-place-name">NG31V</strong><div class="be-m"><small>OUTUBRO → NOVEMBRO</small><span>75,7% → 81,4%</span></div><div class="be-m"><small>AMOSTRA COMPARÁVEL</small><span>23 trechos</span></div><p>Média das avaliações nos mesmos trechos em 2026.</p></article>
+<article class="be-place"><strong class="be-place-name">CG08T</strong><div class="be-m"><small>OUTUBRO → NOVEMBRO</small><span>73,8% → 80,1%</span></div><div class="be-m"><small>AMOSTRA COMPARÁVEL</small><span>13 trechos</span></div><p>Média das avaliações nos mesmos trechos em 2026.</p></article>
     </div>
   </section>
 <details hidden><summary>Comparação por bairro · Setembro e outubro de 2026</summary><div class="be-bridge">
@@ -289,16 +305,16 @@ canvas{width:100%!important;height:100%!important}
     </div>
   </section>
 
-  <details id="ipl-serie" class="ipl-secondary">
-    <summary>Evolução oficial do IPL</summary>
+  <section id="ipl-serie" class="ipl-secondary">
+    <h3 class="ipl-detail-title">Evolução oficial do IPL</h3>
     <div class="panel trendPanel"><div class="panelHead clean"><div><div class="hint">Série oficial da unidade selecionada · Ago/26 reconciliado com Nota Histórico IPL · eixo ajustado ao recorte</div></div></div><div class="chartBox compact"><canvas id="trendChart" aria-label="Evolução mensal do IPL oficial SARC"></canvas></div><div class="trendFoot compact" id="trendFoot"></div></div>
-  </details>
-  <details class="ipl-secondary">
-    <summary>Principais fatores de perda</summary>
+  </section>
+  <section class="ipl-secondary">
+    <h3 class="ipl-detail-title">Não conformidade ponderada pelo peso do item</h3>
     <div class="panel"><div class="panelHead clean"><div><div class="hint">COMLURB · Aba GERAL do Relatório Analítico. Ordenação pela frequência de não conformidade multiplicada pelo peso-base do item. O produto indica relevância ponderada.</div></div></div><div class="body" id="factorsPanel"></div></div>
-  </details>
+  </section>
   </div>
-</details>
+</section>
 </section>
 <section id="page-territorial" class="page" hidden>
   <div class="territorialGrid cleanTerritory">
@@ -687,11 +703,24 @@ function initItemReport() {
 }
 initItemReport();
 
-for (const id of ['ipl-detalhamento', 'ipl-serie']) {
-  $(id).addEventListener('toggle', () => {
-    if ($('ipl-detalhamento').open && $('ipl-serie').open && trendChart) trendChart.resize();
-  });
-}
+$('ipl-baixar-auditoria').addEventListener('click', () => {
+  const { ids, map } = iplItemReport;
+  const rows = [['Item','Out/2026 (%)','Nov/2026 (%)','Variação (p.p.)','Peso-base (%)','Variação ponderada (pontos)']];
+  const number = value => value == null ? '' : value.toFixed(2).replace('.', ',');
+  for (const [key,label] of Object.entries(ids)) {
+    const [oct,nov] = map.COMLURB.items[key].slice(9,11);
+    const weight = iplItemWeights[key];
+    const delta = oct == null || nov == null ? null : (nov - oct) * 100;
+    rows.push([label,number(oct == null ? null : oct*100),number(nov == null ? null : nov*100),number(delta),number(weight == null ? null : weight*100),number(delta == null || weight == null ? null : delta*weight)]);
+  }
+  const csv = rows.map(row => row.map(value => '"' + String(value).replaceAll('"','""') + '"').join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'IPL_memoria_calculo_out_nov_2026.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 function render(){apply();renderContextBar();renderTrend();renderRanks();if(document.getElementById('page-territorial').classList.contains('active')) renderMap()}
 
 function contextoOficial(){return mesSarcAtual()?`Resultado de ${$('fMes').value}`:'Acumulado oficial SARC'}

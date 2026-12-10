@@ -162,6 +162,9 @@ canvas{width:100%!important;height:100%!important}
   border-left:1px solid #8fb6d6;border-bottom:1px solid #8fb6d6;
 }
 </style>
+<style>
+.controls[hidden], .tabs[hidden], #contextBar[hidden], #page-territorial[hidden] { display:none }
+</style>
 </head>
 <body>
 <div class="app">
@@ -170,16 +173,16 @@ canvas{width:100%!important;height:100%!important}
   <div><div class="eyebrow">HUB COMLURB · DLU · Inteligência Operacional</div><h1>IPL · Índice Padrão de Limpeza</h1><div class="sub">Indicador institucional da COMLURB para acompanhamento do padrão de limpeza, com resultado oficial SARC e diagnóstico territorial das avaliações.</div></div>
   <a class="homeBtn" href="../index.html">Home</a>
 </header>
-<section class="controls">
+<section class="controls" hidden>
   <div class="field"><label for="fMes">Mês</label><select id="fMes" onchange="onMesChange()"><option value="">Todos</option></select></div>
   <div class="field"><label for="fSup">Superintendência</label><select id="fSup" onchange="onSupChange()"><option value="">Todas</option></select></div>
   <div class="field"><label for="fGer">Gerência</label><select id="fGer" onchange="onGerChange()"><option value="">Todas</option></select></div>
   <div class="field"><label for="fBairro">Bairro</label><select id="fBairro" onchange="onBairroChange()"><option value="">Todos</option></select></div>
   <button class="btn orange" type="button" onclick="clearAll()">Limpar filtros</button>
 </section>
-<nav class="tabs"><button class="tab active" type="button" onclick="showPage('executivo')">Painel Executivo</button><button class="tab" type="button" onclick="showPage('territorial')">Análise Territorial</button></nav>
-<div id="contextBar" class="contextBar" aria-live="polite"></div>
-<div id="status" class="status">Carregando bases territoriais…</div>
+<nav class="tabs" hidden><button class="tab active" type="button" onclick="showPage('executivo')">Painel Executivo</button><button class="tab" type="button" onclick="showPage('territorial')">Análise Territorial</button></nav>
+<div id="contextBar" class="contextBar" hidden></div>
+<div id="status" class="status">Carregando dados do IPL…</div>
 <section id="page-executivo" class="page active">
 <section id="ipl-foco">
 
@@ -212,7 +215,7 @@ canvas{width:100%!important;height:100%!important}
       <article class="be-place"><strong class="be-place-name">NG31V e CG08T</strong><div class="be-m"><small>MÉDIA EM NOVEMBRO · NG31V</small><span>81,4%</span></div><div class="be-m"><small>MÉDIA EM NOVEMBRO · CG08T</small><span>80,1%</span></div><p>Nos mesmos trechos avaliados em outubro, as médias passaram de 75,7% para 81,4% e de 73,8% para 80,1%, em 23 e 13 trechos, respectivamente.</p></article>
     </div>
   </section>
-<details><summary>Comparação por bairro · Setembro e outubro de 2026</summary><div class="be-bridge">
+<details hidden><summary>Comparação por bairro · Setembro e outubro de 2026</summary><div class="be-bridge">
 <h3 class="be-label">Por bairro</h3>
 <p class="be-where-lead"><strong>Taquara, Copacabana e Tijuca tiveram as maiores quedas entre os bairros com pelo menos cinco trechos avaliados nos dois meses.</strong></p>
 <div class="be-places">
@@ -250,7 +253,7 @@ canvas{width:100%!important;height:100%!important}
   </div>
 </details>
 </section>
-<section id="page-territorial" class="page">
+<section id="page-territorial" class="page" hidden>
   <div class="territorialGrid cleanTerritory">
     <div class="panel"><div class="panelHead"><div><h2>Mapa territorial</h2><div class="hint">Camada territorial gerencial do próprio HUB. O vínculo Bairro → Gerência segue a estrutura DLU do mapa territorial; cor indica a nota e o tamanho do círculo representa o volume de avaliações.</div></div></div><div id="map"></div></div>
     <div class="sideStack">
@@ -435,7 +438,7 @@ function pontoRepresentativoBairro(nome){
   const fb=GEO_CENTROIDS[normaliza(nome)];return fb?{lat:fb[0],lon:fb[1]}:null;
 }
 function construirCentroidesGeo(){const out={};Object.values(TERRITORIO_DLU).forEach(info=>{const c=pontoRepresentativoBairro(info.nome);if(c)out[normaliza(info.nome)]=c});return out}
-async function init(){try{$('status').textContent='Carregando base territorial do HUB, SARC e avaliações do IPL…';const[base,sarcRows,geoDlu]=await Promise.all([csv(URL_IPL),csv(URL_SARC).catch(()=>[]),fetch(URL_GEO_DLU).then(r=>r.ok?r.json():null).catch(()=>null)]);GEO_DLU=geoDlu;TERRITORIO_DLU=construirTerritorioDlu();SARC_DATA=parseSARC(sarcRows);validarCorrespondenciaGerencias();
+async function init(){try{$('status').textContent='Carregando dados do IPL…';const[base,sarcRows,geoDlu]=await Promise.all([csv(URL_IPL),csv(URL_SARC).catch(()=>[]),fetch(URL_GEO_DLU).then(r=>r.ok?r.json():null).catch(()=>null)]);GEO_DLU=geoDlu;TERRITORIO_DLU=construirTerritorioDlu();SARC_DATA=parseSARC(sarcRows);validarCorrespondenciaGerencias();
   // Instrumentação de auditoria: preserva exatamente as linhas que o PapaParse entregou ao IPL antes
   // de qualquer cálculo/filtro. Não interfere na lógica do painel; serve apenas para reconciliar perdas
   // entre a entrada bruta recebida e DATA. Avisos de parsing são guardados separadamente porque um

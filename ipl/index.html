@@ -106,6 +106,24 @@ canvas{width:100%!important;height:100%!important}
 .management-quality th { color: #aac4df; font-size: 12px; }
 .management-quality td:nth-child(4) { font-weight: 750; }
 </style>
+<style>
+#ipl-sintese{margin-bottom:16px;background:#071625;color:#f2f7fc;padding:clamp(16px,4vw,36px);border-radius:14px;font:15px/1.5 Inter,system-ui,sans-serif}
+#ipl-sintese *{box-sizing:border-box}
+#ipl-sintese h1,#ipl-sintese h2,#ipl-sintese p{margin:0}
+#ipl-sintese header{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid #2d4760;color:#aac9e5}
+#ipl-sintese .sintese-titulo{font-size:clamp(24px,4vw,38px);line-height:1.14;margin:17px 0 8px;letter-spacing:-.035em}
+#ipl-sintese .sub,#ipl-sintese small{color:#afc4da}
+#ipl-sintese .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0;border-block:1px solid #2d4760}
+#ipl-sintese article{padding:15px 14px 15px 0}
+#ipl-sintese article+article{border-left:1px solid #2d4760;padding-left:16px}
+#ipl-sintese h2{color:#a5d4fa;font-size:13px;font-weight:700}
+#ipl-sintese .value{font-size:clamp(26px,4.5vw,46px);font-weight:750;line-height:1.2;letter-spacing:-.04em}
+#ipl-sintese .notes{display:grid;gap:8px}
+#ipl-sintese details{margin-top:13px;border-top:1px solid #2d4760;padding-top:9px}
+#ipl-sintese summary{color:#a5d4fa;padding:3px 0}
+#ipl-sintese details p{margin:7px 0}
+@media(max-width:480px){#ipl-sintese .split{grid-template-columns:1fr}#ipl-sintese article+article{border-left:0;border-top:1px solid #2d4760;padding-left:0}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -125,19 +143,28 @@ canvas{width:100%!important;height:100%!important}
 <div id="contextBar" class="contextBar" aria-live="polite"></div>
 <div id="status" class="status">Carregando bases territoriais…</div>
 <section id="page-executivo" class="page active">
-<section id="ipl-boletim" aria-labelledby="ipl-boletim-titulo">
-  <h2 id="ipl-boletim-titulo">Visão executiva do Índice Padrão de Limpeza</h2>
-  <section class="be-section" aria-labelledby="ipl-cidade">
-    <h3 class="be-label" id="ipl-cidade">Cidade e meta</h3>
-    <p class="be-headline">O IPL acumulado ficou em <strong>83,3%</strong> até outubro, frente à meta anual de <strong>80,0%</strong>.</p>
-    <div class="be-figures">
-      <div class="be-fig"><div class="be-fig-name">Resultado mensal da COMLURB</div><div class="be-fig-value">−3,8 p.p.</div><div class="be-fig-base">87,1% em setembro e 83,3% em outubro de 2026</div></div>
-      <div class="be-fig"><div class="be-fig-name">Queda de setembro para outubro</div><div class="be-fig-value">26 de 32</div><div class="be-fig-base">gerências. As cinco superintendências também recuaram.</div></div>
-      <div class="be-fig"><div class="be-fig-name">Desvio padrão acumulado entre gerências</div><div class="be-fig-value">4,3</div><div class="be-fig-base">Janeiro a outubro de 2026 · Limite anual de 5,9</div></div>
-    </div>
-    <p class="be-bridge">Norte e Barra tiveram as maiores quedas entre as superintendências, de 5,9 e 5,6 p.p., respectivamente.</p>
-  </section>
-  <section class="be-section" aria-labelledby="ipl-gerencias">
+<section id="ipl-sintese">
+<p class="sub">Fechamento oficial · Outubro de 2026</p>
+<h2 class="sintese-titulo">IPL da cidade segue acima da meta. A diferença entre gerências aumentou em outubro.</h2>
+<p class="sub">Outubro caiu 3,8 p.p. frente a setembro, o melhor mês do ano até então. A nota ficou 0,5 p.p. acima da média de janeiro a agosto.</p>
+<div class="split">
+<article><h2>Meta da cidade</h2><p class="value">83,3%</p><p>Acumulado até outubro · Meta anual de 80,0%</p></article>
+<article><h2>Desvio padrão entre gerências</h2><p class="value">4,1 → 5,4</p><p>Setembro → outubro</p><small>Acumulado até outubro: 4,3 · Limite anual: 5,9</small></article>
+</div>
+<div class="notes">
+<p><b>26 das 32 gerências</b> recuaram de setembro para outubro. Quatro ficaram abaixo da própria meta no mês.</p>
+<p><b>NG25F</b> foi a única abaixo da própria meta no acumulado: 75,9% ante 76,5%.</p>
+</div>
+<details><summary>Evidências das avaliações de campo</summary>
+<p><b>Setembro a outubro.</b> Nos mesmos 303 trechos, a nota média passou de 89,6% para 87,2%. Lixo branco e entulho responderam por cerca de dois terços da perda líquida na amostra.</p>
+<p><b>Outubro a novembro.</b> Dos 516 trechos avaliados nos dois meses, 112 ficaram abaixo de 80% em ambos. A nota oficial de novembro ainda estava pendente no fechamento.</p>
+</details>
+</section>
+<details class="panel" id="ipl-detalhamento">
+  <summary style="padding:16px;font-weight:700">Detalhamento dos indicadores</summary>
+  <div class="body">
+    <div id="ipl-boletim">
+<section class="be-section" aria-labelledby="ipl-gerencias">
     <h3 class="be-label" id="ipl-gerencias">Destaques por gerência</h3>
     <div class="be-places">
       <article class="be-place"><strong class="be-place-name">NG25F</strong><div class="be-m"><small>ACUMULADO ATÉ OUTUBRO</small><span>75,9%</span></div><div class="be-m"><small>META DA GERÊNCIA</small><span>76,5%</span></div><p>Única gerência abaixo da própria meta no acumulado.</p></article>
@@ -145,12 +172,7 @@ canvas{width:100%!important;height:100%!important}
       <article class="be-place"><strong class="be-place-name">NG31V e CG08T</strong><div class="be-m"><small>MÉDIA EM NOVEMBRO · NG31V</small><span>81,4%</span></div><div class="be-m"><small>MÉDIA EM NOVEMBRO · CG08T</small><span>80,1%</span></div><p>Nos mesmos trechos avaliados em outubro, as médias passaram de 75,7% para 81,4% e de 73,8% para 80,1%, em 23 e 13 trechos, respectivamente.</p></article>
     </div>
   </section>
-  <section class="be-section" aria-labelledby="ipl-campo">
-    <h3 class="be-label" id="ipl-campo">O que mudou nas avaliações de campo</h3>
-    <p class="be-reading">Entre outubro e novembro, a média nos mesmos 516 trechos passou de 82,0% para 81,9%. <strong>112 trechos (21,7%)</strong> ficaram abaixo de 80% nos dois meses.</p>
-    <p class="be-bridge">Entre setembro e outubro, a nota média dos 303 trechos comparáveis passou de 89,6% para 87,2%. Lixo branco e entulho responderam por cerca de dois terços da perda líquida na amostra.</p>
-    <p class="be-fig-base">Avaliações de campo de 2026. Última nota oficial disponível na edição: outubro de 2026.</p>
-    <details><summary>Comparação por bairro · Setembro e outubro de 2026</summary><div class="be-bridge">
+<details><summary>Comparação por bairro · Setembro e outubro de 2026</summary><div class="be-bridge">
 <h3 class="be-label">Por bairro</h3>
 <p class="be-where-lead"><strong>Taquara, Copacabana e Tijuca tiveram as maiores quedas entre os bairros com pelo menos cinco trechos avaliados nos dois meses.</strong></p>
 <div class="be-places">
@@ -160,11 +182,7 @@ canvas{width:100%!important;height:100%!important}
 </div>
 <p class="be-fig-base">Setembro e outubro de 2026. O cruzamento encontrou 303 trechos em 85 bairros. A comparação usa a média das notas dos mesmos trechos, identificados por gerência, código do logradouro, bairro e descrição do trecho. Cada trecho tem o mesmo peso. As variações usam as médias antes do arredondamento.</p>
 </div></details>
-  </section>
-</section>
-<details class="panel" id="ipl-detalhamento">
-  <summary style="padding:16px;font-weight:700">Detalhamento dos indicadores</summary>
-  <div class="body">
+    </div>
   <div class="panel" style="margin-bottom: 16px">
     <div class="panelHead clean"><div>
       <h2>Não conformidade por gerência</h2>

@@ -99,6 +99,13 @@ canvas{width:100%!important;height:100%!important}
   }
 }
 </style>
+<style>
+.management-quality { width: 100%; min-width: 480px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.management-quality th, .management-quality td { padding: 9px 12px; text-align: right; border-bottom: 1px solid #29415a; }
+.management-quality th:first-child, .management-quality td:first-child { text-align: left; }
+.management-quality th { color: #aac4df; font-size: 12px; }
+.management-quality td:nth-child(4) { font-weight: 750; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -158,13 +165,13 @@ canvas{width:100%!important;height:100%!important}
   <div class="panel" style="margin-bottom: 16px">
     <div class="panelHead clean"><div>
       <h2>Não conformidade por gerência</h2>
-      <div class="hint">Percentual de logradouros avaliados com pelo menos um item não conforme. Cada código de logradouro conta uma vez por gerência no recorte dos filtros.</div>
+      <div class="hint">Percentual de logradouros avaliados com pelo menos um item não conforme. Cada código conta uma vez por gerência no mês. A última coluna mostra os logradouros com pelo menos uma avaliação abaixo de 80%.</div>
     </div></div>
-    <div class="body" id="nonconformityByManagement" aria-live="polite"></div>
+    <div class="body" id="nonconformityByManagement" aria-live="polite" style="overflow-x:auto"></div>
   </div>
   <div class="executiveCore">
     <div class="panel resultHero"><div class="panelHead clean"><div><h2>Resultado oficial SARC</h2><div class="hint" id="officialHeroHint">Resultado oficial da unidade selecionada</div></div></div><div class="body" id="officialHero"></div></div>
-    <div class="panel concentration"><div class="panelHead clean"><div><h2>Concentração das não conformidades</h2><div class="hint">Participação dos principais bairros nos trechos com ocorrência abaixo da referência territorial</div></div></div><div class="body" id="concentrationPanel"></div></div>
+    <div class="panel concentration"><div class="panelHead clean"><div><h2>Concentração dos trechos abaixo de 80%</h2><div class="hint">Participação dos três bairros no total de trechos com pelo menos uma avaliação abaixo de 80%</div></div></div><div class="body" id="concentrationPanel"></div></div>
   </div>
   <div class="executiveMid">
     <div class="panel"><div class="panelHead clean"><div><h2>Desempenho por gerência</h2><div class="hint">Valores oficiais por gerência; Ago/26 reconciliado com Nota Histórico IPL</div></div></div><div class="body"><div class="split"><div><div class="splitTitle green">Maiores resultados no período</div><div id="bestGers"></div></div><div><div class="splitTitle red">Gerências abaixo da meta</div><div id="attentionGers"></div></div></div></div></div>
@@ -457,11 +464,16 @@ function calculateManagementNonconformity(rows) {
     }
     if (!byManagement.has(management)) byManagement.set(management, new Map());
     const streets = byManagement.get(management);
-    streets.set(code, Boolean(streets.get(code) || row.itensNok.length));
+    const street = streets.get(code) ?? { nonconforming: false, belowReference: false };
+    street.nonconforming ||= row.itensNok.length > 0;
+    street.belowReference ||= row.nota < META;
+    streets.set(code, street);
   }
   const rates = Array.from(byManagement, ([management, streets]) => {
-    const nonconforming = Array.from(streets.values()).filter(Boolean).length;
-    return { management, total: streets.size, nonconforming, rate: 100 * nonconforming / streets.size };
+    const evaluated = Array.from(streets.values());
+    const nonconforming = evaluated.filter(street => street.nonconforming).length;
+    const belowReference = evaluated.filter(street => street.belowReference).length;
+    return { management, total: streets.size, nonconforming, rate: 100 * nonconforming / streets.size, belowRate: 100 * belowReference / streets.size };
   });
   rates.sort((a, b) => b.rate - a.rate || b.total - a.total || a.management.localeCompare(b.management, 'pt-BR'));
   return { rates, excluded };
@@ -469,21 +481,25 @@ function calculateManagementNonconformity(rows) {
 
 function renderManagementNonconformity() {
   const container = $('nonconformityByManagement');
-  const { rates, excluded } = calculateManagementNonconformity(FILTERED);
+  const availableMonths = Array.from($('fMes').options, option => option.value).filter(month => month && DATA.some(row => row.mes === month));
+  const month = $('fMes').value || availableMonths.at(-1);
+  const { rates, excluded } = calculateManagementNonconformity(FILTERED.filter(row => row.mes === month));
   container.replaceChildren();
-  const months = [...new Set(FILTERED.map(row => row.mes).filter(Boolean))].sort();
   const note = document.createElement('p');
   note.className = 'hint';
-  note.textContent = months.length ? 'Competências com avaliações no recorte: ' + months.join(', ') + '.' : 'Sem avaliações no recorte.';
+  note.textContent = month ? 'Competência: ' + month + ($('fMes').value ? '.' : ' (último mês com avaliações).') : 'Sem avaliações no recorte.';
   if (excluded) note.textContent += ' Avaliações sem código de logradouro ou gerência identificada: ' + excluded.toLocaleString('pt-BR') + '.';
   container.append(note);
-  if (!rates.length) return;
+  if (!rates.length) {
+    if (month) note.textContent += ' Sem logradouros identificados neste recorte.';
+    return;
+  }
 
   const table = document.createElement('table');
   table.setAttribute('aria-label', 'Percentual de não conformidade por gerência');
-  table.style.width = '100%';
+  table.className = 'management-quality';
   const headings = table.createTHead().insertRow();
-  for (const label of ['Gerência', 'Com não conformidade', 'Avaliados', '% não conforme']) {
+  for (const label of ['Gerência', 'Avaliados', 'Com ocorrência', '% com ocorrência', '% abaixo de 80%']) {
     const heading = document.createElement('th');
     heading.scope = 'col';
     heading.textContent = label;
@@ -492,7 +508,7 @@ function renderManagementNonconformity() {
   const body = table.createTBody();
   for (const rate of rates) {
     const row = body.insertRow();
-    for (const value of [rate.management, fmt(rate.nonconforming, 0), fmt(rate.total, 0), fmt(rate.rate) + '%']) {
+    for (const value of [rate.management, fmt(rate.total, 0), fmt(rate.nonconforming, 0), fmt(rate.rate) + '%', fmt(rate.belowRate) + '%']) {
       row.insertCell().textContent = value;
     }
   }
@@ -515,7 +531,7 @@ function renderOfficialHero(){
   const situClass=meta===null?'':( deltaMeta>=0?'good':'bad');
   $('officialHero').innerHTML=`<div class="officialScore"><div><div class="bigScore">${score!==null?fmt(score)+'%':'N/D'}</div><div class="scoreMeta"><span class="miniChip">Meta oficial ${meta!==null?fmt(meta)+'%':'N/D'}</span><span class="miniChip ${situClass}">${situ}</span><span class="miniChip">${contextoOficial()}</span></div></div><div class="scoreDetails"><div class="scoreBox"><span>Variação mensal</span><b class="${deltaPrev>=0?'good':'bad'}">${deltaPrev!==null?(deltaPrev>=0?'+':'')+fmt(deltaPrev)+' p.p.':'N/D'}</b><small>${prev?prev.mes+' → '+last.mes:''}</small></div><div class="scoreBox"><span>Distância da meta</span><b class="${deltaMeta!==null?(deltaMeta>=0?'good':'bad'):''}">${deltaMeta!==null?(deltaMeta>=0?'+':'')+fmt(deltaMeta)+' p.p.':'N/D'}</b><small>${meta===null?'Meta não cadastrada na SARC para esta unidade':'Meta da unidade na SARC'}</small></div><div class="scoreBox"><span>Variação no período</span><b class="${deltaPeriodo>=0?'good':'bad'}">${deltaPeriodo!==null?(deltaPeriodo>=0?'+':'')+fmt(deltaPeriodo)+' p.p.':'N/D'}</b><small>${first&&last?first.mes+' → '+last.mes:''}</small></div></div></div>`;
 }
-function renderConcentration(){if(!FILTERED.length){$('concentrationPanel').textContent='Sem avaliações territoriais no recorte.';return}const totalTrechos=trechosAbaixoMeta(FILTERED);const bairros=group('bairro').sort((a,b)=>b.trechosAbaixo-a.trechosAbaixo||b.reincidentes-a.reincidentes||a.media-b.media);const top=bairros.filter(x=>x.trechosAbaixo>0).slice(0,3);const topTrechos=top.reduce((s,x)=>s+x.trechosAbaixo,0);const pct=totalTrechos?topTrechos/totalTrechos*100:0;const max=Math.max(...top.map(x=>x.trechosAbaixo),1);$('concentrationPanel').innerHTML=`<div class="concWrap"><div class="concNumber">${fmt(pct,0)}%<small>dos trechos com ocorrência abaixo da referência</small></div><div class="concList">${top.map((x,i)=>`<div class="concItem"><div><b>${x.k}</b><div class="bar"><i style="width:${Math.max(5,x.trechosAbaixo/max*100)}%;background:${i===0?'#e84855':i===1?'#e87535':'#f4b84a'}"></i></div></div><span class="val ${i===0?'bad':'att'}">${x.trechosAbaixo}</span></div>`).join('')||'<div class="status">Sem trechos abaixo da referência territorial.</div>'}</div></div>`}
+function renderConcentration(){if(!FILTERED.length){$('concentrationPanel').textContent='Sem avaliações territoriais no recorte.';return}const totalTrechos=trechosAbaixoMeta(FILTERED);const bairros=group('bairro').sort((a,b)=>b.trechosAbaixo-a.trechosAbaixo||b.reincidentes-a.reincidentes||a.media-b.media);const top=bairros.filter(x=>x.trechosAbaixo>0).slice(0,3);const topTrechos=top.reduce((s,x)=>s+x.trechosAbaixo,0);const pct=totalTrechos?topTrechos/totalTrechos*100:0;const max=Math.max(...top.map(x=>x.trechosAbaixo),1);$('concentrationPanel').innerHTML=`<div class="concWrap"><div class="concNumber">${fmt(pct)}%<small>${fmt(topTrechos,0)} de ${fmt(totalTrechos,0)} trechos abaixo de 80%</small></div><div class="concList">${top.map((x,i)=>`<div class="concItem"><div><b>${x.k}</b><div class="bar"><i style="width:${Math.max(5,x.trechosAbaixo/max*100)}%;background:${i===0?'#e84855':i===1?'#e87535':'#f4b84a'}"></i></div></div><span class="val ${i===0?'bad':'att'}">${x.trechosAbaixo}</span></div>`).join('')||'<div class="status">Sem trechos abaixo da referência territorial.</div>'}</div></div>`}
 function totalNok(){let total=0;FILTERED.forEach(r=>total+=r.itensNok.length);return total}
 function gerenciaContribuicao(){const g=group('ger').filter(x=>x.k!=='Não informado').sort((a,b)=>b.trechosAbaixo-a.trechosAbaixo||a.media-b.media)[0];const total=trechosAbaixoMeta(FILTERED);return g?{...g,pct:total?g.trechosAbaixo/total*100:0}:null}
 function fatorContribuicao(){const itens={};FILTERED.forEach(r=>r.itensNok.forEach(item=>{const label=itemLabel(item);itens[label]=(itens[label]||0)+1}));const total=Object.values(itens).reduce((a,b)=>a+b,0);const top=Object.entries(itens).map(([item,n])=>({item,n,pct:total?n/total*100:0})).sort((a,b)=>b.n-a.n)[0];return top||null}

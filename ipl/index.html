@@ -153,6 +153,15 @@ canvas{width:100%!important;height:100%!important}
 .ipl-bar-value .ipl-increase{color:#ffc098}
 @media(max-width:720px){.ipl-item-controls{grid-template-columns:1fr 1fr}.ipl-bars li{grid-template-columns:minmax(0,1fr) minmax(105px,.8fr);gap:6px}.ipl-bars li>.ipl-track{grid-column:1/-1;grid-row:2}.ipl-bars li>.ipl-track+.ipl-bar-value{grid-column:2;grid-row:1}}
 </style>
+<style>
+#ipl-foco .cascade-label{position:relative}
+#ipl-foco .cascade-region{margin-left:clamp(10px,1.5vw,20px)}
+#ipl-foco .cascade-management{margin-left:clamp(20px,3vw,40px)}
+#ipl-foco .cascade-region::before,#ipl-foco .cascade-management::before{
+  content:"";position:absolute;left:-.7em;top:calc(50% - .65em);width:.47em;height:.65em;
+  border-left:1px solid #8fb6d6;border-bottom:1px solid #8fb6d6;
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -177,11 +186,11 @@ canvas{width:100%!important;height:100%!important}
 <div class="official"><strong>83,3%</strong><span>IPL oficial acumulado · Janeiro a outubro de 2026</span><small>Meta anual de 80,0%</small><small>3,3 p.p. acima da meta</small></div>
 <h2 class="focus-title">Lixo branco recuou na cidade e aumentou no Centro</h2>
 <p class="period">Logradouros com não conformidade por lixo branco · Outubro e novembro de 2026</p>
-<figure aria-label="Comparação do percentual de não conformidade por lixo branco entre outubro e novembro">
+<figure aria-label="Não conformidade por lixo branco em outubro e novembro. Recorte territorial: COMLURB, Centro e CG12I dentro do Centro.">
 <div class="legend"><span><i class="oct" aria-hidden="true"></i>Outubro</span><span><i class="nov" aria-hidden="true"></i>Novembro</span></div>
-<div class="line"><b>COMLURB</b><div class="track" aria-hidden="true"><span class="segment" style="--from:41%;--span:1%"></span><i class="point oct" style="--pos:42%"></i><i class="point nov" style="--pos:41%"></i></div><div class="value">42,0% → 41,0%<small>−1,0 p.p.</small></div></div>
-<div class="line"><b>Centro</b><div class="track" aria-hidden="true"><span class="segment" style="--from:53%;--span:5%"></span><i class="point oct" style="--pos:53%"></i><i class="point nov" style="--pos:58%"></i></div><div class="value">53,0% → 58,0%<small class="up">+5,0 p.p.</small></div></div>
-<div class="line"><b>CG12I</b><div class="track" aria-hidden="true"><span class="segment" style="--from:48%;--span:27%"></span><i class="point oct" style="--pos:48%"></i><i class="point nov" style="--pos:75%"></i></div><div class="value">48,0% → 75,0%<small class="up">+27,0 p.p.</small></div></div>
+<div class="line"><b class="cascade-label cascade-root">COMLURB</b><div class="track" aria-hidden="true"><span class="segment" style="--from:41%;--span:1%"></span><i class="point oct" style="--pos:42%"></i><i class="point nov" style="--pos:41%"></i></div><div class="value">42,0% → 41,0%<small>−1,0 p.p.</small></div></div>
+<div class="line"><b class="cascade-label cascade-region">Centro</b><div class="track" aria-hidden="true"><span class="segment" style="--from:53%;--span:5%"></span><i class="point oct" style="--pos:53%"></i><i class="point nov" style="--pos:58%"></i></div><div class="value">53,0% → 58,0%<small class="up">+5,0 p.p.</small></div></div>
+<div class="line"><b class="cascade-label cascade-management">CG12I</b><div class="track" aria-hidden="true"><span class="segment" style="--from:48%;--span:27%"></span><i class="point oct" style="--pos:48%"></i><i class="point nov" style="--pos:75%"></i></div><div class="value">48,0% → 75,0%<small class="up">+27,0 p.p.</small></div></div>
 <div class="axis" aria-hidden="true"><span></span><div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div>
 </figure>
 <p class="strategic-exception"><strong>NG25F</strong> · Única gerência abaixo da própria meta no acumulado até outubro: <b>75,9%</b> ante <b>76,5%</b>.</p>

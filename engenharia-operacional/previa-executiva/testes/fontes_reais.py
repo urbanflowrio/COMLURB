@@ -1,6 +1,6 @@
 """Abre a prévia sem interceptar nada: lê as planilhas publicadas e consulta INMET e Open-Meteo de verdade.
 Uso: python3 fontes_reais.py URL [URL ...]   (resultado em PREVIA_SAIDA/fontes_reais.json)"""
-import asyncio, json, os, shutil, sys
+import asyncio, json, os, re, shutil, sys
 from pathlib import Path
 from playwright.async_api import async_playwright
 SAIDA = Path(os.environ.get('PREVIA_SAIDA', Path(__file__).resolve().parent / 'resultados'))
@@ -26,16 +26,21 @@ async def abrir(url, largura):
         pg.on('requestfailed', lambda r: rede.append(r.url.split('?')[0][:120] + ' · ' + (r.failure or '')))
         pg.on('response', lambda r: r.status >= 400 and rede.append(f'{r.status} {r.url.split("?")[0][:120]}'))
         resp = await pg.goto(url, wait_until='domcontentloaded', timeout=60000)
+        aviso = None
+        if 'Notice' in (await pg.title()):
+            aviso = (await pg.locator('body').inner_text())[:400]
+            alvo = pg.locator('a, button').filter(has_text=re.compile('continu|proceed|view|open|visualiz|prosseg', re.I)).first
+            if await alvo.count(): await alvo.click(); await pg.wait_for_load_state('domcontentloaded')
         try: await pg.wait_for_function('document.body.dataset.estado', timeout=90000)
         except Exception as e:
             r = {'url': url, 'largura': largura, 'falha': 'página não terminou de carregar: ' + str(e)[:120], 'http': resp.status if resp else None, 'tipo': resp.headers.get('content-type') if resp else None,
-                 'titulo': await pg.title(), 'rede': rede[:25], 'console': cons[:25], 'erros': erros}
+                 'titulo': await pg.title(), 'aviso': aviso, 'rede': rede[:25], 'console': cons[:25], 'erros': erros}
             await b.close(); return r
         try: await pg.wait_for_function('window.ENG_CHUVA', timeout=90000)
         except Exception: pass
-        r = await pg.evaluate(JS); r.update(url=url, largura=largura, erros=erros, rede=rede[:20], console=cons[:15], largura_doc=await pg.evaluate('document.documentElement.scrollWidth'))
+        r = await pg.evaluate(JS); r.update(aviso=aviso, url_final=pg.url, url=url, largura=largura, erros=erros, rede=rede[:20], console=cons[:15], largura_doc=await pg.evaluate('document.documentElement.scrollWidth'))
         SAIDA.mkdir(parents=True, exist_ok=True)
-        nome = ('githack' if 'githack' in url else 'local') + f'_{largura}'
+        nome = ('githack' if 'githack' in url else 'htmlpreview' if 'htmlpreview' in url else 'local') + f'_{largura}'
         await pg.screenshot(path=str(SAIDA / f'fontes_reais_{nome}.png'), full_page=False)
         await pg.locator('#mais summary').click(); await pg.locator('#m-chuva').scroll_into_view_if_needed(); await pg.wait_for_timeout(400)
         await pg.screenshot(path=str(SAIDA / f'fontes_reais_{nome}_chuva.png'), full_page=False)
@@ -50,8 +55,8 @@ if __name__ == '__main__':
     linhas = ['## Prévia Engenharia e Operações · fontes reais', '']
     for r in res:
         linhas.append(f"### {r['url']} · {r['largura']}px")
-        if 'falha' in r: linhas.append(f"- Falhou ao abrir: {r['falha']} · HTTP {r.get('http')} · {r.get('tipo')} · título: {r.get('titulo')}"); linhas.append(f"- Rede: `{json.dumps(r.get('rede'), ensure_ascii=False)}`"); linhas.append(f"- Console: `{json.dumps(r.get('console'), ensure_ascii=False)}`"); linhas.append(f"- Erros: `{json.dumps(r.get('erros'), ensure_ascii=False)}`"); continue
-        linhas += [f"- Estado: {r['estado']} · erros de script: {len(r['erros'])} · rolagem lateral: {'não' if r['largura_doc'] <= r['largura'] else 'sim'}",
+        if 'falha' in r: linhas.append(f"- Falhou ao abrir: {r['falha']} · HTTP {r.get('http')} · {r.get('tipo')} · título: {r.get('titulo')} · aviso: {r.get('aviso')}"); linhas.append(f"- Rede: `{json.dumps(r.get('rede'), ensure_ascii=False)}`"); linhas.append(f"- Console: `{json.dumps(r.get('console'), ensure_ascii=False)}`"); linhas.append(f"- Erros: `{json.dumps(r.get('erros'), ensure_ascii=False)}`"); continue
+        linhas += [f"- Aviso intermediário: {r.get('aviso')} · URL final: {r.get('url_final')}", f"- Estado: {r['estado']} · erros de script: {len(r['erros'])} · rolagem lateral: {'não' if r['largura_doc'] <= r['largura'] else 'sim'}",
                    f"- Fontes: `{json.dumps(r['fontes'], ensure_ascii=False)}`", f"- Competência: `{json.dumps(r['competencia'], ensure_ascii=False)}`",
                    f"- Meses da base de frota: `{json.dumps(r.get('frota_meses'), ensure_ascii=False)}`",
                    f"- Cobertura parcial: `{json.dumps(r['cobertura'], ensure_ascii=False)}` · células com precisão integral: {r['precisao_celulas']} · linhas com milhar: `{r['milhar']}`",
@@ -59,5 +64,5 @@ if __name__ == '__main__':
                    f"- Falhas de rede: `{json.dumps(r['rede'], ensure_ascii=False)}`", f"- Console: `{json.dumps(r.get('console'), ensure_ascii=False)}`", '']
     md = '\n'.join(linhas); print(md)
     if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(md + '\n')
-    locais = [r for r in res if 'githack' not in r['url']]
+    locais = [r for r in res if 'githack' not in r['url'] and 'htmlpreview' not in r['url']]
     sys.exit(0 if all(r.get('estado') == 'pronto' and not r.get('erros') for r in locais) else 1)

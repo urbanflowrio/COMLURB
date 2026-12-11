@@ -33,7 +33,8 @@ jobs:
         run: |
           python3 engenharia-operacional/previa-executiva/testes/fontes_reais.py \
             "http://127.0.0.1:8790/engenharia-operacional/previa-executiva/" \
-            "https://raw.githack.com/urbanflowrio/COMLURB/${GITHUB_SHA}/engenharia-operacional/previa-executiva/index.html"
+            "https://raw.githack.com/urbanflowrio/COMLURB/${GITHUB_SHA}/engenharia-operacional/previa-executiva/index.html" \
+            "https://htmlpreview.github.io/?https://github.com/urbanflowrio/COMLURB/blob/${GITHUB_SHA}/engenharia-operacional/previa-executiva/index.html"
       - name: Guardar resultados e capturas
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

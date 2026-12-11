@@ -1,0 +1,65 @@
+name: Engenharia e Operações · testes com fontes simuladas e reais
+on:
+  push:
+    branches: [engenharia-previa-executiva-out-nov-2026]
+    paths:
+      - 'engenharia-operacional/**'
+      - '!engenharia-operacional/**/*.md'
+      - 'assets/components/hub-core.js'
+      - 'assets/components/hub-sources.js'
+      - 'assets/components/hub-utils.js'
+      - '.github/workflows/previa-engenharia.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'engenharia-operacional/**'
+      - '!engenharia-operacional/**/*.md'
+      - 'assets/components/hub-core.js'
+      - 'assets/components/hub-sources.js'
+      - 'assets/components/hub-utils.js'
+      - '.github/workflows/previa-engenharia.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Instalar Playwright
+        run: |
+          python3 -m pip install --break-system-packages playwright==1.63.0
+          python3 -m playwright install --with-deps chromium
+      - name: Comparativo do leitor da frota (fixture de 11/12 e planilhas publicadas)
+        run: |
+          mkdir -p resultados
+          npm install --prefix /tmp/pp papaparse@5.4.1 >/dev/null
+          export PAPAPARSE=/tmp/pp/node_modules/papaparse
+          cd engenharia-operacional/testes
+          node comparativo_frota.mjs fixtures/frota_2026-12-11_16h ../../resultados/comparativo_frota_fixture.json
+          node comparativo_frota.mjs publicada ../../resultados/comparativo_frota_publicada.json | tee ../../resultados/comparativo_frota_publicada.txt
+          { echo '## Comparativo do leitor da frota · planilhas publicadas'; echo; echo '```'; cat ../../resultados/comparativo_frota_publicada.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Servir a branch sem publicação
+        run: python3 -m http.server 8790 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+      - name: Cenários com fontes simuladas (parser, atual, novo mês, parcial, falhas, precipitação, virada 2027)
+        env:
+          PREVIA_SAIDA: resultados
+        run: python3 engenharia-operacional/testes/cenarios.py
+      - name: Fontes reais (planilhas publicadas, INMET e Open-Meteo) e link de prévia
+        if: always()
+        env:
+          PREVIA_SAIDA: resultados
+        run: |
+          python3 engenharia-operacional/testes/fontes_reais.py \
+            "http://127.0.0.1:8790/engenharia-operacional/" \
+            "https://raw.githack.com/urbanflowrio/COMLURB/${{ github.event.pull_request.head.sha || github.sha }}/engenharia-operacional/index.html"
+      - name: Guardar resultados e capturas
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: engenharia-testes
+          path: resultados/
+          retention-days: 14

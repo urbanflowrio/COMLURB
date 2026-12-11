@@ -68,10 +68,16 @@ function carregarGlobal(rel, nome) {
 /* ---------- 1 · Engenharia × fixture real do relatório DTE ---------- */
 grupo("Engenharia · rótulos lidos do Relatório Mensal DTE existem na fixture real");
 (function () {
-  var html = ler("engenharia-operacional/index.html");
-  var linhas = parseCSV(ler("testes/fixtures/dte-geral-real.csv"));
-  var re = /(?:relatorioSerie|execRelatorioMap)\(\s*[^,]+,\s*"([^"]+)"/g, m, rotulos = {};
-  while ((m = re.exec(html))) rotulos[m[1]] = true;
+  // A leitura do relatório DTE fica em engenharia-operacional/carga.js desde a
+  // substituição do painel (dez/2026): porRotulo("rótulo"), naSecao("seção", "rótulo"),
+  // aposTitulo("título", "rótulo") e metricaAposTitulo("título", "métrica").
+  var codigo = ler("engenharia-operacional/carga.js");
+  // Fixture histórica (mai/26) mais a leitura do relatório publicado em 11/12/2026,
+  // que já traz linhas novas como "Pás Carregadeiras Interna TGM".
+  var linhas = parseCSV(ler("testes/fixtures/dte-geral-real.csv")).concat(parseCSV(ler("engenharia-operacional/testes/fixtures/atual/dte.csv")));
+  var re = /\b(?:porRotulo|naSecao|aposTitulo|metricaAposTitulo)\(\s*"([^"]+)"(?:\s*,\s*"([^"]+)")?/g, m, rotulos = {};
+  while ((m = re.exec(codigo))) { rotulos[m[1]] = true; if (m[2]) rotulos[m[2]] = true; }
+  delete rotulos.titulo; delete rotulos.rotulo;
   var lista = Object.keys(rotulos);
   verdadeiro("O painel declara rótulos lidos do relatório DTE", lista.length > 0, lista.length);
   lista.forEach(function (rotulo) {

@@ -1,22 +1,66 @@
 # Engenharia e Operações
 
-Painel executivo do HUB COMLURB para acompanhamento de indicadores operacionais do DTE, coleta seletiva, frota, produtividade, clima e indicadores complementares.
+Painel executivo do HUB COMLURB para destinação e biogás, coleta seletiva, utilização da frota e equipamentos e infraestrutura, no padrão visual e editorial do IPL. Substitui, a partir de dezembro de 2026, o painel anterior (que continua no histórico do Git).
 
 ## Arquivos do módulo
 
-- `index.html`: interface, regras de leitura, filtros, gráficos e detalhamentos.
-- `fleet-snapshot.js`: contingência local das planilhas de frota. Não é a origem preferencial quando a fonte publicada está disponível.
-- `REVISAO_TECNICA.md`: escopo, verificações, limites e pendências da revisão vigente.
-- `piloto/` e `piloto-snapshot/`: artefatos técnicos que não integram o menu executivo.
+- `index.html`: estrutura e estilo da página.
+- `carga.js`: leitura das fontes. O bloco 1 copia literalmente as funções de leitura do painel anterior (CSV publicado, rota gviz, JSONP e contingência da frota). O bloco 2 monta o modelo da página e aplica as correções descritas abaixo. **É aqui que se configuram as abas da Tabela 1493.**
+- `app.js`: cartões, manchete, comparativos, insights, consulta por indicador e seção "Para aprofundar". Todo número e texto é calculado a cada abertura; não é preciso editar o HTML a cada mês.
+- `precisao-dte.js` e `precisao-1493.js`: valores integrais lidos em 11/12/2026, usados só quando o valor publicado é igual ao integral arredondado (mesma regra de `TRATOR_CORTE_PRECISAO`).
+- `contingencia.js`: cópia do Relatório DTE e da Tabela 1493 lida em 11/12/2026, usada só se a fonte publicada não responder.
+- `fleet-snapshot.js` e `fleet-snapshot-complemento.js`: contingência da Utilização da Frota (complemento auditado de agosto a outubro de 2026).
+- `testes/`: cenários com fontes simuladas, teste com fontes reais e comparativo do leitor da frota (ver `testes/README.md`).
+- `VALIDACAO_2026-12-11.md`: relatório de validação que antecedeu a substituição.
+- `REVISAO_TECNICA.md`, `piloto/` e `piloto-snapshot/`: registros técnicos do painel anterior; não integram o menu executivo.
+
+## Fontes
+
+- Relatório Mensal DTE, aba `geral` (`DTE_RELATORIO_GERAL` em `assets/components/hub-sources.js`).
+- Tabela 1493, uma aba publicada por ano.
+- Utilização da Frota: bases de Coleta Domiciliar, Coleta Seletiva e Lixo Público.
+- Precipitação: INMET (estação A601), com Open-Meteo como apoio. A página registra qual das duas respondeu e avisa quando nenhuma responde.
 
 ## Regras vigentes
 
-- A janela temporal padrão contém até 13 competências, encerrando na última competência válida.
-- Ausência ou conteúdo inválido deve ser apresentado como informação indisponível, nunca convertido automaticamente em zero.
-- O snapshot de frota contém uma codificação excepcional: `21/01/2026` representa janeiro de 2021 e `26/07/2026` representa julho de 2026.
-- O indicador de Poda Mecanizada não deve ser exibido enquanto a série oficial de manejos realizados não estiver disponível.
-- O botão Home é inserido por `assets/components/hub-layout.js` e aponta para `../index.html`.
+- **Competência por indicador:** um mês entra quando o total e todas as linhas do indicador estão preenchidos. Mês incompleto aparece como aviso e fica fora de comparações e textos.
+- **Cobertura da Utilização da Frota:** um mês é parcial quando falta alguma gerência que lançou nos três meses anteriores. Mês parcial mostra a cobertura e não é comparado com o mês completo anterior.
+- **Lixo público em fevereiro e abril de 2026:** continuam sinalizados como parciais (falta da TGC em fevereiro e da SGE em abril) até a DTE confirmar quais gerências eram esperadas. A regra de cobertura não muda antes dessa resposta.
+- **Coleta seletiva:** a utilização da frota COMLURB usa o DTE quando publicado e, nos meses seguintes, a base Utilização da Frota se estiver completa. O volume total segue a Tabela 1493.
+- **Números com separador de milhar na frota:** a planilha publica parte dos pesos e capacidades como `2.106,00`. O leitor comum do HUB (`HUB.format.toNumber`) lê esse formato como 0 e a linha seria descartada. `carga.js` retira o separador de milhar antes da mescla, só nos campos de peso e capacidade da frota. Com isso a leitura das planilhas publicadas coincide com o complemento auditado de agosto a outubro de 2026. `hub-utils.js` não foi alterado.
+- **Falhas:** sem fonte publicada, a página usa a contingência e avisa no topo e na consulta. Sem fonte nem contingência, o indicador aparece como indisponível, nunca como zero.
+- **Alternativos não cadastrados** (coleta seletiva): terceiros, catadores, pequenos depósitos e cooperativas sem cadastro na COMLURB, medidos por declaração de grandes comercializadores de recicláveis. Não são usados como destaque executivo.
+
+## Virada de ano
+
+### Tabela 1493: onde configurar a aba do novo ano
+
+Em `carga.js`, no objeto `ENG_CONFIG`, a lista `tabelas1493`:
+
+```js
+tabelas1493: (window.ENG_TABELAS_1493 || [
+  { ano: 2025, gid: "616621942" },
+  { ano: 2026, gid: "677183986" },
+  { ano: 2027, gid: null }
+])
+```
+
+Quando a aba de 2027 for publicada na web, copie o número que aparece depois de `gid=` no link publicado e troque `null` por esse número entre aspas, por exemplo `{ ano: 2027, gid: "123456789" }`. Para 2028, acrescente uma linha `{ ano: 2028, gid: null }` no mesmo formato.
+
+- O ano é conferido pelo conteúdo da aba (linha "Total AAAA"). Se o `gid` apontar para a aba de outro ano, a página avisa.
+- Enquanto o `gid` for `null`, a página avisa que a aba ainda não foi configurada, mantém o volume da coleta seletiva no último mês publicado e segue normalmente nas demais frentes.
+- O teste `virada_2027` simula a aba configurada e o `virada_sem_aba`, a aba ausente.
+
+### Utilização da Frota: formato da data
+
+A coluna de competência das três bases deve manter o formato atual, **mês abreviado com ponto, hífen e ano com dois dígitos**: `jan.-27`, `fev.-27`, `mar.-27`. Também são lidos corretamente `jan/27`, `01/2027` e `2027-01-01`.
+
+Não usar o formato `27/01/2026` (ano no primeiro campo e 2026 no último). O painel herda do snapshot antigo a regra de que `21/01/2026` a `26/07/2026` significam janeiro de 2021 a julho de 2026. Essa regra vale só de 21 a 26: `27/01/2026` seria lido como janeiro de 2026, e não de 2027.
+
+## Testes
+
+Ver `testes/README.md`. O workflow `.github/workflows/previa-engenharia.yml` roda os cenários, o comparativo da frota e o teste com fontes reais no caminho `/engenharia-operacional/`.
 
 ## Publicação
 
-Preservar os caminhos do módulo. Antes da homologação final, validar as fontes publicadas, os totais, filtros, detalhamentos, desktop e celular conforme `REVISAO_TECNICA.md`.
+Preservar os caminhos do módulo. O link da Home e do Boletim Executivo aponta para `engenharia-operacional/`.

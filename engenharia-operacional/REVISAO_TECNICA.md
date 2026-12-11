@@ -1,5 +1,7 @@
 # Revisão técnica | Engenharia e Operações
 
+> Registro do painel anterior a dezembro de 2026. O painel atual está descrito em `README.md` e validado em `VALIDACAO_2026-12-11.md`.
+
 Identificação: `DTE-2026-09-15-REV-01`  
 Data: 15 de setembro de 2026  
 Situação: estrutura técnica aprovada; conciliação externa e validação visual publicadas pendentes.

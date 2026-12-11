@@ -1,4 +1,4 @@
-/* HUB COMLURB · Engenharia e Operações · prévia executiva · interface
+/* HUB COMLURB · Engenharia e Operações · painel executivo · interface
    Todo texto com número é gerado a partir do modelo carregado (carga.js). */
 (function () {
 'use strict';

@@ -3,13 +3,13 @@
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const Papa = require(process.env.PAPAPARSE || 'papaparse');
-const raiz = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
+const raiz = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 // 1) toNumber oficial, extraído de assets/components/hub-utils.js sem alteração
 const utils = fs.readFileSync(path.join(raiz, 'assets/components/hub-utils.js'), 'utf8');
 const corpo = utils.match(/toNumber\(v\) \{([\s\S]*?)\n  \},/)[1];
 const toNumber = new Function('v', corpo);
 // 2) normalização da prévia, extraída de carga.js
-const carga = fs.readFileSync(path.join(raiz, 'engenharia-operacional/previa-executiva/carga.js'), 'utf8');
+const carga = fs.readFileSync(path.join(raiz, 'engenharia-operacional/carga.js'), 'utf8');
 const semMilhar = eval('(' + carga.match(/const engSemMilhar = (v => \{[\s\S]*?\});/)[1] + ')');
 // 3) complemento auditado do painel oficial
 const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(raiz, 'engenharia-operacional/fleet-snapshot-complemento.js'), 'utf8'), ctx);

@@ -5,7 +5,7 @@ import asyncio, datetime, json, os, re, shutil, sys
 from pathlib import Path
 from playwright.async_api import async_playwright
 AQUI = Path(__file__).resolve().parent
-BASE = os.environ.get('PREVIA_BASE', 'http://localhost:8790/engenharia-operacional/previa-executiva/')
+BASE = os.environ.get('PREVIA_BASE', 'http://localhost:8790/engenharia-operacional/')
 FX = AQUI / 'fixtures'
 SAIDA = Path(os.environ.get('PREVIA_SAIDA', AQUI / 'resultados'))
 GID = {'616621942': 'ind2025', '677183986': 'ind2026', '2027000001': 'ind2027', '0': 'dte', '1898137343': 'coleta_domiciliar', '1599396593': 'coleta_seletiva', '1210816191': 'lixo_publico'}
@@ -90,6 +90,7 @@ async def rodar(cen, largura=1440):
         if cen == 'unitarios': r['unit'] = await pg.evaluate(UNIT)
         r['largura_doc'] = await pg.evaluate('document.documentElement.scrollWidth'); r['largura'] = largura
         if r['estado'] == 'pronto' and cen not in ('unitarios', 'chuva_inmet', 'chuva_indisponivel', 'virada_sem_aba'): r.update(await interacoes(pg))
+        r['cob_lixo'] = await pg.evaluate("(() => { const c = (window.ENG_MODELO && ENG_MODELO.cobertura && ENG_MODELO.cobertura.lixo) || {}; return { fev: c['2026-02'] ? c['2026-02'].falta : null, abr: c['2026-04'] ? c['2026-04'].falta : null }; })()")
         if cen.startswith('virada'): r['ultimo_mes'] = await pg.evaluate('ENG_MODELO.months.slice(-1)[0]'); r['card0_txt'] = r['cards'][0] if r['cards'] else ''
         SAIDA.mkdir(parents=True, exist_ok=True)
         await pg.screenshot(path=str(SAIDA / f'{cen}_{largura}.png'), full_page=False)
@@ -104,7 +105,9 @@ CHECKS = {
     ('seletiva frota em novembro', tem(r['comp'][1], 'Novembro de 2026') and tem(r['selutil'][1], '63,8%', 'novembro de 2026')),
     ('base parcial sem comparação', tem(r.get('frota_parcial', [''])[0], 'parcial', 'SG07S') and tem(r.get('frota_parcial', ['', ''])[1], 'comparação suspensa')),
     ('troca de mês', tem(r.get('troca_mes'), 'comparado a')),
-    ('veículos por gerência', r.get('expande', 0) > 0)],
+    ('veículos por gerência', r.get('expande', 0) > 0),
+    ('lixo público fev/26 parcial (TGC) até a DTE responder', 'TGC' in (r['cob_lixo']['fev'] or [])),
+    ('lixo público abr/26 parcial (SGE) até a DTE responder', 'SGE' in (r['cob_lixo']['abr'] or []))],
   'novo': lambda r: [('referência novembro', tem(r['sub'], 'Novembro de 2026 comparado a outubro de 2026')),
     ('cartões em novembro', all(tem(c, 'Competência: novembro de 2026') for c in r['cards'])),
     ('base domiciliar completa', r['frota_domiciliar'][0] == '2026-11'),

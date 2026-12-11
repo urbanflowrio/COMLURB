@@ -1,6 +1,6 @@
-/* HUB COMLURB · Engenharia e Operações · prévia executiva · carga de dados
-   Bloco 1: funções copiadas literalmente de engenharia-operacional/index.html (mesma regra de leitura do painel oficial).
-   Bloco 2: normalização para a prévia. */
+/* HUB COMLURB · Engenharia e Operações · painel executivo · carga de dados
+   Bloco 1: funções copiadas literalmente do painel anterior (engenharia-operacional/index.html em main antes da substituição), com a mesma regra de leitura.
+   Bloco 2: normalização para o painel. */
 (function(){
 'use strict';
 /* ---------- Bloco 1 · cópia literal do painel oficial ---------- */
@@ -234,7 +234,7 @@ function fleetFamily(raw){
 }
 /* ---------- Bloco 2 ---------- */
 /* ===================================================================
-   Normalização para a prévia executiva. Usa os leitores oficiais acima.
+   Normalização para o painel executivo. Usa os leitores oficiais acima.
    Saída: window.ENG.carregar() -> Promise<Modelo>
    =================================================================== */
 const ENG_CONFIG = {

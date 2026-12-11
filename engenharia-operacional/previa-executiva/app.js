@@ -151,7 +151,7 @@ function competencia(IND) {
   const cobTxt = s => { const ks = Object.keys(M.cobertura[s]).sort(); const k = ks.slice(-1)[0]; const c = k && M.cobertura[s][k]; return c ? `${MESL[+k.slice(5) - 1]} parcial (${c.lancadas} gerências, ante ${c.antes} no mês anterior)` : (k ? `${MESL[+k.slice(5) - 1]} completo` : 'sem dado'); };
   const linhas = [
     ['Destinação e Biogás', nome(iD), M.fontes.dte === 'erro' ? 'Relatório Mensal DTE indisponível agora, sem contingência.' : `Relatório Mensal DTE.${proxNao(iD)}${parcTxt(achar(IND, 'etr'))}`],
-    ['Coleta Seletiva', nome(iB != null && (iS == null || iB > iS) ? iB : iS), (iB != null && iS != null && iB > iS) ? `Peso e utilização da frota COMLURB: ${mLong(iB)}, completo nas regionais (planilha Utilização da Frota). Volume total da seletiva e índice de captura: ${mLong(iS)} (Tabela 1493).${proxNao(iS, 'na Tabela 1493')}` : `Volume total e índice de captura: ${nome(iS).toLowerCase()} (Tabela 1493). Frota COMLURB: ${nome(iB).toLowerCase()} (planilha Utilização da Frota).`],
+    ['Coleta Seletiva', nome(iB != null && (iS == null || iB > iS) ? iB : iS), (iB != null && iS != null && iB > iS) ? `Peso e utilização da frota COMLURB: ${mLong(iB)}, completo nas regionais (planilha Utilização da Frota). Volume total da seletiva e índice de captura: ${mLong(iS)} (Tabela 1493).${proxNao(iS, 'na Tabela 1493')}${M.abas1493Faltando.length ? ` A aba ${M.abas1493Faltando.join(', ')} da Tabela 1493 ainda não está configurada no HUB.` : ''}` : `Volume total e índice de captura: ${nome(iS).toLowerCase()} (Tabela 1493). Frota COMLURB: ${nome(iB).toLowerCase()} (planilha Utilização da Frota).`],
     ['Utilização da Frota', nome(iP), `Frota própria e utilização por serviço: ${M.fontes.dte === 'erro' ? 'Relatório Mensal DTE indisponível agora.' : 'Relatório Mensal DTE.' + proxNao(iP)} Base por unidade: coleta domiciliar com ${cobTxt('domiciliar')}; lixo público com ${cobTxt('lixo')}.`],
     ['Equipamentos e Infraestrutura', nome(iQ), M.fontes.dte === 'erro' ? 'Relatório Mensal DTE indisponível agora, sem contingência.' : `Relatório Mensal DTE.${proxNao(iQ)}${parcTxt(achar(IND, 'corte'))}`]
   ];
@@ -159,15 +159,18 @@ function competencia(IND) {
   // situação das fontes
   const f = M.fontes, txt = [];
   const modo = m => m === 'publicada' || m === 'live' || m === 'combined' ? 'ok' : m === 'contingencia' || m === 'snapshot' ? 'cont' : 'erro';
-  const lidas = [['Relatório Mensal DTE', f.dte], ['Tabela 1493 · 2025', f.ind2025], ['Tabela 1493 · 2026', f.ind2026], ['Frota · coleta domiciliar', f.frota.domiciliar], ['Frota · coleta seletiva', f.frota.seletiva], ['Frota · lixo público', f.frota.lixo]];
+  const lidas = [['Relatório Mensal DTE', f.dte], ...f.tabelas1493.filter(t => t.gid).map(t => ['Tabela 1493 · ' + (t.anoDetectado || t.ano), t.modo]), ['Frota · coleta domiciliar', f.frota.domiciliar], ['Frota · coleta seletiva', f.frota.seletiva], ['Frota · lixo público', f.frota.lixo]];
   const cont = lidas.filter(([, m]) => modo(m) === 'cont'), err = lidas.filter(([, m]) => modo(m) === 'erro');
+  if (M.abas1493Faltando.length) txt.push(`Tabela 1493: a aba de ${lista(M.abas1493Faltando.map(String))} não está configurada no HUB; o volume total da coleta seletiva e o índice de captura param no último mês das abas configuradas.`);
+  if (M.abas1493Divergentes.length) txt.push(M.abas1493Divergentes.map(d => `Tabela 1493: a aba configurada como ${d.configurado} traz dados de ${d.detectado}; a página usa ${d.detectado}.`).join(' '));
   const el = $('src-status');
-  if (!cont.length && !err.length) { el.className = 'src-ok'; el.textContent = 'Fontes publicadas carregadas agora: Relatório Mensal DTE, Tabela 1493 e Utilização da Frota.'; }
+  if (!cont.length && !err.length && !txt.length) { el.className = 'src-ok'; el.textContent = 'Fontes publicadas carregadas agora: Relatório Mensal DTE, Tabela 1493 e Utilização da Frota.'; }
   else {
     el.className = 'warn';
     if (cont.length) txt.push(`${lista(cont.map(c => c[0]))}: a fonte publicada não respondeu; a página usa a última leitura de contingência${f.contingenciaLidaEm ? ` (${f.contingenciaLidaEm.split('-').reverse().join('/')} para DTE e 1493; fechamento de outubro de 2026 para a frota)` : ''}.`);
     if (err.length) txt.push(`${lista(err.map(c => c[0]))}: sem dado. Os indicadores dessa fonte aparecem como indisponíveis, sem valores zerados.`);
     el.textContent = txt.join(' ');
+    if (!cont.length && !err.length) el.textContent = 'Fontes publicadas carregadas agora. ' + txt.join(' ');
   }
 }
 
@@ -305,7 +308,7 @@ function render(rebuild = true) {
   if (parcial != null) { const p = a.parc[parcial]; msg = `${cap(mLong(parcial))} está parcial nesta fonte${p.motivo ? ' (base Utilização da Frota com gerências faltando)' : ` (${p.cheias} de ${p.de} linhas preenchidas)`} e fica fora da comparação.`; }
   if (ind.flag && (ind.flag.includes(j) || ind.flag.includes(j - 1))) msg += (msg ? ' ' : '') + `${cap(mLong(ind.flag.find(k => k === j || k === j - 1)))} repete, em estações, os valores de doze meses antes. A comparação com esse mês exige confirmação da área.`;
   if (ind.id === 'selutil' && M.selUtilOrigem[j] === 'base') msg += (msg ? ' ' : '') + `${cap(mLong(j))} vem da planilha Utilização da Frota (regionais completas); o Relatório Mensal DTE ainda não tem esse mês.`;
-  const fm = ind.fonte === 'dte' ? M.fontes.dte : ind.fonte === '1493' ? M.fontes.ind2026 : M.fontes.frota.seletiva;
+  const fm = ind.fonte === 'dte' ? M.fontes.dte : ind.fonte === '1493' ? (M.fontes.tabelas1493.filter(t => t.gid).slice(-1)[0] || {}).modo : M.fontes.frota.seletiva;
   if (fm === 'contingencia' || fm === 'snapshot') msg += (msg ? ' ' : '') + 'Fonte publicada indisponível agora: valores da última leitura de contingência.';
   w.hidden = !msg; w.textContent = msg;
   $('lg-prev').textContent = cap(MESL[mMes(j - 1)]); $('lg-cur').textContent = cap(MESL[mMes(j)]); $('lg-ref').hidden = !ind.ref;
@@ -360,12 +363,12 @@ function conciliacao(IND) {
     }
     it.push(['Precisão do CSV publicado', t]);
   } else it.push(['Precisão do CSV publicado', 'O CSV publicado do DTE traz valores arredondados e não há leitura integral para os meses exibidos. Variações calculadas sobre valores arredondados podem diferir em uma unidade da última casa.']);
-  const p14 = M.precisao1493 || []; if (p14.length) { const iS2 = achar(IND, 'selvol')._a.ult; it.push(['Precisão da Tabela 1493', `O CSV publicado da Tabela 1493 arredonda as toneladas. Nos meses de 2026 até ${mLong(iS2)}, a página usa os valores integrais lidos em ${(window.ENG_PRECISAO_1493 || {}).lidoEm?.split('-').reverse().join('/')}, só onde o publicado coincide com o integral arredondado (${p14.length} células). Nos meses seguintes, usa os valores publicados.`]); }
+  const p14 = M.precisao1493 || []; if (p14.length) { const iS2 = achar(IND, 'selvol')._a.ult; it.push(['Precisão da Tabela 1493', `O CSV publicado da Tabela 1493 arredonda as toneladas. Nos meses lidos com precisão integral, até ${mLong(iS2)}, a página usa os valores integrais lidos em ${(window.ENG_PRECISAO_1493 || {}).lidoEm?.split('-').reverse().join('/')}, só onde o publicado coincide com o integral arredondado (${p14.length} células). Nos meses seguintes, usa os valores publicados.`]); }
   const mil = M.frotaMilhar || {}; const tm = Object.entries(mil).filter(([, n]) => n); if (tm.length) it.push(['Números com separador de milhar', `Na planilha Utilização da Frota publicada, ${tm.map(([s, n]) => `${n} linhas de ${{ domiciliar: 'coleta domiciliar', seletiva: 'coleta seletiva', lixo: 'lixo público' }[s]}`).join(' e ')} trazem peso ou capacidade com separador de milhar (ex.: 2.106,00). A função oficial HUB.format.toNumber lê esse formato como zero e descarta a linha; no painel atual, o efeito fica oculto nos meses cobertos pelo complemento auditado. A prévia normaliza esses números antes da mescla oficial.`]);
   // alternativos
   const nc = M.sel['Cooperativas · não cadastradas'], med = y => { const v = M.months.map((k, i) => k.startsWith(y) ? nc[i] : null).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-  const m25 = med('2025'), m26 = med('2026');
-  it.push(['Alternativos não cadastrados', `Na Tabela 1493, a linha se chama "Cooperativas · Não Cadastrados". O Anexo II da DSU (2023) e o texto do Acordo de Resultados definem a categoria como terceiros, catadores, veículos, pequenos depósitos e cooperativas não cadastrados na COMLURB que coletam ou recebem recicláveis domiciliares. O volume não vem de pesagem da COMLURB: é apurado por relatório de grandes entidades de comercialização de recicláveis.${m25 && m26 ? ` Média mensal nos meses exibidos: ${nf(m25)} t em 2025 e ${nf(m26)} t em 2026, sem registro de mudança de critério na fonte.` : ''} Não localizei uma versão de 2026 da definição. Por isso, a participação da categoria não é usada como destaque executivo.`]);
+  const anosNC = [...new Set(M.months.map(k => k.slice(0, 4)))].map(y => [y, med(y)]).filter(x => x[1] != null);
+  it.push(['Alternativos não cadastrados', `Na Tabela 1493, a linha se chama "Cooperativas · Não Cadastrados". O Anexo II da DSU (2023) e o texto do Acordo de Resultados definem a categoria como terceiros, catadores, veículos, pequenos depósitos e cooperativas não cadastrados na COMLURB que coletam ou recebem recicláveis domiciliares. O volume não vem de pesagem da COMLURB: é apurado por relatório de grandes entidades de comercialização de recicláveis.${anosNC.length ? ` Média mensal nos meses exibidos: ${lista(anosNC.map(([y, v]) => `${nf(v)} t em ${y}`))}, sem registro de mudança de critério na fonte.` : ''} Não localizei uma versão de 2026 da definição. Por isso, a participação da categoria não é usada como destaque executivo.`]);
   // cobertura
   const cob = Object.entries(M.cobertura).flatMap(([s, o]) => Object.entries(o).filter(([, c]) => c).map(([k, c]) => `${{ domiciliar: 'coleta domiciliar', seletiva: 'coleta seletiva', lixo: 'lixo público' }[s]} em ${MESL[+k.slice(5) - 1]} de ${k.slice(0, 4)}: ${c.lancadas} gerências lançadas, ante ${c.antes} no mês anterior (faltam ${c.falta.slice(0, 8).join(', ')}${c.falta.length > 8 ? ' e outras ' + (c.falta.length - 8) : ''})`));
   it.push(['Cobertura das bases', `Regra: um mês da base Utilização da Frota é parcial quando falta alguma gerência que lançou nos três meses anteriores. Mês parcial não entra em comparação nem em textos. ${cob.length ? 'Parciais agora: ' + cob.join('; ') + '.' : 'Nenhuma base parcial na janela exibida.'} No Relatório Mensal DTE, um mês só entra quando o total e todas as linhas do indicador estão preenchidos.`]);

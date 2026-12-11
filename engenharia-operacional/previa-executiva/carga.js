@@ -239,13 +239,19 @@ function fleetFamily(raw){
    =================================================================== */
 const ENG_CONFIG = {
   urls: {
-    ind2025: "https://docs.google.com/spreadsheets/d/e/2PACX-1vROyY6mxXqzf0YnRLgXXYtA7pUZ2NlW1VZOWjfEMYLckuJuwoeMSNXyUMnDMuUbxtmKApX1f4D6i4cV/pub?gid=616621942&single=true&output=csv",
-    ind2026: "https://docs.google.com/spreadsheets/d/e/2PACX-1vROyY6mxXqzf0YnRLgXXYtA7pUZ2NlW1VZOWjfEMYLckuJuwoeMSNXyUMnDMuUbxtmKApX1f4D6i4cV/pub?gid=677183986&single=true&output=csv",
+    tabela1493: "https://docs.google.com/spreadsheets/d/e/2PACX-1vROyY6mxXqzf0YnRLgXXYtA7pUZ2NlW1VZOWjfEMYLckuJuwoeMSNXyUMnDMuUbxtmKApX1f4D6i4cV/pub?gid={gid}&single=true&output=csv",
     relatorio: (window.HUB && HUB.sources && HUB.sources.fonte("DTE_RELATORIO_GERAL") || {}).url,
     coletaDomiciliar: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQck5g3cWZN-in8I9ogYmytl8X_IbDd4ENxJvIhDv7va2viE2GCh9GA5sxzJC9fqeSk2jS7uBGP571u/pub?gid=1898137343&single=true&output=csv",
     coletaSeletiva: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQck5g3cWZN-in8I9ogYmytl8X_IbDd4ENxJvIhDv7va2viE2GCh9GA5sxzJC9fqeSk2jS7uBGP571u/pub?gid=1599396593&single=true&output=csv",
     lixoPublico: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQck5g3cWZN-in8I9ogYmytl8X_IbDd4ENxJvIhDv7va2viE2GCh9GA5sxzJC9fqeSk2jS7uBGP571u/pub?gid=1210816191&single=true&output=csv"
-  }
+  },
+  // Abas anuais da Tabela 1493. Ao publicar a aba de um novo ano, preencher o gid aqui (Arquivo > Compartilhar > Publicar na Web).
+  // O ano efetivo é lido do próprio conteúdo ("Total AAAA"); o configurado serve de conferência.
+  tabelas1493: (window.ENG_TABELAS_1493 || [
+    { ano: 2025, gid: "616621942" },
+    { ano: 2026, gid: "677183986" },
+    { ano: 2027, gid: null }
+  ])
 };
 
 // loadRawCSV (oficial) usa RAW.relatorio em outras funções; aqui só precisamos das linhas.
@@ -342,6 +348,10 @@ function engLerDTE(linhas) {
 /* ---------- Tabela 1493 ---------- */
 const engPrec1493 = [];
 const ENG_1493 = { Total: "Coleta Seletiva", "Frota COMLURB": "Coleta Seletiva - Frota Comlurb", "UDS-S": "UDS-S", "UDS-N": "UDS-N", "UDS-O · AP 4": "UDS-O (AP-4)", "UDS-O · AP 5": "UDS-O (AP-5)", "UCS · Bem Verde": "UCS (Bem Verde)", "Cooperativas · frota alternativa": "Cooperativas - Frota Alternativa", "Cooperativas · não cadastradas": "Cooperativas - Não Cadastrados" };
+function engAno1493(linhas) {
+  for (const r of linhas.slice(0, 15)) for (const c of r) { const m = String(c ?? "").match(/^\s*Total\s+(\d{4})\s*$/i); if (m) return +m[1]; }
+  return null;
+}
 function engLer1493(linhas, ano) {
   const out = { meses: [], series: {}, captura: new Map(), etr: new Map() };
   if (!linhas.length) return out;
@@ -410,29 +420,30 @@ async function engLoadFleetSource(url, tipo, label) {
 /* ---------- Modelo ---------- */
 async function engCarregar() {
   const C = window.ENG_CONTINGENCIA || {};
-  const [dteF, i25F, i26F, dom, sel, lixo] = await Promise.all([
+  const tabs = ENG_CONFIG.tabelas1493;
+  const [dteF, dom, sel, lixo, ...tabF] = await Promise.all([
     engFonteLarga(ENG_CONFIG.urls.relatorio, "relatorio", C.dte),
-    engFonteLarga(ENG_CONFIG.urls.ind2025, "ind2025", C.ind2025),
-    engFonteLarga(ENG_CONFIG.urls.ind2026, "ind2026", C.ind2026),
     engLoadFleetSource(ENG_CONFIG.urls.coletaDomiciliar, "domiciliar", "Coleta Domiciliar"),
     engLoadFleetSource(ENG_CONFIG.urls.coletaSeletiva, "seletiva", "Coleta Seletiva"),
-    engLoadFleetSource(ENG_CONFIG.urls.lixoPublico, "lixo", "Lixo Público")
+    engLoadFleetSource(ENG_CONFIG.urls.lixoPublico, "lixo", "Lixo Público"),
+    ...tabs.map(t => t.gid ? engFonteLarga(ENG_CONFIG.urls.tabela1493.replace("{gid}", t.gid), "ind" + t.ano, C["ind" + t.ano]) : Promise.resolve({ linhas: [], modo: "nao_configurada" }))
   ]);
   const dte = engLerDTE(dteF.linhas);
-  const anos = [engLer1493(i25F.linhas, 2025), engLer1493(i26F.linhas, 2026)];
+  const fontes1493 = tabs.map((t, i) => { const det = engAno1493(tabF[i].linhas); return { ano: t.ano, gid: t.gid, modo: tabF[i].modo, anoDetectado: det, linhas: tabF[i].linhas }; });
+  const anos = fontes1493.filter(f => f.linhas.length).map(f => engLer1493(f.linhas, f.anoDetectado || f.ano));
   const fleet = { domiciliar: engRegistrosFrota(dom, "domiciliar"), seletiva: engRegistrosFrota(sel, "seletiva"), lixo: engRegistrosFrota(lixo, "lixo") };
   const fleetModo = { ...FLEET_SOURCE_MODE };
 
   // janela: do primeiro mês do DTE (ou 17 meses antes do último) ao último mês com dado em qualquer fonte
   const ult = [dte.meses.slice(-1)[0], ...anos.map(a => a.meses.slice(-1)[0]), ...Object.values(fleet).map(rs => rs.reduce((m, r) => r[0] > m ? r[0] : m, ""))].filter(Boolean).sort();
   const fim = ult.slice(-1)[0];
-  if (!fim) return { vazio: true, fontes: { dte: dteF.modo, i1493: [i25F.modo, i26F.modo], frota: fleetModo } };
+  if (!fim) return { vazio: true, fontes: { dte: dteF.modo, i1493: fontes1493.map(f => f.modo), frota: fleetModo } };
   let ini = dte.meses[0] || engAddMes(fim, -17);
   if (ini < engAddMes(fim, -23)) ini = engAddMes(fim, -23);
   const months = []; for (let k = ini; k <= fim; k = engAddMes(k, 1)) months.push(k);
   const arr = m => months.map(k => (m && m.has(k)) ? m.get(k) : null);
   const obj = o => Object.fromEntries(Object.entries(o).map(([k, m]) => [k, arr(m)]));
-  const M = { months, fleet, fontes: { dte: dteF.modo, ind2025: i25F.modo, ind2026: i26F.modo, frota: fleetModo, contingenciaLidaEm: C.lidoEm || null }, precisao: dte.aplicadas };
+  const M = { months, fleet, fontes: { dte: dteF.modo, tabelas1493: fontes1493.map(({ linhas, ...f }) => f), frota: fleetModo, contingenciaLidaEm: C.lidoEm || null }, precisao: dte.aplicadas };
   ["etr", "tipo", "rcc", "biogas", "chorume", "frotaContr", "corte", "pas123", "pas45", "propria", "predial"].forEach(k => M[k] = obj(dte[k]));
   M.sobrecarga = arr(dte.sobrecarga);
   // frota própria: a fonte grava zero veículos em operação em meses sem levantamento; vira "sem dado"
@@ -464,8 +475,13 @@ async function engCarregar() {
   M.precisao1493 = engPrec1493; M.frotaMilhar = { ...ENG_FROTA_MILHAR };
   const sup = window.DTE_FLEET_SUPPLEMENT || {};
   M.fleetComplemento = Object.fromEntries(["domiciliar", "seletiva", "lixo"].map(t => [t, [...new Set((sup[t] || []).map(r => fleetDateKey(HUB.pick(r, ["Período", "Periodo"]))))].filter(Boolean)]));
-  M.dteMeses = dte.meses; M.meses1493 = anos.flatMap(a => a.meses);
+  M.dteMeses = dte.meses;
+  // aba anual da 1493 ausente para um ano coberto pela janela
+  const anosJanela = [...new Set(months.map(k => +k.slice(0, 4)))];
+  M.abas1493Faltando = anosJanela.filter(a => !fontes1493.some(f => (f.anoDetectado || f.ano) === a && f.linhas.length) && months.some(k => k.startsWith(a + "-") && (dte.meses.includes(k) || Object.values(fleet).some(rs => rs.some(r => r[0] === k)))));
+  M.abas1493Divergentes = fontes1493.filter(f => f.anoDetectado && f.anoDetectado !== f.ano).map(f => ({ configurado: f.ano, detectado: f.anoDetectado })); M.meses1493 = anos.flatMap(a => a.meses);
   return M;
 }
-window.ENG = { carregar: engCarregar, config: ENG_CONFIG };
+window.ENG = { carregar: engCarregar, config: ENG_CONFIG,
+  _testes: { semMilhar: engSemMilhar, normalizaFrota: engNormalizaFrota, casas: engCasas, fleetDateKey, parseDateLabel, execLabelToKey, parseNumBRNullable, ano1493: engAno1493 } };
 })();

@@ -4,6 +4,7 @@ on:
     branches: [engenharia-previa-executiva-out-nov-2026]
     paths:
       - 'engenharia-operacional/previa-executiva/**'
+      - '!engenharia-operacional/previa-executiva/**/*.md'
       - '.github/workflows/previa-engenharia.yml'
   workflow_dispatch:
 permissions:
@@ -20,21 +21,29 @@ jobs:
         run: |
           python3 -m pip install --break-system-packages playwright==1.63.0
           python3 -m playwright install --with-deps chromium
+      - name: Comparativo do leitor da frota (fixture de 11/12 e planilhas publicadas)
+        run: |
+          mkdir -p resultados
+          npm install --prefix /tmp/pp papaparse@5.4.1 >/dev/null
+          export PAPAPARSE=/tmp/pp/node_modules/papaparse
+          cd engenharia-operacional/previa-executiva/testes
+          node comparativo_frota.mjs fixtures/frota_2026-12-11_16h ../../../resultados/comparativo_frota_fixture.json
+          node comparativo_frota.mjs publicada ../../../resultados/comparativo_frota_publicada.json | tee ../../../resultados/comparativo_frota_publicada.txt
+          { echo '## Comparativo do leitor da frota · planilhas publicadas'; echo; echo '```'; cat ../../../resultados/comparativo_frota_publicada.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Servir a branch sem publicação
         run: python3 -m http.server 8790 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
-      - name: Cenários com fontes simuladas (atual, novo mês, parcial, falhas, precipitação)
+      - name: Cenários com fontes simuladas (parser, atual, novo mês, parcial, falhas, precipitação, virada 2027)
         env:
           PREVIA_SAIDA: resultados
         run: python3 engenharia-operacional/previa-executiva/testes/cenarios.py
-      - name: Fontes reais (planilhas publicadas, INMET e Open-Meteo)
+      - name: Fontes reais (planilhas publicadas, INMET e Open-Meteo) e link de prévia
         if: always()
         env:
           PREVIA_SAIDA: resultados
         run: |
           python3 engenharia-operacional/previa-executiva/testes/fontes_reais.py \
             "http://127.0.0.1:8790/engenharia-operacional/previa-executiva/" \
-            "https://raw.githack.com/urbanflowrio/COMLURB/${GITHUB_SHA}/engenharia-operacional/previa-executiva/index.html" \
-            "https://htmlpreview.github.io/?https://github.com/urbanflowrio/COMLURB/blob/${GITHUB_SHA}/engenharia-operacional/previa-executiva/index.html"
+            "https://raw.githack.com/urbanflowrio/COMLURB/${GITHUB_SHA}/engenharia-operacional/previa-executiva/index.html"
       - name: Guardar resultados e capturas
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

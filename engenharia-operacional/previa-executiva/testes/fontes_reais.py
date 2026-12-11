@@ -14,7 +14,7 @@ JS = """() => { const M = window.ENG_MODELO || {}; const I = window.ENG_IND || {
     precisao_celulas: (M.precisao || []).length + (M.precisao1493 || []).length, milhar: M.frotaMilhar,
     status: t('src-status'), sub: t('hdr-sub'), headline: t('headline'), cards: [...document.querySelectorAll('#cards .be-fig')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()),
     chuva: window.ENG_CHUVA ? { fonte: window.ENG_CHUVA.fonte, meses: window.ENG_CHUVA.meses ? Object.keys(window.ENG_CHUVA.meses).length : 0, outubro_2026: window.ENG_CHUVA.meses ? window.ENG_CHUVA.meses['2026-10'] : null, erros: window.ENG_CHUVA.erros } : null,
-    chuva_texto: t('c-status') } }"""
+    chuva_texto: t('c-status'), abas1493_faltando: M.abas1493Faltando, abas1493_divergentes: M.abas1493Divergentes } }"""
 async def abrir(url, largura):
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': CHROME} if CHROME else {}), args=['--no-sandbox'])
@@ -60,9 +60,25 @@ if __name__ == '__main__':
                    f"- Fontes: `{json.dumps(r['fontes'], ensure_ascii=False)}`", f"- Competência: `{json.dumps(r['competencia'], ensure_ascii=False)}`",
                    f"- Meses da base de frota: `{json.dumps(r.get('frota_meses'), ensure_ascii=False)}`",
                    f"- Cobertura parcial: `{json.dumps(r['cobertura'], ensure_ascii=False)}` · células com precisão integral: {r['precisao_celulas']} · linhas com milhar: `{r['milhar']}`",
-                   f"- Precipitação: `{json.dumps(r['chuva'], ensure_ascii=False)}`", f"- Texto da precipitação: {r['chuva_texto']}", f"- Manchete: {r['headline']}", f"- Situação das fontes: {r['status']}",
+                   f"- Precipitação entregue por: **{(r.get('chuva') or {}).get('fonte') or 'nenhuma fonte'}** · detalhe: `{json.dumps(r['chuva'], ensure_ascii=False)}`", f"- Texto da precipitação: {r['chuva_texto']}", f"- Manchete: {r['headline']}", f"- Situação das fontes: {r['status']}",
                    f"- Falhas de rede: `{json.dumps(r['rede'], ensure_ascii=False)}`", f"- Console: `{json.dumps(r.get('console'), ensure_ascii=False)}`", '']
     md = '\n'.join(linhas); print(md)
     if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(md + '\n')
-    locais = [r for r in res if 'githack' not in r['url'] and 'htmlpreview' not in r['url']]
-    sys.exit(0 if all(r.get('estado') == 'pronto' and not r.get('erros') for r in locais) else 1)
+    # Critérios de reprovação: página não renderizou, erro de script, planilha esperada fora da fonte publicada.
+    VIVO = {'publicada', 'live', 'combined'}
+    falhas = []
+    for r in res:
+        rot = f"{'link de prévia' if 'githack' in r['url'] else 'local'} {r['largura']}px"
+        if 'falha' in r or r.get('estado') != 'pronto': falhas.append(f"{rot}: página não renderizou ({r.get('falha') or r.get('estado')})"); continue
+        if r.get('erros'): falhas.append(f"{rot}: erro de script {r['erros'][:2]}")
+        f_ = r.get('fontes') or {}
+        if f_.get('dte') not in VIVO: falhas.append(f"{rot}: Relatório Mensal DTE em {f_.get('dte')}")
+        for t in f_.get('tabelas1493', []):
+            if t.get('gid') and t.get('modo') not in VIVO: falhas.append(f"{rot}: Tabela 1493 {t.get('ano')} em {t.get('modo')}")
+        for s_, m in (f_.get('frota') or {}).items():
+            if m not in VIVO: falhas.append(f"{rot}: frota {s_} em {m}")
+        if not (r.get('status') or '').startswith('Fontes publicadas carregadas'): falhas.append(f"{rot}: aviso de fonte na página: {r.get('status')}")
+    md2 = '\n'.join(['### Verificação', ''] + ([f'- REPROVADO: {x}' for x in falhas] or ['- Aprovado: todas as planilhas esperadas vieram da fonte publicada e o link de prévia renderizou.']))
+    print(md2)
+    if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(md2 + '\n')
+    sys.exit(1 if falhas else 0)

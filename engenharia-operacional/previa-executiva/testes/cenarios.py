@@ -8,7 +8,7 @@ AQUI = Path(__file__).resolve().parent
 BASE = os.environ.get('PREVIA_BASE', 'http://localhost:8790/engenharia-operacional/previa-executiva/')
 FX = AQUI / 'fixtures'
 SAIDA = Path(os.environ.get('PREVIA_SAIDA', AQUI / 'resultados'))
-GID = {'616621942': 'ind2025', '677183986': 'ind2026', '0': 'dte', '1898137343': 'coleta_domiciliar', '1599396593': 'coleta_seletiva', '1210816191': 'lixo_publico'}
+GID = {'616621942': 'ind2025', '677183986': 'ind2026', '2027000001': 'ind2027', '0': 'dte', '1898137343': 'coleta_domiciliar', '1599396593': 'coleta_seletiva', '1210816191': 'lixo_publico'}
 CHROME = shutil.which('google-chrome')
 def handler(cen, bloq=()):
     async def h(route):
@@ -21,9 +21,16 @@ def handler(cen, bloq=()):
         if 'docs.google.com' in u:
             g = (re.search(r'gid=(\d+)', u) or [None, ''])[1]
             if cen in ('falha', 'falha_total') or 'tqx=out:json' in u: return await route.fulfill(status=404, body='')
-            pasta = 'atual' if cen in ('falha_dte', 'chuva') else cen
+            pasta = 'atual' if cen in ('falha_dte', 'chuva', 'chuva_inmet', 'chuva_indisponivel', 'unitarios') else 'virada' if cen.startswith('virada') else cen
             if cen == 'falha_dte' and g == '0': return await route.fulfill(status=404, body='')
             return await route.fulfill(path=str(FX / pasta / (GID[g] + '.csv')), content_type='text/csv')
+        if 'apitempo.inmet' in u and cen == 'chuva_inmet':
+            a, b = re.search(r'estacao/(\d{4}-\d{2}-\d{2})/(\d{4}-\d{2}-\d{2})/', u).groups()
+            d, fim, linhas = datetime.date.fromisoformat(a), datetime.date.fromisoformat(b), []
+            while d <= fim:
+                for h in ('0000', '1200'): linhas.append({'DT_MEDICAO': d.isoformat(), 'HR_MEDICAO': h, 'CHUVA': '0,5'})
+                d += datetime.timedelta(days=1)
+            return await route.fulfill(status=200, content_type='application/json', body=json.dumps(linhas), headers={'Access-Control-Allow-Origin': '*'})
         if 'open-meteo' in u and cen == 'chuva':
             d, dias, vals = datetime.date(2025, 5, 1), [], []
             while d <= datetime.date(2026, 11, 30): dias.append(d.isoformat()); vals.append(3.0 if d.month in (1, 2, 3, 12) else 1.0); d += datetime.timedelta(days=1)
@@ -57,6 +64,14 @@ async def interacoes(pg):
         await pg.select_option('#f-mes', par[0][:-1]); out['frota_parcial'] = await pg.evaluate("[document.getElementById('f-warn').textContent, document.getElementById('f-total').innerText.replace(/\\n/g,' | ')]")
     await pg.locator('#f-table button.xp').first.click(); out['expande'] = await pg.evaluate("document.querySelectorAll('#f-table tr.sub').length")
     return out
+TABS_2027 = "window.ENG_TABELAS_1493=[{ano:2025,gid:'616621942'},{ano:2026,gid:'677183986'},{ano:2027,gid:'2027000001'}];"
+UNIT = """() => { const T = window.ENG._testes, num = v => window.HUB.format.toNumber(v), cor = v => num(T.semMilhar(v));
+  const casos = [['2.106,00', 2106], ['1.648,02', 1648.02], ['1684,22', 1684.22], ['2658', 2658], ['1.234.567,89', 1234567.89], ['0,5', 0.5], ['97,2', 97.2], ['', 0], ['-', 0], ['-1.234,50', -1234.5]];
+  const parser = casos.map(([v, e]) => ({ valor: v, oficial: num(v), corrigido: cor(v), esperado: e, ok: Math.abs(cor(v) - e) < 1e-9 }));
+  const datas = [['jan.-27', '2027-01'], ['jan./27', '2027-01'], ['dez.-26', '2026-12'], ['26/07/2026', '2026-07'], ['21/01/2026', '2021-01'], ['27/01/2027', '2027-01'], ['27/01/2026', null]];
+  const fd = datas.map(([v, e]) => ({ valor: v, lido: T.fleetDateKey(v), esperado: e, ok: e === null ? true : T.fleetDateKey(v) === e }));
+  const ano = [[[['', 'Total 2027', 'Jan']], 2027], [[['', '', 'Total 2026']], 2026], [[['x']], null]].map(([l, e]) => ({ lido: T.ano1493(l), esperado: e, ok: T.ano1493(l) === e }));
+  return { parser, datas: fd, ano1493: ano }; }"""
 async def rodar(cen, largura=1440):
     bloq = ('contingencia.js', 'fleet-snapshot') if cen == 'falha_total' else ('contingencia.js',) if cen == 'falha_dte' else ()
     async with async_playwright() as p:
@@ -64,13 +79,18 @@ async def rodar(cen, largura=1440):
         movel = largura < 500
         c = await b.new_context(viewport={'width': largura, 'height': 900}, is_mobile=movel, has_touch=movel)
         pg = await c.new_page(); erros = []
+        if cen == 'virada_2027': await pg.add_init_script(TABS_2027)
         pg.on('pageerror', lambda e: erros.append(str(e)))
         await pg.route('**/*', handler(cen, bloq))
         await pg.goto(BASE)
         await pg.wait_for_function('document.body.dataset.estado', timeout=40000)
         await pg.wait_for_timeout(1200)
-        r = await pg.evaluate(JS); r['erros'] = erros; r['largura_doc'] = await pg.evaluate('document.documentElement.scrollWidth'); r['largura'] = largura
-        if r['estado'] == 'pronto': r.update(await interacoes(pg))
+        if cen.startswith('chuva'): await pg.wait_for_function('window.ENG_CHUVA', timeout=40000)
+        r = await pg.evaluate(JS); r['erros'] = erros; r['chuva_fonte'] = await pg.evaluate('window.ENG_CHUVA && window.ENG_CHUVA.fonte')
+        if cen == 'unitarios': r['unit'] = await pg.evaluate(UNIT)
+        r['largura_doc'] = await pg.evaluate('document.documentElement.scrollWidth'); r['largura'] = largura
+        if r['estado'] == 'pronto' and cen not in ('unitarios', 'chuva_inmet', 'chuva_indisponivel', 'virada_sem_aba'): r.update(await interacoes(pg))
+        if cen.startswith('virada'): r['ultimo_mes'] = await pg.evaluate('ENG_MODELO.months.slice(-1)[0]'); r['card0_txt'] = r['cards'][0] if r['cards'] else ''
         SAIDA.mkdir(parents=True, exist_ok=True)
         await pg.screenshot(path=str(SAIDA / f'{cen}_{largura}.png'), full_page=False)
         await b.close(); return r
@@ -95,10 +115,18 @@ CHECKS = {
   'falha': lambda r: [('aviso de contingência', tem(r['status'], 'contingência')), ('manchete preservada', tem(r['headline'], '271.764 t')), ('aviso na consulta', tem(r['card0'][2], 'contingência'))],
   'falha_dte': lambda r: [('DTE sem dado', tem(r['cards'][0], 'Sem dado') and tem(r['cards'][3], 'Sem dado')), ('seletiva mantida', tem(r['cards'][1], '13.924')), ('sem zeros', '0 t' not in r['cards'][0])],
   'falha_total': lambda r: [('estado vazio', r['estado'] == 'vazio'), ('mensagem sem zeros', tem(r['headline'], 'Nenhum valor é exibido como zero'))],
-  'chuva': lambda r: [('precipitação pelo apoio', tem(r['chuva'], 'Open-Meteo'))],
+  'chuva': lambda r: [('precipitação pelo apoio (INMET fora)', r['chuva_fonte'] == 'Open-Meteo (apoio)' and tem(r['chuva'], 'Open-Meteo'))],
+  'chuva_inmet': lambda r: [('precipitação pelo INMET', r['chuva_fonte'] == 'INMET A601' and tem(r['chuva'], 'INMET A601'))],
+  'chuva_indisponivel': lambda r: [('aviso com as duas fontes fora', r['chuva_fonte'] is None and tem(r['chuva'], 'Precipitação indisponível', 'INMET', 'Open-Meteo')), ('chorume mantido', tem(r['chuva'], 'chorume'))],
+  'unitarios': lambda r: [('parser com milhar', all(x['ok'] for x in r['unit']['parser'])), ('oficial lê 2.106,00 como 0', next(x for x in r['unit']['parser'] if x['valor'] == '2.106,00')['oficial'] == 0),
+    ('datas da frota', all(x['ok'] for x in r['unit']['datas'])), ('ano da aba 1493', all(x['ok'] for x in r['unit']['ano1493']))],
+  'virada_2027': lambda r: [('referência janeiro de 2027', tem(r['sub'], 'Janeiro de 2027 comparado a dezembro de 2026')), ('janela até 2027-01', r['ultimo_mes'] == '2027-01'),
+    ('seletiva em janeiro de 2027', tem(r['cards'][1], 'Competência: janeiro de 2027')), ('fontes sem aviso', tem(r['status'], 'Fontes publicadas carregadas'))],
+  'virada_sem_aba': lambda r: [('frentes do DTE em janeiro de 2027', tem(r['cards'][0], 'Competência: janeiro de 2027')), ('seletiva parada em dezembro', tem(r['cards'][1], 'Competência: dezembro de 2026')),
+    ('aviso da aba 2027', tem(r['status'], 'aba de 2027', 'não está configurada') and tem(' '.join(r['comp']), 'aba 2027'))],
 }
 if __name__ == '__main__':
-    cens = sys.argv[1:] or ['atual', 'novo', 'parcial', 'falha', 'falha_dte', 'falha_total', 'chuva']
+    cens = sys.argv[1:] or ['unitarios', 'atual', 'novo', 'parcial', 'falha', 'falha_dte', 'falha_total', 'chuva', 'chuva_inmet', 'chuva_indisponivel', 'virada_2027', 'virada_sem_aba']
     tudo, falhas = {}, 0
     for cen in cens:
         for larg in ([1440, 390] if cen == 'atual' else [1440]):

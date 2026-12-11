@@ -1194,12 +1194,6 @@ svg.ch{width:100%;height:auto;display:block}
 .ipl-more .be-method{margin-top:14px;padding-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:720px){.ipl-more .be-method{grid-template-columns:1fr}}
 </style>
-<style>
-.ipl-weight-note{margin-top:26px;padding:12px 14px;border-left:2px solid #50789d;background:#0d2034;color:#bacfe3;font-size:13px;line-height:1.55}
-.ipl-weight-note h3{margin:0 0 5px;color:#e8f3ff;font-size:14px}
-.ipl-weight-note p{margin:3px 0}
-.ipl-weight-note strong{color:#e8f3ff}
-</style>
 </head>
 <body>
 <div class="app">
@@ -1292,12 +1286,6 @@ svg.ch{width:100%;height:auto;display:block}
 </div>
 </section>
 
-<aside class="ipl-weight-note" aria-labelledby="ipl-peso-titulo">
-  <h3 id="ipl-peso-titulo">Como ler a variação ponderada do CSV</h3>
-  <p>Variação ponderada = diferença entre os meses (p.p.) × peso-base do item.</p>
-  <p>Na coleta domiciliar, a não conformidade subiu de 12% em outubro para 14% em novembro de 2026. <strong>+2 p.p. × 20% = +0,40 ponto ponderado.</strong></p>
-  <p>O CSV usa esse cálculo para comparar itens pelo peso. O gráfico mostra a variação em p.p., e a nota oficial vem do SARC.</p>
-</aside>
 <details class="ipl-more" id="ipl-metodologia">
   <summary>Para aprofundar</summary>
   <nav class="be-more" aria-label="Fontes e memória de cálculo"><a href="https://docs.google.com/spreadsheets/d/1YNlKSB4GDKJ5_Af-8BvJmUF-NfT7q25MG-iJvGRtiFQ/edit#gid=0">Relatório Analítico</a><a id="ipl-audit-download" download="IPL_memoria_calculo_out_nov_2026.csv">Memória de cálculo (CSV)</a></nav>
@@ -1394,7 +1382,7 @@ const r1=v=>Math.round(v*10)/10;
  function render(){
   const i=+mSel.value,it=D.items[item];
   document.getElementById('q-title').textContent=D.labels[item];
-  document.getElementById('q-sub').textContent=`${D.peso[item]?'Peso '+D.peso[item]+'% na nota':'Item sem peso na nota'} · ${Mes(MES[i])}${i ? ' comparado a ' + MES[i-1] : ''} de 2026`;
+  document.getElementById('q-sub').textContent=`${Mes(MES[i])}${i ? ' comparado a ' + MES[i-1] : ''} de 2026`;
   document.getElementById('lg-prev-key').style.display=i?'':'none';document.getElementById('lg-prev').textContent=i?Mes(MES[i-1]):'';document.getElementById('lg-cur').textContent=Mes(MES[i]);
   const w=document.getElementById('q-warn');
   if(i===8||i===9){w.hidden=false;w.textContent=`Setembro de 2026 teve uma composição de amostra diferente, com predominância de logradouros da classe A. A comparação ${i===8?'de agosto com setembro':'de setembro com outubro'} exige cautela.`}
@@ -1436,13 +1424,10 @@ const r1=v=>Math.round(v*10)/10;
 })();
 
 {
-  const rows = [['Item','Outubro de 2026 (%)','Novembro de 2026 (%)','Variação (p.p.)','Peso-base (%)','Variação ponderada (pontos)']];
-  const decimal = value => value == null ? '' : value.toFixed(2).replace('.', ',');
+  const rows = [['Item','Outubro de 2026 (%)','Novembro de 2026 (%)','Variação (p.p.)']];
   for (const [key, units] of Object.entries(D.items)) {
     const [oct,nov] = units.COMLURB.slice(9,11);
-    const weight = D.peso[key] || null;
-    const delta = oct == null || nov == null ? null : nov - oct;
-    rows.push([D.labels[key],oct ?? '',nov ?? '',delta ?? '',weight ?? '',decimal(delta == null || weight == null ? null : delta * weight / 100)]);
+    rows.push([D.labels[key],oct ?? '',nov ?? '',oct == null || nov == null ? '' : nov - oct]);
   }
   const csv = rows.map(row => row.map(value => '"' + String(value).replaceAll('"','""') + '"').join(';')).join('\r\n');
   document.getElementById('ipl-audit-download').href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);

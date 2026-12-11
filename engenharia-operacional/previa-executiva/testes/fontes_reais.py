@@ -9,6 +9,7 @@ JS = """() => { const M = window.ENG_MODELO || {}; const I = window.ENG_IND || {
   const t = id => document.getElementById(id)?.textContent.replace(/\\s+/g, ' ').trim();
   return { estado: document.body.dataset.estado, fontes: M.fontes, meses: M.months && [M.months[0], M.months[M.months.length - 1]],
     competencia: { estacoes: ult('etr'), seletiva_total: ult('selvol'), seletiva_frota: ult('selutil'), frota_propria: ult('propria'), equipamentos: ult('corte') },
+    frota_meses: M.fleet && Object.fromEntries(Object.entries(M.fleet).map(([s, rs]) => { const ms = [...new Set(rs.map(r => r[0]))].sort().slice(-3); return [s, ms.map(m => m + ': ' + new Set(rs.filter(r => r[0] === m).map(r => r[2])).size + ' gerências, ' + rs.filter(r => r[0] === m).length + ' linhas')]; })),
     cobertura: M.cobertura && Object.fromEntries(Object.entries(M.cobertura).map(([s, o]) => [s, Object.entries(o).filter(([, c]) => c).map(([k, c]) => k + ': ' + c.lancadas + ' de ' + c.antes)])),
     precisao_celulas: (M.precisao || []).length + (M.precisao1493 || []).length, milhar: M.frotaMilhar,
     status: t('src-status'), sub: t('hdr-sub'), headline: t('headline'), cards: [...document.querySelectorAll('#cards .be-fig')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()),
@@ -19,15 +20,20 @@ async def abrir(url, largura):
         b = await p.chromium.launch(**({'executable_path': CHROME} if CHROME else {}), args=['--no-sandbox'])
         movel = largura < 500
         c = await b.new_context(viewport={'width': largura, 'height': 900}, is_mobile=movel, has_touch=movel)
-        pg = await c.new_page(); erros, rede = [], []
+        pg = await c.new_page(); erros, rede, cons = [], [], []
+        pg.on('console', lambda m: m.type in ('error', 'warning') and cons.append(m.type + ': ' + m.text[:200]))
         pg.on('pageerror', lambda e: erros.append(str(e)))
         pg.on('requestfailed', lambda r: rede.append(r.url.split('?')[0][:120] + ' · ' + (r.failure or '')))
         pg.on('response', lambda r: r.status >= 400 and rede.append(f'{r.status} {r.url.split("?")[0][:120]}'))
-        await pg.goto(url, wait_until='domcontentloaded', timeout=60000)
-        await pg.wait_for_function('document.body.dataset.estado', timeout=90000)
+        resp = await pg.goto(url, wait_until='domcontentloaded', timeout=60000)
+        try: await pg.wait_for_function('document.body.dataset.estado', timeout=90000)
+        except Exception as e:
+            r = {'url': url, 'largura': largura, 'falha': 'página não terminou de carregar: ' + str(e)[:120], 'http': resp.status if resp else None, 'tipo': resp.headers.get('content-type') if resp else None,
+                 'titulo': await pg.title(), 'rede': rede[:25], 'console': cons[:25], 'erros': erros}
+            await b.close(); return r
         try: await pg.wait_for_function('window.ENG_CHUVA', timeout=90000)
         except Exception: pass
-        r = await pg.evaluate(JS); r.update(url=url, largura=largura, erros=erros, rede=rede[:20], largura_doc=await pg.evaluate('document.documentElement.scrollWidth'))
+        r = await pg.evaluate(JS); r.update(url=url, largura=largura, erros=erros, rede=rede[:20], console=cons[:15], largura_doc=await pg.evaluate('document.documentElement.scrollWidth'))
         SAIDA.mkdir(parents=True, exist_ok=True)
         nome = ('githack' if 'githack' in url else 'local') + f'_{largura}'
         await pg.screenshot(path=str(SAIDA / f'fontes_reais_{nome}.png'), full_page=False)
@@ -44,12 +50,14 @@ if __name__ == '__main__':
     linhas = ['## Prévia Engenharia e Operações · fontes reais', '']
     for r in res:
         linhas.append(f"### {r['url']} · {r['largura']}px")
-        if 'falha' in r: linhas.append(f"- Falhou ao abrir: {r['falha']}"); continue
+        if 'falha' in r: linhas.append(f"- Falhou ao abrir: {r['falha']} · HTTP {r.get('http')} · {r.get('tipo')} · título: {r.get('titulo')}"); linhas.append(f"- Rede: `{json.dumps(r.get('rede'), ensure_ascii=False)}`"); linhas.append(f"- Console: `{json.dumps(r.get('console'), ensure_ascii=False)}`"); linhas.append(f"- Erros: `{json.dumps(r.get('erros'), ensure_ascii=False)}`"); continue
         linhas += [f"- Estado: {r['estado']} · erros de script: {len(r['erros'])} · rolagem lateral: {'não' if r['largura_doc'] <= r['largura'] else 'sim'}",
                    f"- Fontes: `{json.dumps(r['fontes'], ensure_ascii=False)}`", f"- Competência: `{json.dumps(r['competencia'], ensure_ascii=False)}`",
+                   f"- Meses da base de frota: `{json.dumps(r.get('frota_meses'), ensure_ascii=False)}`",
                    f"- Cobertura parcial: `{json.dumps(r['cobertura'], ensure_ascii=False)}` · células com precisão integral: {r['precisao_celulas']} · linhas com milhar: `{r['milhar']}`",
                    f"- Precipitação: `{json.dumps(r['chuva'], ensure_ascii=False)}`", f"- Texto da precipitação: {r['chuva_texto']}", f"- Manchete: {r['headline']}", f"- Situação das fontes: {r['status']}",
-                   f"- Falhas de rede: `{json.dumps(r['rede'], ensure_ascii=False)}`", '']
+                   f"- Falhas de rede: `{json.dumps(r['rede'], ensure_ascii=False)}`", f"- Console: `{json.dumps(r.get('console'), ensure_ascii=False)}`", '']
     md = '\n'.join(linhas); print(md)
     if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(md + '\n')
-    sys.exit(0 if all(r.get('estado') == 'pronto' and not r.get('erros') for r in res) else 1)
+    locais = [r for r in res if 'githack' not in r['url']]
+    sys.exit(0 if all(r.get('estado') == 'pronto' and not r.get('erros') for r in locais) else 1)

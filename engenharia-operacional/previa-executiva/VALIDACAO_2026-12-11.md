@@ -26,8 +26,8 @@ No leitor oficial, a linha com capacidade em milhar vira capacidade 0 e é desca
 | Serviço | Mês | Linhas lidas | Com milhar | Linhas aproveitadas (oficial) | Peso oficial (t) | Capacidade oficial (t) | Utilização oficial | Peso corrigido (t) | Capacidade corrigida (t) | Utilização corrigida | Corrigido x complemento auditado | Diferença |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
 | Coleta domiciliar | ago/26 | 87 | 0 | 87 | 139.595 | 197.930 | 70,53% | 139.595 | 197.930 | 70,53% | = | 0,00 p.p. |
-| Coleta domiciliar | set/26 | 91 | 54 | 37 | 12.847 | 15.620 | 82,25% | 137.958 | 195.924 | 70,41% | = | -11,84 p.p. |
-| Coleta domiciliar | out/26 | 93 | 55 | 38 | 11.914 | 14.754 | 80,76% | 144.534 | 204.751 | 70,59% | = | -10,17 p.p. |
+| Coleta domiciliar | set/26 | 91 | 54 | 37 | 12.847 | 15.620 | 82,25% | 137.958 | 195.924 | 70,41% | = | −11,84 p.p. |
+| Coleta domiciliar | out/26 | 93 | 55 | 38 | 11.914 | 14.754 | 80,76% | 144.534 | 204.751 | 70,59% | = | −10,17 p.p. |
 | Coleta domiciliar | nov/26 | 91 | 0 | 91 | 140.345 | 188.993 | 74,26% | 140.345 | 188.993 | 74,26% | sem complemento | 0,00 p.p. |
 | Coleta seletiva | ago/26 | 9 | 0 | 9 | 1.467 | 2.408 | 60,94% | 1.467 | 2.408 | 60,94% | = | 0,00 p.p. |
 | Coleta seletiva | set/26 | 8 | 0 | 8 | 1.510 | 2.350 | 64,25% | 1.510 | 2.350 | 64,25% | = | 0,00 p.p. |

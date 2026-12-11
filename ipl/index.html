@@ -1187,6 +1187,13 @@ svg.ch{width:100%;height:auto;display:block}
 @media(max-width:900px){.be-figures.four{grid-template-columns:1fr 1fr}.be-figures.four .be-fig:nth-child(2){border-right:0}.be-figures.four .be-fig:nth-child(n+3){border-top:1px solid var(--be-rule)}.be-figures.four .be-fig:last-child{grid-column:auto}}
 @media(max-width:620px){.be-figures.four{grid-template-columns:1fr}.sup-row,.irow,.iscale{grid-template-columns:minmax(0,1fr) minmax(112px,auto);gap:4px 12px}.sup-row .rail,.irow .rail{grid-column:1/-1;grid-row:2}.iscale div{grid-column:1/-1}.iscale>span{display:none}.query{padding:18px 16px}.ctrls select{min-width:0;width:100%}.ctrls,.ctrls label{width:100%}}
 </style>
+<style>
+.ipl-more{margin-top:30px;padding-top:10px;border-top:1px solid var(--be-rule2)}
+.ipl-more summary{width:fit-content;cursor:pointer;color:var(--be-accent);font-size:13px;font-weight:700;padding:6px 0}
+.ipl-more .be-more{margin-top:8px;display:flex}
+.ipl-more .be-method{margin-top:14px;padding-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:720px){.ipl-more .be-method{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1218,7 +1225,6 @@ svg.ch{width:100%;height:auto;display:block}
       
     </div>
 <main class="be">
-<p class="be-mute" style="color:var(--be-mute);font-size:13px;margin:0">Resultado oficial SARC de novembro de 2026 · 1.600 avaliações de campo · fontes consultadas em 11/12/2026</p>
 
 <section class="be-section" aria-labelledby="s-res">
 <h2 class="be-label" id="s-res">Resultado</h2>
@@ -1259,7 +1265,6 @@ svg.ch{width:100%;height:auto;display:block}
   <ul class="be-ledger" id="ledger-up"></ul>
  </div>
 </div>
-<p class="be-bridge"><strong>Mesmo critério nos dois lados:</strong> variação do percentual de avaliações com não conformidade no item, COMLURB, aba GERAL do Relatório Analítico, na precisão da planilha. Esses percentuais não somam para a nota oficial do IPL, que pondera 19 itens e as classes de logradouro. Coleta domiciliar, item de peso 20%, subiu de 12% para 14%.</p>
 </section>
 
 <section class="be-section" aria-labelledby="s-item">
@@ -1278,19 +1283,18 @@ svg.ch{width:100%;height:auto;display:block}
    <div class="iscale"><span></span><div><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><span></span></div>
   </div>
  </div>
- <p class="qfoot">Percentual de avaliações com não conformidade no item, conforme o <a href="https://docs.google.com/spreadsheets/d/1YNlKSB4GDKJ5_Af-8BvJmUF-NfT7q25MG-iJvGRtiFQ/edit#gid=0">Relatório Analítico do IPL</a>, abas GERAL e de cada superintendência, na precisão da planilha. O percentual não usa a ponderação por classe de logradouro e não é a nota do IPL. Cada gerência tem cerca de 50 avaliações por mês: uma avaliação muda o percentual da gerência em cerca de 2 p.p.</p>
 </div>
 </section>
 
-<nav class="be-more" aria-label="Para aprofundar"><span>Para aprofundar</span><a href="https://docs.google.com/spreadsheets/d/1YNlKSB4GDKJ5_Af-8BvJmUF-NfT7q25MG-iJvGRtiFQ/edit#gid=0">Relatório Analítico</a><a id="ipl-audit-download" download="IPL_memoria_calculo_out_nov_2026.csv">Memória de cálculo (CSV)</a><a href="#ipl-metodologia">Metodologia do IPL</a></nav>
-<dl class="be-method" id="ipl-metodologia">
- <div><dt>Períodos</dt><dd>Novembro de 2026 comparado a outubro de 2026. Acumulado: média dos resultados mensais oficiais de janeiro a novembro de 2026, conforme o Contrato 43/2026.</dd></div>
- <div><dt>Resultado oficial</dt><dd>SARC, planilha geral, indicador Índice Padrão de Limpeza - IPL. COMLURB, superintendências e gerências usam os valores publicados, sem recálculo pelo HUB.</dd></div>
- <div><dt>Meta e desvio</dt><dd>Meta anual de 80,0% e desvio padrão entre os acumulados das gerências de até 5,9. Cada gerência e superintendência tem meta própria na SARC.</dd></div>
- <div><dt>Setembro de 2026</dt><dd>Setembro teve uma composição de amostra diferente, com predominância de logradouros da classe A. As comparações com esse mês exigem cautela. O acumulado oficial de 83,3% inclui setembro.</dd></div>
- <div><dt>Material de auditoria</dt><dd>A decomposição dos pontos perdidos por item e o recálculo das frequências com mais casas decimais ficam fora da página até a conciliação com o Relatório Analítico. Divergências a conciliar: Capina na Centro e Animal morto na Sul (aba GERAL) e a coluna Dez preenchida sem avaliações de dezembro na base.</dd></div>
- <div><dt>Itens</dt><dd>Relatório Analítico, percentual de avaliações com não conformidade, na precisão da planilha. Não é a nota do IPL: a nota soma os pontos de 19 itens com pesos diferentes e pondera as classes de logradouro.</dd></div>
-</dl>
+<details class="ipl-more" id="ipl-metodologia">
+  <summary>Para aprofundar</summary>
+  <nav class="be-more" aria-label="Fontes e memória de cálculo"><a href="https://docs.google.com/spreadsheets/d/1YNlKSB4GDKJ5_Af-8BvJmUF-NfT7q25MG-iJvGRtiFQ/edit#gid=0">Relatório Analítico</a><a id="ipl-audit-download" download="IPL_memoria_calculo_out_nov_2026.csv">Memória de cálculo (CSV)</a></nav>
+  <dl class="be-method">
+    <div><dt>Resultado oficial</dt><dd>SARC. O acumulado reúne os resultados de janeiro a novembro de 2026. A meta anual da COMLURB é 80,0% e o limite do desvio padrão entre os acumulados das gerências é 5,9.</dd></div>
+    <div><dt>Comparação por item</dt><dd>Outubro e novembro de 2026. As altas e quedas usam a variação do percentual de avaliações com não conformidade na COMLURB, na precisão do Relatório Analítico. A consulta territorial usa as abas das superintendências. A nota oficial segue o cálculo contratual de 19 itens e classes de logradouro.</dd></div>
+    <div><dt>Ressalvas da base</dt><dd>Em setembro, predominaram logradouros de classe A. O mês integra o acumulado oficial. As divergências de capina no Centro, animal morto no Sul e a coluna de dezembro ficam para conciliação.</dd></div>
+  </dl>
+</details>
 </main>
 <footer class="footer"><div class="footerContent"><div class="footerTitle">HUB COMLURB</div><div class="footerSubtitle">Núcleo de Inteligência e Gestão Estratégica Operacional</div></div></footer>
 </div>

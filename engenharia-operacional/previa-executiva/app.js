@@ -461,7 +461,7 @@ function chuva() {
     const erros = []; let res = null;
     for (const f of [inmet, om]) { try { const o = await f(); if (tem(o)) { res = o; break; } erros.push(o.src + ' sem medições no período'); } catch (e) { erros.push(String(e.message || e)); } }
     window.ENG_CHUVA = res ? { fonte: res.src, meses: res.m } : { fonte: null, erros };
-    if (res) { st.className = 'qfoot'; st.textContent = `Precipitação: ${res.src}, de ${mLong(idx[0])} a ${mLong(iU)}. A comparação é visual e não indica causa.${erros.length ? ' (' + erros[0] + ')' : ''}`; draw(res.m); }
+    if (res) { st.className = 'qfoot'; st.textContent = `Precipitação: ${res.src}, de ${mLong(idx[0])} a ${mLong(iU)}. A comparação é visual e não indica causa.${erros.length ? ' O INMET não trouxe medições nesta consulta; a Open-Meteo foi usada como apoio, como no painel atual.' : ''}`; draw(res.m); }
     else st.textContent = `Precipitação indisponível nesta abertura: INMET e Open-Meteo não responderam (${erros.join('; ')}). Os dados de chorume vêm do Relatório Mensal DTE.`;
   })();
 }

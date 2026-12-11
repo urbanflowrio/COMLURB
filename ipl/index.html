@@ -1194,6 +1194,12 @@ svg.ch{width:100%;height:auto;display:block}
 .ipl-more .be-method{margin-top:14px;padding-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:720px){.ipl-more .be-method{grid-template-columns:1fr}}
 </style>
+<style>
+.ipl-weight-note{margin-top:26px;padding:12px 14px;border-left:2px solid #50789d;background:#0d2034;color:#bacfe3;font-size:13px;line-height:1.55}
+.ipl-weight-note h3{margin:0 0 5px;color:#e8f3ff;font-size:14px}
+.ipl-weight-note p{margin:3px 0}
+.ipl-weight-note strong{color:#e8f3ff}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1286,6 +1292,12 @@ svg.ch{width:100%;height:auto;display:block}
 </div>
 </section>
 
+<aside class="ipl-weight-note" aria-labelledby="ipl-peso-titulo">
+  <h3 id="ipl-peso-titulo">Como ler a variação ponderada do CSV</h3>
+  <p>Variação ponderada = diferença entre os meses (p.p.) × peso-base do item.</p>
+  <p>Na coleta domiciliar, a não conformidade subiu de 12% em outubro para 14% em novembro de 2026. <strong>+2 p.p. × 20% = +0,40 ponto ponderado.</strong></p>
+  <p>O CSV usa esse cálculo para comparar itens pelo peso. O gráfico mostra a variação em p.p., e a nota oficial vem do SARC.</p>
+</aside>
 <details class="ipl-more" id="ipl-metodologia">
   <summary>Para aprofundar</summary>
   <nav class="be-more" aria-label="Fontes e memória de cálculo"><a href="https://docs.google.com/spreadsheets/d/1YNlKSB4GDKJ5_Af-8BvJmUF-NfT7q25MG-iJvGRtiFQ/edit#gid=0">Relatório Analítico</a><a id="ipl-audit-download" download="IPL_memoria_calculo_out_nov_2026.csv">Memória de cálculo (CSV)</a></nav>

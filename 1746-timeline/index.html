@@ -38,7 +38,7 @@ h1{font-size:clamp(36px,5vw,64px);line-height:1.02;max-width:1150px;margin:12px 
 .dot{width:14px;height:14px;border-radius:50%;border:3px solid #89a9c2;background:var(--bg);margin:23px auto 12px;position:relative;z-index:2}
 .month.emph .dot{width:18px;height:18px;border-color:var(--orange);background:#181c22;margin-top:21px}
 .m{font-weight:850;font-size:13px}.val{font-size:11px;color:#c4d3df;margin-top:5px}.rate{font-size:10px;color:var(--muted);margin-top:2px}
-.turns{display:grid;grid-template-columns:1fr 1.1fr 1.2fr 1fr;gap:34px;margin-top:24px;padding-top:27px;border-top:1px solid rgba(112,146,176,.21)}
+.turns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;margin-top:24px;padding-top:27px;border-top:1px solid rgba(112,146,176,.21)}
 .turn{padding-right:12px}.turn .n{font-size:10px;color:var(--cyan);font-weight:900;letter-spacing:.12em;text-transform:uppercase}
 .turn h3{font-size:18px;margin:8px 0 7px}.turn p{font-size:12.5px;line-height:1.55;color:#b7c7d6;margin:0}
 .turn.hot .n{color:var(--orange)}
@@ -138,7 +138,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
 .overlay{z-index:100}
 .drawer{background:#081522}
 .drawer h2{font-size:38px}
-@media(max-width:1150px){.timeline-page .timeline{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:24px}.timeline-page .timeline:before{display:none}.timeline-page .turns{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline-page .takeaways{grid-template-columns:repeat(3,minmax(0,1fr))}.timeline-page .metric{border-bottom:1px solid #294866}}
+@media(max-width:1150px){.timeline-page .timeline{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:24px}.timeline-page .timeline:before{display:none}.timeline-page .takeaways{grid-template-columns:repeat(3,minmax(0,1fr))}.timeline-page .metric{border-bottom:1px solid #294866}}
 @media(max-width:760px){.timeline-main{padding-top:14px}.timeline-hero-title{font-size:clamp(30px,7vw,42px)}.timeline-page .timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline-page .turns,.timeline-page .takeaways{grid-template-columns:1fr}.timeline-page .metrics{display:grid;grid-template-columns:1fr}.timeline-page .metric{border-right:0;border-bottom:1px solid #294866}.timeline-page .metric:last-child{border-bottom:0}.timeline-page .statement{margin-top:40px}.timeline-page .statement p{font-size:clamp(25px,6vw,35px)}.timeline-page .takeaways{gap:12px}.timeline-related a{flex:1 1 100%;text-align:center}}
 
 /* Fechamento editorial: navegação integrada, fonte sem divisores duplicados */
@@ -182,32 +182,42 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
     <div class="sectionTitle">Evolução mensal · clique no mês para detalhar</div>
     <div class="timeline" id="timeline"></div>
 
-    <div class="turns">
+    <div class="turns" data-insights-through="2026-11">
       <div class="turn">
         <div class="n">Jan–Fev</div>
-        <h3>Retomada sem pressão proporcional</h3>
-        <p>Janeiro começa abaixo de 2025. Em fevereiro, os chamados crescem, enquanto as ouvidorias permanecem praticamente estáveis e a taxa recua.</p>
+        <h3>Crescimento moderado dos chamados</h3>
+        <p>Em fevereiro, os chamados cresceram 2,1% frente a janeiro.</p>
       </div>
       <div class="turn">
         <div class="n">Mar</div>
-        <h3>Maior aceleração da demanda</h3>
-        <p>Março registra a maior variação mensal dos chamados no comparativo anual e também aumento relevante das ouvidorias.</p>
+        <h3>Pico da demanda</h3>
+        <p>Março registrou 35.561 chamados e 4.458 ouvidorias operacionais.</p>
+      </div>
+      <div class="turn">
+        <div class="n">Abr–Jun</div>
+        <h3>Menor demanda e maior incidência relativa</h3>
+        <p>Junho teve o menor volume de chamados do período e a maior taxa, de 128,31 ouvidorias por mil chamados.</p>
       </div>
       <div class="turn hot">
         <div class="n">Jul–Ago</div>
-        <h3>Concentração de volume no terceiro trimestre</h3>
-        <p>Julho e agosto apresentam altas expressivas em relação a 2025. Março mantém o maior volume absoluto de chamados; em agosto, a taxa de ouvidorias por mil chamados recua frente a julho.</p>
+        <h3>Retomada da demanda com redução da taxa</h3>
+        <p>Os chamados cresceram 37,4% entre junho e agosto, enquanto a taxa de ouvidorias caiu nos dois meses.</p>
       </div>
       <div class="turn">
-        <div class="n">Set</div>
-        <h3>Desaceleração</h3>
-        <p>Setembro apresenta redução frente a agosto nos chamados e nas ouvidorias, acompanhada de nova queda da taxa por mil.</p>
+        <div class="n">Set–Out</div>
+        <h3>Continuidade da redução da incidência</h3>
+        <p>A taxa voltou a cair em setembro e outubro, chegando a 93,99 ouvidorias por mil chamados.</p>
+      </div>
+      <div class="turn">
+        <div class="n">Nov</div>
+        <h3>Retomada dos chamados com a menor taxa até novembro</h3>
+        <p>Os chamados cresceram 27,8% frente a outubro, e a taxa caiu para 89,46 ouvidorias por mil chamados.</p>
       </div>
     </div>
   </section>
 
   <div class="statement">
-    <p><strong>Chamados e ouvidorias não seguiram o mesmo ritmo ao longo do ano.</strong> Em alguns meses, os chamados aumentaram enquanto a taxa de ouvidorias caiu.</p>
+    <p><strong>Cinco meses consecutivos de redução da taxa de ouvidorias.</strong> Entre junho e novembro, a incidência caiu 30,3%, enquanto o volume de chamados cresceu 43,1%.</p>
   </div>
 
 

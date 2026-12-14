@@ -1,0 +1,57 @@
+const { test, expect } = require('@playwright/test');
+
+test('Linha do Tempo 1746: insights da competência, grade e cascata', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/1746-timeline/');
+  const insights = page.locator('.turns');
+  const cutoff = await page.request.get('/chamados-1746/data-cutoff.json');
+  expect(cutoff.ok()).toBeTruthy();
+  await expect(insights).toHaveAttribute('data-insights-through', (await cutoff.json()).competencia_mais_recente);
+  await expect(insights.locator('.turn')).toHaveCount(6);
+  await expect(insights.locator('.n')).toHaveText(['Jan–Fev', 'Mar', 'Abr–Jun', 'Jul–Ago', 'Set–Out', 'Nov']);
+  const columns = await insights.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(page.viewportSize().width <= 760 ? 1 : 3);
+
+  const monthly = await page.evaluate(() => window.TIMELINE1746_DATA.monthly);
+  await expect(page.locator('#timeline .month')).toHaveCount(monthly.length);
+  const [jan, fev, mar, , , jun, , ago, , out, nov] = monthly;
+  const rate = month => 1000 * month.o2026 / month.c2026;
+  const variation = (current, previous) => 100 * (current / previous - 1);
+  const pt = (value, digits = 0) => value.toLocaleString('pt-BR', {
+    minimumFractionDigits: digits, maximumFractionDigits: digits,
+  });
+  expect(mar.c2026).toBe(Math.max(...monthly.map(month => month.c2026)));
+  expect(mar.o2026).toBe(Math.max(...monthly.map(month => month.o2026)));
+  expect(jun.c2026).toBe(Math.min(...monthly.map(month => month.c2026)));
+  expect(rate(jun)).toBe(Math.max(...monthly.map(rate)));
+  expect(rate(nov)).toBe(Math.min(...monthly.map(rate)));
+  expect(monthly.slice(6).every((month, index) => rate(month) < rate(monthly[index + 5]))).toBeTruthy();
+
+  for (const [index, values] of [
+    [0, [pt(variation(fev.c2026, jan.c2026), 1) + '%']],
+    [1, [pt(mar.c2026), pt(mar.o2026)]],
+    [2, [pt(rate(jun), 2)]],
+    [3, [pt(variation(ago.c2026, jun.c2026), 1) + '%']],
+    [4, [pt(rate(out), 2)]],
+    [5, [pt(rate(nov), 2), pt(variation(nov.c2026, out.c2026), 1) + '%']],
+  ]) {
+    for (const value of values) await expect(insights.locator('.turn').nth(index)).toContainText(value);
+  }
+  const statement = page.locator('.statement');
+  await expect(statement).toContainText('Cinco meses consecutivos');
+  await expect(statement).toContainText(pt(-variation(rate(nov), rate(jun)), 1) + '%');
+  await expect(statement).toContainText(pt(variation(nov.c2026, jun.c2026), 1) + '%');
+  await expect(page.locator('.timeline-related a')).toHaveCount(5);
+
+  await page.getByRole('button', { name: 'Detalhar novembro' }).click();
+  await expect(page.locator('#drawerTitle')).toHaveText('Novembro/2026');
+  for (const step of ['subtipo', 'Área de Planejamento', 'gerência', 'bairro', 'Bairro selecionado']) {
+    await page.locator('#cascadeContent .choice').first().click();
+    await expect(page.locator('#stepTitle')).toContainText(step);
+  }
+  await expect(page.locator('#cascadeContent .finalCard')).toBeVisible();
+  await page.locator('.close').click();
+  await expect(page.locator('#overlay')).not.toHaveClass(/open/);
+  expect(errors).toEqual([]);
+});

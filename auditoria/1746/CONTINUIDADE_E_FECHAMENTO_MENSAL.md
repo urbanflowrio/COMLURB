@@ -234,3 +234,9 @@ Execute `python automacao/auditar-originais-1746.py auditoria.xlsx chamados.xlsx
 ### Complemento à homologação de novembro
 
 O commit 8e82fa4 teve os seis painéis verificados em desktop e em Chromium móvel a 390 × 844. A versão 3.1 de `fecharMes`, verificada no projeto vinculado, foi executada duas vezes na cópia isolada em 07/12. Primeiro reconheceu novembro fechado e avançou o parâmetro da cópia para dezembro. Depois registrou “Já fechado: não gravar nada”. A conferência da cópia confirmou um único fechamento de novembro, os quatro totais congelados e o registro de revisões no intervalo verificado. A evidência consta na aba Aprovação do histórico da auditoria oficial. A abertura de um novo fechamento e a virada de exercício ficam para janeiro, quando dezembro será processado.
+
+## Revisão dos insights da Linha do Tempo a cada fechamento
+
+Após gerar a série mensal da Linha do Tempo e reconciliá-la com os dois cubos e o Histórico, atualizar os seis blocos e o destaque com a leitura da competência. Recalcular as taxas por mil e as variações a partir dos valores absolutos congelados, arredondando somente na exibição. Conferir os extremos, a sequência de altas e quedas e os períodos de comparação. Se a série mudar de direção, revisar a interpretação, os rótulos dos blocos e o destaque.
+
+Atualizar `data-insights-through` somente após revisar o conteúdo e registrar a evidência no dossiê interno. O teste de integração da Linha do Tempo compara essa competência ao manifesto de Chamados e verifica os números e a cascata. Ao mudar a leitura, atualizar no mesmo candidato as verificações numéricas e editoriais correspondentes. Conferir a renderização em desktop e celular antes da publicação e confirmar a versão servida pelo GitHub Pages.

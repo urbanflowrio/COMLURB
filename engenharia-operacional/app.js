@@ -433,12 +433,46 @@ function chuva() {
   if (!idx.length) { st.textContent = 'Sem série de chorume.'; return; }
   const iU = idx[idx.length - 1];
   function draw(rain) {
-    const Wd = 900, H = 260, L = 64, R = 64, T = 24, B = 34, n = idx.length, x = k => L + k * (Wd - L - R) / Math.max(1, n - 1);
-    const cmax = Math.max(...idx.map(i => ch[i])) * 1.1, yc = v => T + (1 - v / cmax) * (H - T - B);
-    const rv = rain ? idx.map(i => rain[M.months[i]]).filter(v => v != null) : [], rmax = rain ? Math.max(10, ...rv) * 1.15 : 1, yr = v => T + (1 - v / rmax) * (H - T - B), bw = (Wd - L - R) / n * .55;
-    let g = ''; [0, .25, .5, .75, 1].forEach(f => { g += `<line x1="${L}" x2="${Wd - R}" y1="${yc(cmax * f)}" y2="${yc(cmax * f)}" stroke="#1d3a57"/><text x="${L - 8}" y="${yc(cmax * f) + 4}" fill="#8ba4bf" font-size="12" text-anchor="end">${nf(cmax * f / 1000, 0)} mil</text>`; if (rain) g += `<text x="${Wd - R + 8}" y="${yr(rmax * f) + 4}" fill="#e8ae6d" font-size="12">${nf(rmax * f, 0)} mm</text>`; });
-    idx.forEach((i, k) => { g += `<rect x="${x(k) - bw / 2}" y="${yc(ch[i])}" width="${bw}" height="${H - B - yc(ch[i])}" fill="${i === iU ? '#8ec5f3' : '#3d6a92'}" rx="2"/>`; if (k % 2 === (n - 1) % 2) g += `<text x="${x(k)}" y="${H - 10}" fill="#8ba4bf" font-size="12" text-anchor="middle">${mShort(i)}</text>`; });
-    if (rain) { const pts = []; idx.forEach((i, k) => { const v = rain[M.months[i]]; if (v != null) { pts.push(x(k) + ',' + yr(v)); g += `<circle cx="${x(k)}" cy="${yr(v)}" r="3.5" fill="#e8ae6d"/>`; } }); g += `<polyline fill="none" stroke="#e8ae6d" stroke-width="2.2" points="${pts.join(' ')}"/>`; }
+    const Wd = 900, H = 230, L = 70, R = 75, T = 30, B = 32;
+    const n = idx.length, passo = (Wd - L - R) / n;
+    const x = k => L + (k + .5) * passo;
+    const cmax = Math.max(3000, Math.ceil(Math.max(...idx.map(i => ch[i])) * 1.15 / 3000) * 3000);
+    const rv = rain ? idx.map(i => rain[M.months[i]]).filter(Number.isFinite) : [];
+    const rmax = Math.max(30, Math.ceil(Math.max(0, ...rv) * 1.15 / 30) * 30);
+    const yc = v => H - B - v / cmax * (H - T - B);
+    const yr = v => H - B - v / rmax * (H - T - B);
+    const bw = Math.min(28, passo * .55);
+    let g = '';
+    for (const f of [0, 1 / 3, 2 / 3, 1]) {
+      const y = yc(cmax * f);
+      g += `<line x1="${L}" x2="${Wd - R}" y1="${y}" y2="${y}" stroke="#1d3a57"/><text x="${L - 8}" y="${y + 4}" fill="#8ba4bf" font-size="12" text-anchor="end">${f ? nf(cmax * f / 1000, 0) + ' mil' : '0'}</text>`;
+      if (rain) g += `<text x="${Wd - R + 10}" y="${y + 4}" fill="#e8ae6d" font-size="12">${nf(rmax * f, 0)} mm</text>`;
+    }
+    idx.forEach((i, k) => {
+      g += `<rect x="${x(k) - bw / 2}" y="${yc(ch[i])}" width="${bw}" height="${H - B - yc(ch[i])}" fill="${i === iU ? '#8ec5f3' : '#3d6a92'}" rx="2"><title>${mLong(i)} · ${nf(ch[i])} m³</title></rect>`;
+      if ((n - 1 - k) % Math.max(2, Math.ceil(n / 9)) === 0) g += `<text x="${x(k)}" y="${H - 10}" fill="${i === iU ? '#edf4fc' : '#8ba4bf'}" font-size="12" text-anchor="middle">${mShort(i)}</text>`;
+    });
+    const ultimoX = x(n - 1);
+    const pontos = [];
+    if (rain) {
+      let segmento = [];
+      idx.forEach((i, k) => {
+        const v = rain[M.months[i]];
+        if (!Number.isFinite(v) || (k > 0 && i !== idx[k - 1] + 1)) {
+          if (segmento.length > 1) pontos.push(segmento);
+          segmento = [];
+        }
+        if (Number.isFinite(v)) segmento.push([x(k), yr(v)]);
+      });
+      if (segmento.length > 1) pontos.push(segmento);
+      g += pontos.map(p => `<polyline fill="none" stroke="#e8ae6d" stroke-width="2.2" stroke-linejoin="round" points="${p.map(pt => pt.join(',')).join(' ')}"/>`).join('');
+      const v = rain[M.months[iU]];
+      if (Number.isFinite(v)) {
+        const y = yr(v), rotuloY = Math.abs(y - yc(ch[iU])) < 24 ? y + 22 : y - 9;
+        g += `<circle cx="${ultimoX}" cy="${y}" r="4.5" fill="#e8ae6d" stroke="#0d1c2e" stroke-width="1.5"/><text x="${ultimoX - 8}" y="${rotuloY}" text-anchor="end" fill="#e8ae6d" font-size="13" font-weight="700" stroke="#0d1c2e" stroke-width="4" paint-order="stroke">${nf(v, 1)} mm</text>`;
+      }
+    }
+    g += `<text x="${ultimoX + bw / 2}" y="${yc(ch[iU]) - 8}" text-anchor="end" fill="#d4ebff" font-size="13" font-weight="750" stroke="#0d1c2e" stroke-width="4" paint-order="stroke">${nf(ch[iU])} m³</text>`;
     $('c-chart').innerHTML = `<div class="legend-line" style="margin:8px 0"><span><i style="background:#3d6a92;border-radius:2px"></i>Chorume gerado no CTR (m³)</span>${rain ? '<span><i style="background:#e8ae6d"></i>Precipitação (mm)</span>' : ''}</div><svg class="ch" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Chorume gerado por mês${rain ? ' e precipitação mensal' : ''}">${g}</svg>`;
     $('c-table').innerHTML = `<thead><tr><th>Mês</th><th>Chorume gerado (m³)</th><th>Chorume acumulado (m³)</th><th>Precipitação (mm)</th></tr></thead><tbody>${idx.slice().reverse().map(i => `<tr><td>${cap(mLong(i))}</td><td>${nf(ch[i])}</td><td>${nf(M.chorume['Acumulado no CTR'][i])}</td><td>${rain && rain[M.months[i]] != null ? nf(rain[M.months[i]], 1) : '–'}</td></tr>`).join('')}</tbody>`;
   }

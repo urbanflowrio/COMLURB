@@ -1265,6 +1265,18 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
 @media(max-width:900px){.be-figures.four button.be-fig:nth-child(2){border-right:0}.be-figures.four button.be-fig:nth-child(n+3){border-top:1px solid var(--be-rule)}.be-insights li,.checks li{grid-template-columns:1fr;gap:6px}}
 @media(max-width:620px){.be-figures.four button.be-fig{border-right:0;padding:22px 20px}.be-figures.four button.be-fig+button.be-fig{border-top:1px solid var(--be-rule)}.query{padding:18px 14px}.q-total b{font-size:28px}}
 </style>
+<style>
+.where-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.where-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:18px 20px;background:#0d1c2e;border:1px solid #2a4056;border-radius:10px}
+.where-equipment{grid-column:1/-1}
+.where-card h3{font-size:1rem;color:#aec9e2;margin:0 0 8px}
+.where-card p{margin:0 0 10px}
+.where-card p.where-period{margin-top:auto;color:#aec9e2;font-size:.85rem}
+.where-card button{font:inherit;font-size:.9rem;font-weight:650;text-align:left;background:#162e48;color:#bbdfff;padding:8px 12px;border:1px solid #355676;border-radius:6px;cursor:pointer}
+.where-card button:hover{background:#25496d}
+.where-card button:focus-visible{outline:2px solid #a5d7ff;outline-offset:3px}
+@media(max-width:640px){.where-cards{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1308,9 +1320,11 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
 
 <section class="be-section" aria-labelledby="s-onde">
 <h2 class="be-label" id="s-onde">Onde ocorreu</h2>
-<div class="where-block"><h3 class="sub-title" id="w-etr-t">Estações de transferência</h3><p class="be-where-lead" id="w-etr-lead"></p><div class="legend-line" id="w-etr-lg"></div><div class="sup-list" id="w-etr"></div></div>
-<div class="where-block"><h3 class="sub-title" id="w-sel-t">Coleta seletiva · frota COMLURB</h3><p class="be-where-lead" id="w-sel-lead"></p><div class="legend-line" id="w-sel-lg"></div><div class="sup-list" id="w-sel"></div><p class="be-where-lead" id="w-sel-nota" style="margin-top:20px;color:var(--be-soft)"></p></div>
-<div class="where-block"><h3 class="sub-title" id="w-eq-t">Equipamentos por grupo de Áreas de Planejamento</h3><p class="be-where-lead" id="w-eq-lead"></p><div class="legend-line" id="w-eq-lg"></div><div class="sup-list" id="w-eq"></div></div>
+<div class="where-cards">
+ <article class="where-card"><h3>Estações de transferência</h3><p id="w-etr-lead"></p><p class="where-period" id="w-etr-t"></p><button type="button" id="w-etr-go" hidden>Comparar estações</button></article>
+ <article class="where-card"><h3>Frota COMLURB na coleta seletiva</h3><p id="w-sel-lead"></p><p class="where-period" id="w-sel-t"></p><button type="button" id="w-sel-go" hidden>Comparar regionais</button></article>
+ <article class="where-card where-equipment"><h3>Equipamentos por grupo de Áreas de Planejamento</h3><p id="w-eq-lead"></p><p class="where-period" id="w-eq-t"></p><button type="button" id="w-eq-go" hidden>Consultar equipamentos</button></article>
+</div>
 </section>
 
 <section class="be-section" aria-labelledby="s-mud">

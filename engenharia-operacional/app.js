@@ -209,56 +209,50 @@ function onde(IND) {
 }
 
 /* ---------- o que mudou ---------- */
-function mudancas(IND) {
-  const L = [];
-  const pp = x => sinal(Math.round(x * 10) / 10) + nf(Math.abs(Math.round(x * 10) / 10), 1) + ' p.p.';
-  const iE = achar(IND, 'etr')._a.ult;
-  if (iE != null && iE > 0) {
-    const est = ['Bangu', 'Caju', 'Jacarepaguá', 'Marechal Hermes', 'Santa Cruz'], d = k => M.etr[k][iE] - M.etr[k][iE - 1], dt = M.etr.Total[iE] - M.etr.Total[iE - 1];
-    const ord = est.slice().sort((a, b) => d(b) - d(a));
-    let p;
-    if (d(ord[0]) > 0 && d(ord[1]) > 0 && dt > 0) p = `${ord[0]} e ${ord[1]} receberam juntas ${nf(Math.round(d(ord[0]) + d(ord[1])))} t a mais em ${MESL[mMes(iE)]} do que em ${MESL[mMes(iE - 1)]}, ${nf((d(ord[0]) + d(ord[1])) / dt * 100, 0)}% da alta das cinco estações.`;
-    else p = `O recebimento das cinco estações ${dt >= 0 ? 'subiu' : 'caiu'} ${nf(Math.abs(Math.round(dt)))} t. A maior alta foi de ${ord[0]} (${sinal(d(ord[0]))}${nf(Math.abs(Math.round(d(ord[0]))))} t) e a maior queda, de ${ord[4]} (${sinal(d(ord[4]))}${nf(Math.abs(Math.round(d(ord[4]))))} t).`;
-    const s = M.etr[ord[0]], ant = (() => { for (let k = iE - 1; k >= 0; k--) if (s[k] != null && s[k] >= s[iE]) return k; return null; })();
-    const sub = `${ord[0]} chegou a ${nf(s[iE])} t, ${ant != null ? `o maior volume desde ${mLong(ant)} (${nf(s[ant])} t)` : `o maior volume desde ${mLong(s.findIndex(v => v != null))}, início da série`}.`;
-    L.push(['Estações', p, sub]);
-    const tp = Object.keys(M.tipo).map(k => [k, M.tipo[k][iE] - M.tipo[k][iE - 1], M.tipo[k][iE]]).filter(x => !isNaN(x[1])).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-    if (tp.length >= 2) {
-      const ART = { 'Coleta domiciliar': 'a coleta domiciliar', 'Coleta em comunidades': 'a coleta em comunidades', 'Lixo público': 'o lixo público', 'Grandes geradores': 'os grandes geradores' }, PL = { 'Grandes geradores': 1 };
-      const f = (x, rec) => `${ART[x[0]] || x[0]}${rec ? ' recebid' + (x[0] === 'Lixo público' ? 'o' : PL[x[0]] ? 'os' : 'a') + ' nas estações' : ''} ${PL[x[0]] ? (x[1] >= 0 ? 'subiram' : 'caíram') : (x[1] >= 0 ? 'subiu' : 'caiu')} ${nf(Math.abs(Math.round(x[1])))} t, para ${nf(x[2])} t`;
-      L.push(['Tipo de coleta', cap(f(tp[0], true)) + ', e ' + f(tp[1], false) + '.', tp.slice(2).map(x => `${x[0]}: ${sinal(x[1])}${nf(Math.abs(Math.round(x[1])))} t`).join('. ') + '.']);
+function leituraIndicador(ind, i) {
+  if (ind.flag?.some(k => k === i || k === i - 1)) return '';
+  const variacao = s => s[i] - s[i - 1];
+  const linhas = ind.rows.filter(r => [r.s[i], r.s[i - 1]].every(Number.isFinite));
+  const altas = linhas.slice().sort((a, b) => variacao(b.s) - variacao(a.s));
+  const s = ind.total?.s;
+  if (ind.id === 'etr' && altas.length >= 2 && variacao(altas[1].s) > 0 && variacao(s) > 0) {
+    const [a, b] = altas;
+    const soma = variacao(a.s) + variacao(b.s);
+    return `Em ${mLong(i)}, ${a.name} e ${b.name} receberam juntas ${nf(soma)} t a mais, ${nf(soma / variacao(s) * 100)}% da alta ante o mês anterior.`;
+  }
+  if (ind.id === 'tipo' && altas.length >= 2 && variacao(altas[1].s) > 0) {
+    const [a, b] = altas;
+    return `As maiores altas vieram de ${a.name.toLowerCase()} (+${nf(variacao(a.s))} t) e ${b.name.toLowerCase()} (+${nf(variacao(b.s))} t).`;
+  }
+  if (ind.id === 'selutil') {
+    const peso = M.selBase.peso.T, capacidade = M.selBase.cap.T;
+    const completos = [i, i - 1].every(k => Number.isFinite(peso[k]) && Number.isFinite(capacidade[k]) && !M.cobertura.seletiva[M.months[k]]);
+    if (completos && variacao(s) >= .05 && variacao(peso) < 0 && pctVar(capacidade[i], capacidade[i - 1]) < pctVar(peso[i], peso[i - 1])) {
+      return `A utilização subiu ${nf(variacao(s), 1)} p.p. mesmo com ${nf(-variacao(peso))} t a menos coletadas. A capacidade estimada caiu mais que o peso.`;
+    }
+    if (altas.length > 1 && variacao(altas[0].s) >= .05) return `${altas[0].name} teve a maior alta de utilização entre as regionais (${delta(altas[0].s[i], altas[0].s[i - 1], 'pct')}).`;
+  }
+  if (ind.id === 'selvol' && altas.length && variacao(s) > 0 && variacao(altas[0].s) > 0 && linhas.length === ind.rows.length) {
+    const maior = altas[0], soma = linhas.reduce((total, r) => total + variacao(r.s), 0);
+    if (Math.abs(soma - variacao(s)) <= 2) return `${maior.name} respondeu por ${nf(variacao(maior.s) / variacao(s) * 100)}% da variação líquida no volume da coleta seletiva.`;
+  }
+  if (['corte', 'pas123', 'pas45'].includes(ind.id) && altas.length >= 2) {
+    const menor = altas[altas.length - 1];
+    if (variacao(menor.s) <= -.05) return `${menor.name} teve a maior queda de utilização, de ${nf(menor.s[i - 1], 1)}% para ${nf(menor.s[i], 1)}%.`;
+  }
+  if (ind.id === 'biogas') {
+    const purificacao = M.biogas['Para purificação'];
+    if ([purificacao[i], purificacao[i - 1]].every(v => Number.isFinite(v) && v > 0) && variacao(s) > 0 && variacao(purificacao) < 0) {
+      return `A geração de biogás aumentou, mas o volume destinado à purificação caiu ${nf(-pctVar(purificacao[i], purificacao[i - 1]), 1)}%.`;
     }
   }
-  const su = achar(IND, 'selutil'), iB = su._a.ult, iS = achar(IND, 'selvol')._a.ult;
-  if (iB != null && iB > 0 && M.selBase.peso.T[iB - 1] != null && (iS == null || iB > iS)) {
-    const P = M.selBase.peso.T, C = M.selBase.cap.T, U = M.selBase.util.T, dU = U[iB] - U[iB - 1], dP = P[iB] - P[iB - 1];
-    L.push([`Coleta seletiva · ${MESL[mMes(iB)]}`, `Em ${mLong(iB)}, a utilização da frota COMLURB na coleta seletiva ${verbo(dU)} de ${nf(U[iB - 1], 1)}% para ${nf(U[iB], 1)}% (${pp(dU)}), com ${nf(P[iB])} t coletadas, ${nf(Math.abs(Math.round(dP)))} t ${maisMenos(dP)} que em ${MESL[mMes(iB - 1)]}.`,
-      `A capacidade estimada ${C[iB] < C[iB - 1] ? 'caiu' : 'subiu'} ${nf(Math.abs(pctVar(C[iB], C[iB - 1])), 1)}%, de ${nf(C[iB - 1])} t para ${nf(C[iB])} t, e o peso ${dP < 0 ? 'caiu' : 'subiu'} ${nf(Math.abs(pctVar(P[iB], P[iB - 1])), 1)}%. ${cap(mLong(iB))} está fechado apenas para a frota COMLURB da coleta seletiva, em todas as regionais; o volume total da seletiva e o índice de captura seguem em ${mLong(iS ?? iB - 1)}${(() => { const atr = [['Destinação e Biogás', achar(IND, 'etr')._a.ult], ['Utilização da Frota', achar(IND, 'propria')._a.ult], ['Equipamentos e Infraestrutura', achar(IND, 'corte')._a.ult]].filter(x => x[1] != null && x[1] < iB).map(x => x[0]); return atr.length ? `, assim como ${atr.length > 1 ? 'as frentes' : 'a frente'} ${lista(atr)}` : ''; })()}.`]);
+  if (ind.id === 'chorume') {
+    const acum = M.chorume['Acumulado no CTR'];
+    if ([acum[i], acum[i - 1]].every(Number.isFinite) && variacao(s) > 0 && variacao(acum) > 0) {
+      return `O volume acumulado no CTR também aumentou, de ${nf(acum[i - 1])} para ${nf(acum[i])} m³.`;
+    }
   }
-  if (iS != null && iS > 0) {
-    const s = M.sel, dF = s['Frota COMLURB'][iS] - s['Frota COMLURB'][iS - 1];
-    const regs = ['UDS-S', 'UDS-N', 'UDS-O · AP 4', 'UDS-O · AP 5', 'UCS · Bem Verde'].map(k => [k, s[k][iS] - s[k][iS - 1], s[k][iS - 1], s[k][iS]]).filter(x => !isNaN(x[1])).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-    const r0 = regs[0], dT = s.Total[iS] - s.Total[iS - 1];
-    L.push([`Coleta seletiva · ${MESL[mMes(iS)]}`, `A frota COMLURB coletou ${nf(s['Frota COMLURB'][iS])} t em ${MESL[mMes(iS)]}, ${nf(Math.abs(Math.round(dF)))} t ${maisMenos(dF)} que em ${MESL[mMes(iS - 1)]}${r0 ? `; ${r0[0].replace('UDS-O · ', 'a UDS-O na ')} teve a maior variação, de ${nf(r0[2])} t para ${nf(r0[3])} t` : ''}.`,
-      `O total da seletiva, ${nf(s.Total[iS])} t (${sinal(dT)}${nf(Math.abs(Math.round(dT)))} t), inclui os alternativos não cadastrados, apurados por relatório de terceiros.${M.captura[iS] != null && M.captura[iS - 1] != null ? ` Índice de captura: de ${nf(M.captura[iS - 1], 1)}% para ${nf(M.captura[iS], 1)}%.` : ''}`]);
-  }
-  const iQ = achar(IND, 'corte')._a.ult;
-  if (iQ != null && iQ > 0) {
-    const G = [['tratores de corte', M.corte], ['pás carregadeiras da AP 1, 2 e 3', M.pas123], ['pás carregadeiras da AP 4 e 5', M.pas45]];
-    const g = G.sort((a, b) => Math.abs(b[1].Total[iQ] - b[1].Total[iQ - 1]) - Math.abs(a[1].Total[iQ] - a[1].Total[iQ - 1]))[0], T = g[1].Total, d = T[iQ] - T[iQ - 1];
-    const comps = Object.keys(g[1]).filter(k => k !== 'Total').map(k => [k.split(' · ')[0], k.split(' · ')[1] || '', g[1][k][iQ - 1], g[1][k][iQ]]).filter(x => x[2] != null && x[3] != null).sort((a, b) => (a[3] - a[2]) * Math.sign(d) - (b[3] - b[2]) * Math.sign(d)).reverse();
-    const c0 = comps[0];
-    L.push(['Equipamentos', `Os ${g[0].startsWith('pás') ? '' : ''}${g[0]} ${d < 0 ? 'caíram' : 'subiram'} de ${nf(T[iQ - 1], 1)}% para ${nf(T[iQ], 1)}% das horas estimadas (${pp(d)}).${c0 ? ` ${c0[0]}${c0[1] ? ' (' + c0[1].toLowerCase() + ')' : ''} teve a maior ${(c0[3] - c0[2]) < 0 ? 'queda' : 'alta'}, de ${nf(c0[2], 1)}% para ${nf(c0[3], 1)}% (${pp(c0[3] - c0[2])}).` : ''}`.replace('Os pás', 'As pás'), comps.slice(1).map(x => `${x[0]}: de ${nf(x[2], 1)}% para ${nf(x[3], 1)}% (${pp(x[3] - x[2])})`).join('. ') + '.']);
-  }
-  const iC = achar(IND, 'biogas')._a.ult;
-  if (iC != null && iC > 0) {
-    const b = M.biogas['CTR Seropédica'], pu = M.biogas['Para purificação'], ch = M.chorume['Gerado no CTR'], ac = M.chorume['Acumulado no CTR'], q = pctVar(b[iC], b[iC - 1]);
-    L.push(['Biogás e chorume', `O CTR de Seropédica gerou ${nf(b[iC] / 1e6, 1)} milhões de Nm³ de biogás, ${altaQueda(q)} de ${nf(Math.abs(q), 1)}%${ch[iC] != null ? `, e ${nf(ch[iC])} m³ de chorume, ante ${nf(ch[iC - 1])} m³ em ${MESL[mMes(iC - 1)]}` : ''}.`,
-      `${pu[iC] != null ? `O biogás destinado à purificação ${pu[iC] < pu[iC - 1] ? 'caiu' : 'subiu'} ${nf(Math.abs(pctVar(pu[iC], pu[iC - 1])), 1)}%, para ${nf(pu[iC] / 1e6, 1)} milhões de Nm³.` : ''}${ac[iC] != null ? ` O chorume acumulado no CTR passou de ${nf(ac[iC - 1])} m³ para ${nf(ac[iC])} m³.` : ''}`]);
-  }
-  const listaInsights = linhas => linhas.map(([t, p, s]) => `<li><span class="tagf">${esc(t)}</span><p>${esc(p)}<small>${esc(s)}</small></p></li>`).join('');
-  $('insights').innerHTML = listaInsights(L);
-  $('insights-detalhes').hidden = !L.length;
+  return '';
 }
 
 /* ---------- consulta por indicador ---------- */
@@ -285,12 +279,16 @@ function render(rebuild = true) {
   $('q-nav').innerHTML = `<div class="ilist" style="padding-top:4px">${f.inds.map(x => `<button type="button" data-i="${x.id}" aria-pressed="${x.id === ST.ind}">${esc(x.label)}</button>`).join('')}</div>`;
   $('q-nav').querySelectorAll('button').forEach(b => b.onclick = () => { ST.ind = b.dataset.i; ST.i = 99; ST.hist = null; render(); });
   $('q-title').textContent = ind.label;
-  const w = $('q-warn');
+  const w = $('q-warn'), leitura = $('q-insight');
+  leitura.hidden = true;
+  leitura.textContent = '';
   if (!V.length) { $('q-month').innerHTML = ''; $('q-sub').textContent = `${f.label} · sem dois meses completos nesta fonte`; w.hidden = false; w.textContent = 'Fonte indisponível ou sem meses completos. Nenhum valor é mostrado como zero.'; ['q-total', 'q-rows', 'h-chart', 'q-table'].forEach(id => $(id).innerHTML = ''); $('q-scale').innerHTML = ''; return; }
   if (!V.includes(ST.i)) ST.i = V[V.length - 1];
   if (rebuild) { $('q-month').innerHTML = V.slice().reverse().map(i => `<option value="${i}">${cap(mLong(i))}</option>`).join(''); }
   $('q-month').value = ST.i;
   const j = ST.i, a = ind._a, lastV = V[V.length - 1];
+  leitura.textContent = leituraIndicador(ind, j);
+  leitura.hidden = !leitura.textContent;
   const parcial = a.parcDepois.length ? a.parcDepois.slice(-1)[0] : null;
   $('q-sub').textContent = `${f.label} · ${cap(mLong(j))} comparado a ${mLong(j - 1)} · competência mais recente nesta fonte: ${mLong(lastV)}`;
   let msg = '';
@@ -507,7 +505,7 @@ async function iniciar() {
   mLong = i => MESL[mMes(i)] + ' de ' + mAno(i); mShort = i => MESA[mMes(i)] + '/' + String(mAno(i)).slice(2);
   M._repetidos = detectaRepetidos();
   IND = montaIndicadores();
-  competencia(IND); abertura(IND); onde(IND); mudancas(IND); consulta(); conciliacao(IND); apoio(); frotaDetalhe(); chuva();
+  competencia(IND); abertura(IND); onde(IND); consulta(); conciliacao(IND); apoio(); frotaDetalhe(); chuva();
   window.ENG_MODELO = M; window.ENG_IND = IND;
   document.body.dataset.estado = 'pronto';
 }

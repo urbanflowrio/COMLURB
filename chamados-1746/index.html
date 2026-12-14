@@ -1143,7 +1143,23 @@ h2 {
   .execBar i{display:block;height:100%;background:#c58e67;border-radius:5px}
   .execBar i.neg{background:#87b9c4}
   .execRow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .execPriority{margin:0 0 16px;border-top:1px solid #2b4560;border-bottom:1px solid #2b4560;padding:13px 0 12px}
+  .execPriority h3{font-size:16px;margin:0 0 10px}
+  .execPriority #insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .execPriority .insightCard{border:0;border-left:1px solid #2b4560;padding:0 0 0 13px}
+  .execPriority .insightCard:first-child{border:0;padding:0}
+  .execPriority .insightCard .tag{color:#9bbad6;margin:0 0 4px;padding:0;border:0;border-radius:0;background:none}
+  .execPriority .insightCard p{margin:5px 0 0;font-size:12px}
+  #execDetails{border-top:1px solid #2b4560;margin-top:17px;padding-top:9px}
   #execDetails summary{width:max-content;max-width:100%;color:#b9d4eb;font-weight:700;cursor:pointer;padding:9px 0 13px}
+  .execTableWrap{overflow-x:auto}
+  .execTable{width:100%;min-width:520px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .execTable th,.execTable td{border-bottom:1px solid #263d54;text-align:right;padding:9px 8px;font-size:13px}
+  .execTable th{font-size:12px;color:#a9c0d6;font-weight:600}
+  .execTable th:first-child,.execTable td:first-child{text-align:left}
+  .execTable button{background:none;border:0;padding:0;color:#dcecff;font:inherit;text-align:left;cursor:pointer}
+  .execTable button:hover{text-decoration:underline}
+  @media(max-width:670px){.execPriority #insights{grid-template-columns:1fr;gap:8px}.execPriority .insightCard,.execPriority .insightCard:first-child{padding:8px 0 0;border:0;border-top:1px solid #263d54}}
   @media(max-width:670px){.execOverview{padding:15px 12px}.execGrid{grid-template-columns:minmax(0,1fr)}.execOverview .kpiExecutive{padding:9px 7px}.execOverview .kpiExecutive .kValue{font-size:clamp(14px,4.25vw,24px)}.execOverview .kNote{font-size:10px}}
 </style>
 </head>
@@ -1171,6 +1187,10 @@ h2 {
       <div class="execOverview">
         <div id="execStrip"></div>
         <div id="kpis" class="kpisExecutive"></div>
+        <section class="execPriority" aria-labelledby="execPriorityTitle">
+          <h3 id="execPriorityTitle">Leituras prioritárias</h3>
+          <div id="insights"></div>
+        </section>
         <div id="execGrid" class="execGrid">
           <section id="execTypes"></section>
           <section id="execAreas" hidden></section>
@@ -1179,42 +1199,16 @@ h2 {
             <div class="chartBox"><canvas id="chartMensal" role="img" aria-label="Evolução mensal dos chamados em 2025 e 2026"></canvas></div>
           </section>
         </div>
+        <details id="execDetails">
+          <summary id="execDetailsTitle">Ver comparativo completo por serviço</summary>
+          <div class="execTableWrap" role="region" aria-label="Comparativo completo" tabindex="0">
+            <table class="execTable">
+              <thead><tr><th scope="col" id="execTableName">Serviço</th><th scope="col" id="execTablePrevious"></th><th scope="col" id="execTableCurrent"></th><th scope="col">Diferença</th><th scope="col">Variação</th></tr></thead>
+              <tbody id="execTableRows"></tbody>
+            </table>
+          </div>
+        </details>
       </div>
-      <details id="execDetails">
-        <summary>Ver gráficos e detalhes do recorte</summary>
-        <div class="dashboardGrid">
-        <div class="panel span4">
-          <div class="panelHead">
-            <div>
-              <h2 id="growthTitle">Origem do crescimento</h2>
-              <div id="growthHint" class="hint">Contribuição líquida por tipo</div>
-            </div>
-          </div>
-          <div class="body"><div class="chartBox"><canvas id="chartContrib" role="img" aria-label="Principais contribuições para a variação dos chamados"></canvas></div></div>
-        </div>
-
-        <div class="panel span7">
-          <div class="panelHead">
-            <div>
-              <h2 id="structureTitle">Estrutura dinâmica da demanda</h2>
-              <div id="structureHint" class="hint">Clique em um tipo para aprofundar a análise</div>
-            </div>
-            <div class="drillBadge">CLIQUE PARA FILTRAR</div>
-          </div>
-          <div class="body"><div class="chartBox tall"><canvas id="chartStructure" role="img" aria-label="Distribuição dos chamados por tipo e subtipo"></canvas></div></div>
-        </div>
-
-        <div class="panel span5">
-          <div class="panelHead">
-            <div>
-              <h2>Leituras prioritárias</h2>
-              <div class="hint">Volume, aumento em quantidade e variação percentual com base relevante</div>
-            </div>
-          </div>
-          <div class="body"><div id="insights" class="insightGrid" style="grid-template-columns:1fr"></div></div>
-        </div>
-      </div>
-      </details>
     </section>
 
     <section id="screenTerritorial" class="screen">
@@ -2216,7 +2210,7 @@ function clearSubtype(){filterSubtype=null;selectedBairro=null;render();}
 
 function render(){
   const x=getSummary();
-  renderFilterContext();renderLead(x);renderKPIs(x);renderExecGrid(x);renderMonthly();renderGrowth(x);renderStructure(x);renderInsights(x);renderBairroRankings(x);renderDetailCard(getDefaultDetail(x));renderAP(x);renderTable();
+  renderFilterContext();renderLead(x);renderKPIs(x);renderExecGrid(x);renderMonthly();renderExecTable(x);renderInsights(x);renderBairroRankings(x);renderDetailCard(getDefaultDetail(x));renderAP(x);renderTable();
   if(!map)initMap();drawMap();
 }
 
@@ -2321,21 +2315,6 @@ function renderExecGrid(x){
 function destroyChart(k){if(charts[k])charts[k].destroy();}
 function chartBase(){return{responsive:true,maintainAspectRatio:false,layout:{padding:{left:8,right:10,top:4,bottom:4}},plugins:{legend:{labels:{color:'#b8c9de',usePointStyle:true,boxWidth:8,padding:16}},tooltip:{backgroundColor:'#0a1b31',titleColor:'#fff',bodyColor:'#dcecff',borderColor:'#294866',borderWidth:1,padding:12}},scales:{x:{ticks:{color:'#b8c9de'},grid:{color:palette.grid}},y:{ticks:{color:'#b8c9de'},grid:{color:palette.grid}}}};}
 
-const barEndLabels={
-  id:'barEndLabels',
-  afterDatasetsDraw(chart,args,opts){
-    const datasetIndex=opts?.datasetIndex ?? 0;
-    const meta=chart.getDatasetMeta(datasetIndex);
-    const data=chart.data.datasets[datasetIndex]?.data||[];
-    const ctx=chart.ctx;ctx.save();ctx.font='800 12px Segoe UI, Arial';ctx.fillStyle='#f7f9ff';ctx.strokeStyle='rgba(6,17,31,.88)';ctx.lineWidth=4;ctx.textBaseline='middle';
-    meta.data.forEach((bar,i)=>{
-      const v=Number(data[i]);if(!Number.isFinite(v))return;
-      const pos=bar.tooltipPosition();
-      const horizontal=chart.options.indexAxis==='y';
-      if(horizontal){ctx.textAlign=v>=0?'left':'right';ctx.fillText(signed(v),pos.x+(v>=0?7:-7),pos.y);}
-    });ctx.restore();
-  }
-};
 const apValueLabels={
   id:'apValueLabels',
   afterDatasetsDraw(chart){
@@ -2376,14 +2355,6 @@ const apValueLabels={
     ctx.restore();
   }
 };
-const structureValueLabels={
-  id:'structureValueLabels',
-  afterDatasetsDraw(chart){
-    const ctx=chart.ctx;ctx.save();ctx.font='800 10px Segoe UI, Arial';ctx.fillStyle='#dcecff';ctx.textBaseline='middle';
-    chart.data.datasets.forEach((ds,di)=>{const meta=chart.getDatasetMeta(di);meta.data.forEach((bar,i)=>{const v=Number(ds.data[i]);if(!Number.isFinite(v)||v===0)return;const p=bar.tooltipPosition();ctx.textAlign='left';ctx.fillText(fmt(v),p.x+6,p.y);});});ctx.restore();
-  }
-};
-
 function renderMonthly(){
   destroyChart('monthly');
   const a=getSummary('acumulado').mensal,c=chartBase();
@@ -2401,7 +2372,7 @@ function renderMonthly(){
         label:({dataset,raw})=>`${dataset.label}: ${fmt(raw)} chamados`,
         footer:items=>`Variação frente ao mesmo mês de 2025: ${pctSigned(a[items[0].dataIndex].var)}`
       }}},
-      scales:{x:{...c.scales.x,grid:{display:false}},
+      scales:{x:{...c.scales.x,grid:{display:false},ticks:{...c.scales.x.ticks,maxRotation:0,callback:index=>a[index]?.mes.slice(0,3)}},
         y:{...c.scales.y,beginAtZero:true,ticks:{color:'#b8c9de',callback:v=>fmt(v)}}}
     }
   });
@@ -2411,65 +2382,32 @@ function componentsFor(x){
   if(x.children?.length) return [...x.children].filter(d=>d.v2025||d.v2026);
   return [...x.bairros].filter(d=>d.v2025||d.v2026).sort((a,b)=>b.v2026-a.v2026).slice(0,8);
 }
-function canDrill(){return level()!=='subtipo';}
-function drillItem(item){if(!item)return;if(level()==='all')setFilter(item.nome);else if(level()==='tipo')setFilter(filterType,item.nome);}
-
-function renderGrowth(x){
-  destroyChart('growth');
-  let arr=componentsFor(x).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).slice(0,8);
-  const c=chartBase();
-  document.getElementById('growthTitle').textContent=x.children?.length?(level()==='all'?'Aumento e redução por tipo':'Aumento e redução por subtipo'):'Aumento e redução por bairro';
-  document.getElementById('growthHint').textContent=x.children?.length?(canDrill()?`Diferença em chamados entre ${previousPeriodShort()} e ${currentPeriodShort()} • clique para filtrar`:`Diferença em chamados entre ${previousPeriodShort()} e ${currentPeriodShort()}`):`Diferença em chamados por bairro entre ${previousPeriodShort()} e ${currentPeriodShort()}`;
-  const labels=arr.map(d=>wrapLabel(d.nome,20));
-  const box=document.getElementById('chartContrib').parentElement;box.style.height=`${Math.max(340,arr.length*52+80)}px`;
-  charts.growth=new Chart(document.getElementById('chartContrib'),{type:'bar',data:{labels,datasets:[{label:'Chamados a mais / a menos',data:arr.map(d=>d.dif),backgroundColor:arr.map(d=>d.dif>=0?'rgba(232,117,53,.78)':'rgba(120,170,163,.78)'),borderRadius:8,barThickness:20,maxBarThickness:24}]},plugins:[barEndLabels],options:{...c,indexAxis:'y',layout:{padding:{left:8,right:64,top:4,bottom:4}},onClick:(evt,els)=>{if(els.length&&canDrill())drillItem(arr[els[0].index]);},plugins:{...c.plugins,barEndLabels:{datasetIndex:0},legend:{display:false},tooltip:{...c.plugins.tooltip,callbacks:{label:(ctx)=>`${ctx.raw>=0?'Aumento':'Redução'}: ${signed(ctx.raw)} chamados`}}},scales:{x:{grace:'18%',ticks:{color:'#b8c9de',callback:v=>signed(v)},grid:{color:palette.grid}},y:{ticks:{color:'#dcecff',autoSkip:false,font:{size:11}},grid:{display:false}}}}});
-}
-
-function renderStructure(x){
-  destroyChart('structure');
-  let arr=componentsFor(x).sort((a,b)=>b.v2026-a.v2026);
-  const cap=level()==='all'?8:10;
-  if(arr.length>cap)arr=arr.slice(0,cap);
-  const c=chartBase();
-  const isLeaf=!x.children?.length;
-  document.getElementById('structureTitle').textContent=isLeaf?'Concentração territorial do período':level()==='all'?'Principais componentes da demanda':`Subtipos de ${filterType}`;
-  document.getElementById('structureHint').textContent=isLeaf?'Principais bairros por volume • 2025 × 2026':`2025 × 2026 • ${canDrill()?'clique em uma barra para aprofundar':'filtros selecionados'}${level()==='all'?' • demais tipos permanecem disponíveis no Analítico':''}`;
-  const labels=arr.map(d=>wrapLabel(d.nome,24));
-  const box=document.getElementById('chartStructure').parentElement;
-  box.style.height=`${Math.max(440,arr.length*58+100)}px`;
-  charts.structure=new Chart(document.getElementById('chartStructure'),{
-    type:'bar',
-    data:{
-      labels,
-      datasets:[
-        {label:'2025',data:arr.map(d=>d.v2025),backgroundColor:'rgba(184,201,222,.26)',borderColor:'#b8c9de',borderWidth:1,borderRadius:8,barThickness:16,maxBarThickness:20},
-        {label:'2026',data:arr.map(d=>d.v2026),backgroundColor:'rgba(75,134,189,.78)',borderColor:'#5b9bd5',borderWidth:1,borderRadius:8,barThickness:16,maxBarThickness:20}
-      ]
-    },
-    options:{
-      ...c,
-      indexAxis:'y',
-      layout:{padding:{left:8,right:58,top:4,bottom:4}},
-      onClick:(evt,els)=>{if(els.length&&canDrill())drillItem(arr[els[0].index]);},
-      plugins:{
-        ...c.plugins,
-        tooltip:{
-          ...c.plugins.tooltip,
-          callbacks:{
-            afterBody:(items)=>{
-              const i=items?.[0]?.dataIndex;
-              const d=arr[i];
-              return d?`Diferença: ${signed(d.dif)} chamados • Variação: ${pctSigned(d.var)}`:'';
-            }
-          }
-        }
-      },
-      scales:{
-        x:{grace:'18%',ticks:{color:'#b8c9de',callback:v=>fmt(v)},grid:{color:palette.grid}},
-        y:{ticks:{color:'#dcecff',autoSkip:false,font:{size:11}},grid:{display:false}}
-      }
-    },
-    plugins:[structureValueLabels]
+function renderExecTable(x){
+  const category=filterSubtype?'bairro':filterType?'subtipo':'serviço';
+  document.getElementById('execDetailsTitle').textContent=`Ver comparativo completo por ${category}`;
+  document.getElementById('execTableName').textContent=category[0].toUpperCase()+category.slice(1);
+  document.getElementById('execTablePrevious').textContent=previousPeriodShort();
+  document.getElementById('execTableCurrent').textContent=currentPeriodShort();
+  const body=document.getElementById('execTableRows');
+  body.replaceChildren();
+  const rows=filterSubtype?x.bairros:x.children;
+  [...rows].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).forEach(item=>{
+    const row=body.insertRow();
+    const name=row.insertCell();
+    if(filterSubtype){
+      name.textContent=item.nome;
+    }else{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=item.nome;
+      button.onclick=()=>{
+        if(filterType)setFilter(filterType,item.nome);
+        else setFilter(item.nome);
+        document.getElementById('execTitle').focus();
+      };
+      name.append(button);
+    }
+    [fmt(item.v2025),fmt(item.v2026),signed(item.dif),pctSigned(item.var)].forEach(value=>{row.insertCell().textContent=value;});
   });
 }
 
@@ -2488,13 +2426,15 @@ function renderInsights(x){
   const rateTag=rateTop?(rateTop.var>=0?'Maior variação percentual positiva':'Maior variação percentual negativa'):'Variação percentual';
   const rateText=rateTop?`${pctSigned(rateTop.var)}`:'Sem categoria elegível para destaque.';
   if(!filterType){
-    const drivers=mainDrivers(x),a=drivers[0],b=drivers[1],pulse=monthlyPulse(x);
-    const combined=(a&&b)?shareOfMovement(a.dif+b.dif,x.dif):(a?shareOfMovement(a.dif,x.dif):0);
-    if(period===MES.key){
-      document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Ritmo recente</div><b>${pulse&&pulse.dif>=0?`${MES.Nome} acelerou`:`${MES.Nome} perdeu ritmo`}</b><p>${pulse?`O volume passou de <strong>${fmt(pulse.previous)}</strong> em ${MES.anterior} para <strong>${fmt(pulse.current)}</strong> em ${MES.nome} de 2026, variação de <strong>${pctSigned(pulse.var)}</strong> frente ao mês anterior.`:'Comparação mensal indisponível.'}</p></div><div class="insightCard"><div class="tag">Principal contribuição para a variação</div><b>${a?.nome||'Não informado'}</b><p>${a?`Representou <strong>${pct(shareOfMovement(a.dif,x.dif))}</strong> da variação líquida frente a ${MES.nome} de 2025, com <strong>${signed(a.dif)}</strong> chamados.`:'Sem movimento relevante.'}</p></div><div class="insightCard"><div class="tag">Concentração da variação</div><b>${a?.nome||''}${b?` + ${b.nome}`:''}</b><p>As duas principais contribuições representam <strong>${pct(combined)}</strong> da variação líquida frente a ${MES.nome} de 2025.</p></div>`;
-    }else{
-      document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Resultado acumulado</div><b>${fmt(x.total2026)} chamados</b><p>Entre janeiro e ${MES.nome}, a demanda ficou <strong>${pctSigned(x.var)}</strong> em relação ao mesmo período de 2025.</p></div><div class="insightCard"><div class="tag">Principal contribuição</div><b>${a?.nome||'Não informado'}</b><p>${a?`Representou <strong>${pct(shareOfMovement(a.dif,x.dif))}</strong> da variação líquida frente a ${previousPeriodShort()}, com <strong>${signed(a.dif)}</strong> chamados.`:'Sem movimento relevante.'}</p></div><div class="insightCard"><div class="tag">Sinal mais recente</div><b>${pulse&&pulse.dif>=0?`${MES.Nome} acima de ${MES.anterior}`:`${MES.Nome} abaixo de ${MES.anterior}`}</b><p>${pulse?`O mês mais recente variou <strong>${pctSigned(pulse.var)}</strong>, de ${fmt(pulse.previous)} para ${fmt(pulse.current)} chamados.`:'Comparação mensal indisponível.'}</p></div>`;
-    }
+    const pulse=monthlyPulse(x);
+    const [first,second]=mainDrivers(x);
+    const opposite=[...comp].filter(row=>Math.sign(row.dif)===-direction).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif))[0];
+    const drivers=[first,second].filter(Boolean);
+    const combined=drivers.reduce((total,row)=>total+row.dif,0);
+    document.getElementById('insights').innerHTML=`
+      <div class="insightCard"><div class="tag">Mês anterior</div><b>${MES.Nome} × ${MES.anterior}/2026</b><p>${pulse?`De ${fmt(pulse.previous)} para ${fmt(pulse.current)} chamados (${pctSigned(pulse.var)}).`:'Comparação indisponível.'}</p></div>
+      <div class="insightCard"><div class="tag">Principais contribuições</div><b>${drivers.map(row=>row.nome).join(' e ')||'Sem destaque'}</b><p>${drivers.length&&x.dif?`${signed(combined)} chamados frente a ${previousPeriodShort()}, equivalentes a ${pct(shareOfMovement(combined,x.dif))} da variação líquida.`:''}</p></div>
+      <div class="insightCard"><div class="tag">${direction>0?'Maior redução':'Maior aumento'}</div><b>${opposite?.nome||'Sem destaque'}</b><p>${opposite?`${signed(opposite.dif)} chamados frente a ${previousPeriodShort()}.`:''}</p></div>`;
     return;
   }
   if(level()==='tipo'&&vol.part>=.9){
@@ -2582,7 +2522,6 @@ function featureStyle(feature){const i=enrichFeature(feature),selected=selectedB
 function addLegend(records){if(map.legendControl)map.removeControl(map.legendControl);const vals=records.map(b=>valueForMetric(b)).filter(v=>v!=null&&isFinite(v));if(!vals.length)return;const min=Math.min(...vals),max=Math.max(...vals),label=mapMetric==='v2026'?'Volume de chamados em 2026':mapMetric==='dif'?'Diferença em chamados':'Variação (%)';map.legendControl=L.control({position:'bottomright'});map.legendControl.onAdd=()=>{const div=L.DomUtil.create('div','mapLegend');div.innerHTML=`<b>${label}</b><div class="legendRamp"></div><div style="display:flex;justify-content:space-between;gap:10px"><span>${mapMetric==='var'?pct(min):fmt(min)}</span><span>${mapMetric==='var'?pct(max):fmt(max)}</span></div><div class="subtle">Filtro: ${short(contextLabel(),34)}</div>`;return div;};map.legendControl.addTo(map);}
 function highlightPolygon(name){selectedBairro=geoNormForCube(name);if(!polygonLayer)return;polygonLayer.eachLayer(layer=>{layer.setStyle(featureStyle(layer.feature));if(norm(layer.feature.properties.nome)===selectedBairro)layer.setStyle({weight:2.2,color:'#fff',fillOpacity:.92});});}
 function highlightMarker(name){selectedBairro=geoNormForCube(name);document.querySelectorAll('.pulseMarker').forEach(el=>el.classList.toggle('selected',el.dataset.bairro===selectedBairro));}
-document.getElementById('execDetails').addEventListener('toggle',resizeCharts);
 function resizeCharts(){Object.values(charts).forEach(c=>c?.resize?.());}
 window.addEventListener('resize',()=>{resizeCharts();if(map)setTimeout(()=>map.invalidateSize(true),80);});
 document.addEventListener('DOMContentLoaded',init);

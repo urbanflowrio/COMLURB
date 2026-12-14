@@ -254,9 +254,39 @@ function mudancas(IND) {
     L.push(['Biogás e chorume', `O CTR de Seropédica gerou ${nf(b[iC] / 1e6, 1)} milhões de Nm³ de biogás, ${altaQueda(q)} de ${nf(Math.abs(q), 1)}%${ch[iC] != null ? `, e ${nf(ch[iC])} m³ de chorume, ante ${nf(ch[iC - 1])} m³ em ${MESL[mMes(iC - 1)]}` : ''}.`,
       `${pu[iC] != null ? `O biogás destinado à purificação ${pu[iC] < pu[iC - 1] ? 'caiu' : 'subiu'} ${nf(Math.abs(pctVar(pu[iC], pu[iC - 1])), 1)}%, para ${nf(pu[iC] / 1e6, 1)} milhões de Nm³.` : ''}${ac[iC] != null ? ` O chorume acumulado no CTR passou de ${nf(ac[iC - 1])} m³ para ${nf(ac[iC])} m³.` : ''}`]);
   }
-  const ref = iE ?? iQ;
-  $('s-mud').textContent = ref != null ? `O que mudou · ${MESL[mMes(ref - 1)]} para ${mLong(ref)}${iB != null && ref != null && iB > ref ? ', e ' + MESL[mMes(iB)] + ' onde a fonte está completa' : ''}` : 'O que mudou';
-  $('insights').innerHTML = L.map(([t, p, s]) => `<li><span class="tagf">${esc(t)}</span><p>${esc(p)}<small>${esc(s)}</small></p></li>`).join('') || '<li><p>Sem comparações disponíveis.</p></li>';
+  $('s-mud').textContent = 'O que mudou';
+  const resumo = [];
+  const adicionar = (i, titulo, texto) => {
+    if (i != null && i > 0) resumo.push([titulo, texto(i), `${cap(mLong(i))} comparado a ${mLong(i - 1)}`]);
+  };
+  adicionar(iE, 'Estações', i => {
+    const t = M.etr.Total;
+    const altas = Object.entries(M.etr).filter(([k, s]) => k !== 'Total' && Number.isFinite(s[i]) && Number.isFinite(s[i - 1]))
+      .map(([nome, s]) => [nome, s[i] - s[i - 1]]).sort((a, b) => b[1] - a[1]);
+    if (altas.length >= 2 && altas[1][1] > 0 && t[i] > t[i - 1]) {
+      return `${altas[0][0]} e ${altas[1][0]} concentraram ${nf((altas[0][1] + altas[1][1]) / (t[i] - t[i - 1]) * 100, 0)}% da alta no recebimento.`;
+    }
+    return `Recebimento nas cinco estações · ${delta(t[i], t[i - 1], 't') || 'sem variação'}.`;
+  });
+  if (iB != null && (iS == null || iB > iS)) adicionar(iB, 'Frota da coleta seletiva', i => {
+    const s = su.total.s;
+    return `Utilização de ${nf(s[i - 1], 1)}% para ${nf(s[i], 1)}%.`;
+  });
+  else adicionar(iS, 'Coleta seletiva', i => {
+    const s = M.sel.Total;
+    return `Volume de ${nf(s[i])} t (${delta(s[i], s[i - 1], 't') || 'sem variação'}).`;
+  });
+  adicionar(iQ, 'Equipamentos', i => {
+    const s = M.corte.Total;
+    return `Tratores de corte · ${nf(s[i], 1)}% de utilização (${pp(s[i] - s[i - 1])}).`;
+  });
+  const listaInsights = linhas => linhas.map(([t, p, s]) => `<li><span class="tagf">${esc(t)}</span><p>${esc(p)}<small>${esc(s)}</small></p></li>`).join('');
+  $('insights').innerHTML = listaInsights(L);
+  const bloco = $('insights-resumo');
+  if (bloco) {
+    bloco.innerHTML = listaInsights(resumo) || '<li><p>Sem comparações disponíveis.</p></li>';
+    $('insights-detalhes').hidden = !L.length;
+  }
 }
 
 /* ---------- consulta por indicador ---------- */

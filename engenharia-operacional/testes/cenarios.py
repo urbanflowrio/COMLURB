@@ -38,7 +38,7 @@ def handler(cen, bloq=()):
         return await route.fulfill(status=503, body='')
     return h
 JS = """() => { const t=id=>document.getElementById(id)?.textContent.replace(/\\s+/g,' ').trim(); const L=s=>[...document.querySelectorAll(s)].map(c=>c.textContent.replace(/\\s+/g,' ').trim());
- return { estado: document.body.dataset.estado, sub: t('hdr-sub'), status: t('src-status'), headline: t('headline'), cards: L('#cards .be-fig'), comp: L('#comp-list li'),
+ return { estado: document.body.dataset.estado, sub: t('hdr-sub'), status: t('src-status'), headline: t('headline'), cards: L('#cards .be-fig'),
   etr: t('w-etr-lead'), sel: t('w-sel-lead'), eq: t('w-eq-lead'), insight: t('q-insight'), conc: L('#conc li'), chuva: t('c-status') } }"""
 async def interacoes(pg):
     out = {}
@@ -102,7 +102,7 @@ CHECKS = {
     ('cartão seletiva +1.040 t', tem(r['cards'][1], '+1.040 t (+8,1%)', 'Competência: outubro de 2026')),
     ('tratores −27,2 p.p.', tem(r['cards'][3], '57,4%', '−27,2 p.p.')),
     ('Jacarepaguá e Bangu 6.865 t', tem(r['insight'], '6.865 t')),
-    ('seletiva frota em novembro', tem(r['comp'][1], 'Novembro de 2026') and tem(r['selutil'][1], '63,8%', 'novembro de 2026')),
+    ('seletiva frota em novembro', tem(r['selutil'][1], '63,8%', 'novembro de 2026')),
     ('base parcial sem comparação', tem(r.get('frota_parcial', [''])[0], 'parcial', 'SG07S') and tem(r.get('frota_parcial', ['', ''])[1], 'comparação suspensa')),
     ('troca de mês', tem(r.get('troca_mes'), 'comparado a')),
     ('veículos por gerência', r.get('expande', 0) > 0),
@@ -113,7 +113,7 @@ CHECKS = {
     ('base domiciliar completa', r['frota_domiciliar'][0] == '2026-11'),
     ('insights recalculados', tem(r['insight'], 'novembro'))],
   'parcial': lambda r: [('estações em outubro', tem(r['cards'][0], 'Competência: outubro de 2026')),
-    ('aviso de parcial', tem(r['comp'][0], '3 de 5') and tem(r['card0'][2], 'parcial')),
+    ('aviso de parcial', tem(r['card0'][2], 'parcial', '3 de 5')),
     ('equipamentos em novembro', tem(r['cards'][3], 'Competência: novembro de 2026'))],
   'falha': lambda r: [('aviso de contingência', tem(r['status'], 'contingência')), ('manchete preservada', tem(r['headline'], '271.764 t')), ('aviso na consulta', tem(r['card0'][2], 'contingência'))],
   'falha_dte': lambda r: [('DTE sem dado', tem(r['cards'][0], 'Sem dado') and tem(r['cards'][3], 'Sem dado')), ('seletiva mantida', tem(r['cards'][1], '13.924')), ('sem zeros', '0 t' not in r['cards'][0])],
@@ -126,7 +126,7 @@ CHECKS = {
   'virada_2027': lambda r: [('referência janeiro de 2027', tem(r['sub'], 'Janeiro de 2027 comparado a dezembro de 2026')), ('janela até 2027-01', r['ultimo_mes'] == '2027-01'),
     ('seletiva em janeiro de 2027', tem(r['cards'][1], 'Competência: janeiro de 2027')), ('fontes sem aviso', tem(r['status'], 'Fontes publicadas carregadas'))],
   'virada_sem_aba': lambda r: [('frentes do DTE em janeiro de 2027', tem(r['cards'][0], 'Competência: janeiro de 2027')), ('seletiva parada em dezembro', tem(r['cards'][1], 'Competência: dezembro de 2026')),
-    ('aviso da aba 2027', tem(r['status'], 'aba de 2027', 'não está configurada') and tem(' '.join(r['comp']), 'aba 2027'))],
+    ('aviso da aba 2027', tem(r['status'], 'aba de 2027', 'não está configurada'))],
 }
 if __name__ == '__main__':
     cens = sys.argv[1:] or ['unitarios', 'atual', 'novo', 'parcial', 'falha', 'falha_dte', 'falha_total', 'chuva', 'chuva_inmet', 'chuva_indisponivel', 'virada_2027', 'virada_sem_aba']

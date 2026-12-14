@@ -176,48 +176,33 @@ function onde(IND) {
   };
   const iE = achar(IND, 'etr')._a.ult;
   if (iE != null && iE > 0) {
-    const est = ['Bangu', 'Caju', 'Jacarepaguá', 'Marechal Hermes', 'Santa Cruz'];
-    const d = k => M.etr[k][iE] - M.etr[k][iE - 1];
-    const ord = est.slice().sort((a, b) => d(b) - d(a));
-    const maior = est.slice().sort((a, b) => M.etr[b][iE] - M.etr[a][iE])[0];
-    const alta = d(ord[0]) > 0 ? `${ord[0]} teve a maior alta (${delta(M.etr[ord[0]][iE], M.etr[ord[0]][iE - 1], 't')}). ` : '';
-    $('w-etr-lead').textContent = `${alta}${maior} recebeu o maior volume, ${nf(M.etr[maior][iE])} t.`;
+    const estacoes = ['Bangu', 'Caju', 'Jacarepaguá', 'Marechal Hermes', 'Santa Cruz'];
+    const variacao = k => M.etr[k][iE] - M.etr[k][iE - 1];
+    const destaque = estacoes.sort((a, b) => Math.abs(variacao(b)) - Math.abs(variacao(a)))[0];
+    $('w-etr-lead').textContent = variacao(destaque)
+      ? `${destaque} · ${delta(M.etr[destaque][iE], M.etr[destaque][iE - 1], 't')}`
+      : 'Sem variação nas cinco estações';
     comparar('w-etr', 'dest', 'etr', iE);
   } else {
-    $('w-etr-lead').textContent = 'Sem mês completo do Relatório Mensal DTE para comparar.';
+    $('w-etr-lead').textContent = 'Sem comparação disponível';
   }
 
-  const su = achar(IND, 'selutil'), iB = su._a.ult;
+  const seletiva = achar(IND, 'selutil'), iB = seletiva._a.ult;
   if (iB != null && iB > 0) {
-    const U = su.total.s, P = M.selBase.peso.T, C = M.selBase.cap.T;
-    const dU = U[iB] - U[iB - 1];
-    let t = Math.abs(dU) < 0.05 ? `A utilização ficou em ${nf(U[iB], 1)}%.` : `A utilização ${verbo(dU)} de ${nf(U[iB - 1], 1)}% para ${nf(U[iB], 1)}%.`;
-    if ([P[iB], P[iB - 1], C[iB], C[iB - 1]].every(Number.isFinite) && ![iB, iB - 1].some(i => M.cobertura.seletiva[M.months[i]])) {
-      const dP = Math.round(P[iB] - P[iB - 1]);
-      if (dP) t += ` A frota coletou ${nf(Math.abs(dP))} t a ${dP > 0 ? 'mais' : 'menos'}.`;
-      t += ` A capacidade estimada passou de ${nf(C[iB - 1])} t para ${nf(C[iB])} t.`;
-    }
-    $('w-sel-lead').textContent = t;
+    const s = seletiva.total.s;
+    $('w-sel-lead').textContent = `Utilização · ${nf(s[iB - 1], 1)}% → ${nf(s[iB], 1)}%`;
     comparar('w-sel', 'sel', 'selutil', iB);
   } else {
-    $('w-sel-lead').textContent = 'Sem dois meses completos da frota COMLURB na coleta seletiva para comparar.';
+    $('w-sel-lead').textContent = 'Sem comparação disponível';
   }
 
-  const iQ = achar(IND, 'corte')._a.ult;
+  const pas = achar(IND, 'pas45'), iQ = pas._a.ult;
   if (iQ != null && iQ > 0) {
-    const G = [['Pás carregadeiras', 'AP 4 e 5', M.pas45.Total], ['Pás carregadeiras', 'AP 1, 2 e 3', M.pas123.Total], ['Tratores de praia', 'AP 3, 4 e 5', M.frotaContr['Tratores de praia · AP 3, 4 e 5']], ['Tratores de praia', 'AP 1 e 2', M.frotaContr['Tratores de praia · AP 1 e 2']], ['Tratores de corte', 'Toda a cidade · P21, P22 e P22A', M.corte.Total]];
-    const dd = s => s[iQ] - s[iQ - 1], pp = x => sinal(Math.round(x * 10) / 10) + nf(Math.abs(Math.round(x * 10) / 10), 1) + ' p.p.';
-    const pa = G.slice(0, 2), pr = G.slice(2, 4);
-    const fr = ([, ap, s]) => `${ap}, de ${nf(s[iQ - 1], 1)}% para ${nf(s[iQ], 1)}% (${pp(dd(s))})`;
-    let t = '';
-    const dirPa = pa.map(g => Math.sign(Math.round(dd(g[2]) * 10)));
-    t += dirPa[0] === dirPa[1] && dirPa[0] !== 0 ? `As pás carregadeiras ${dirPa[0] < 0 ? 'caíram' : 'subiram'} nos dois grupos: ${fr(pa[0])}; ${fr(pa[1])}.` : `Pás carregadeiras: ${fr(pa[0])}; ${fr(pa[1])}.`;
-    const est = pr.every(g => Math.abs(dd(g[2])) < 1);
-    t += est ? ` Os tratores de praia ficaram estáveis, perto de ${nf((pr[0][2][iQ] + pr[1][2][iQ]) / 2, 0)}% nos dois grupos.` : ` Tratores de praia: ${fr(pr[0])}; ${fr(pr[1])}.`;
-    $('w-eq-lead').textContent = t;
-    comparar('w-eq', 'equip', 'tratores', iQ);
+    const s = pas.total.s;
+    $('w-eq-lead').textContent = `Pás carregadeiras nas AP 4 e 5 · ${nf(s[iQ - 1], 1)}% → ${nf(s[iQ], 1)}%`;
+    comparar('w-eq', 'equip', 'pas45', iQ);
   } else {
-    $('w-eq-lead').textContent = 'Sem mês completo de equipamentos para comparar.';
+    $('w-eq-lead').textContent = 'Sem comparação disponível';
   }
 }
 

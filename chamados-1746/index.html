@@ -1152,10 +1152,12 @@ h2 {
   .serviceExpansionBody strong{color:#edf4fc}
   .serviceExpansionHeading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
   .execTable .serviceMore{color:#aad2f5;font-weight:650}
-  .serviceDeepGrid[hidden]{display:none}.serviceDeepGrid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-top:12px}
-  .serviceDeepGrid section{min-width:0;overflow-x:auto}
-  .serviceDeepGrid h4{font-size:13px;margin:0 0 5px}
-  @media(max-width:670px){.serviceDeepGrid{grid-template-columns:1fr}.execTable .serviceExpansionBody{max-width:calc(100vw - 55px);position:sticky;left:0}.serviceExpansionBody p{font-size:13px}}
+  #execAreaDetails{margin-top:12px;padding-top:9px;border-top:1px solid #29425c}
+  #execAreaDetails summary{width:max-content;max-width:100%;color:#b9d4eb;font-weight:700;cursor:pointer;padding:8px 0}
+  #execAreaDetails section{overflow-x:auto}
+  .execPath button{background:none;border:0;padding:0;color:#b5d8f7;font:inherit;text-decoration:underline;cursor:pointer}
+  .execPath button:focus-visible,#execAreaDetails summary:focus-visible{outline:2px solid #8cc8f9}
+  @media(max-width:670px){.execTable .serviceExpansionBody{max-width:calc(100vw - 55px);position:sticky;left:0}.serviceExpansionBody p{font-size:13px}}
   .execRate{display:inline-block;min-width:64px;padding:4px 6px;border-radius:5px;background:#132a40}
 
   .execGrid.typeSelected #execMonthly{grid-column:1/-1}
@@ -1233,6 +1235,10 @@ h2 {
               <tbody id="execTableRows"></tbody>
             </table>
           </div>
+        </details>
+        <details id="execAreaDetails" hidden>
+          <summary>Comparação completa por Área de Planejamento</summary>
+          <div id="execAreaRows"></div>
         </details>
       </div>
     </section>
@@ -2136,7 +2142,6 @@ const CUBE = window.CHAMADOS_CUBE;
 let period = 'acumulado';
 let filterType = null;
 let openExecService = null;
-let showExecServiceDetails = false;
 let filterSubtype = null;
 let mapMetric = 'v2026';
 let charts = {};
@@ -2232,7 +2237,20 @@ function renderFilterContext(){
 function renderLead(x){
   const lead=document.getElementById('execStrip');
   lead.innerHTML='<div class="execPath"></div><h2 id="execTitle" class="execTitle" tabindex="-1"></h2><p class="execStory"></p>';
-  lead.querySelector('.execPath').textContent=filterType?`Visão Executiva · Todos os serviços › ${contextLabel()}`:'Visão Executiva · Todos os serviços';
+  const breadcrumbs=lead.querySelector('.execPath');
+  if(filterType){
+    const back=document.createElement('button');
+    back.type='button';
+    back.textContent='Todos os serviços';
+    back.onclick=()=>{
+      const service=filterType;
+      clearFilter();
+      openServiceFromSummary(service);
+    };
+    breadcrumbs.append(back,` › ${contextLabel()}`);
+  }else{
+    breadcrumbs.textContent='Visão Executiva · Todos os serviços';
+  }
   lead.querySelector('h2').textContent=filterType?`Chamados · ${contextLabel()}`:'Chamados 1746';
   document.getElementById('periodComparison').textContent=period==='acumulado'
     ? `Janeiro a ${MES.nome} de 2026 comparado ao mesmo período de 2025`
@@ -2401,7 +2419,6 @@ function componentsFor(x){
 }
 function openServiceFromSummary(name){
   openExecService=name;
-  showExecServiceDetails=false;
   const details=document.getElementById('execDetails');
   details.open=true;
   renderExecTable(getSummary());
@@ -2417,6 +2434,7 @@ function appendServiceBreakdown(container,title,rows){
   const heading=document.createElement('h4');
   heading.textContent=title;
   const table=document.createElement('table');
+  table.className='execTable';
   table.innerHTML='<thead><tr><th scope="col">Recorte</th><th scope="col">2025</th><th scope="col">2026</th><th scope="col">Diferença</th><th scope="col">Variação</th></tr></thead>';
   const body=table.createTBody();
   [...rows].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).forEach(item=>{
@@ -2428,7 +2446,7 @@ function appendServiceBreakdown(container,title,rows){
 }
 
 function appendServiceExpansion(body,item,trigger){
-  const service=getSummaryForService(item.nome);
+  const service=CUBE.periods[period].byTipo[item.nome];
   if(!service)return;
   const row=body.insertRow(), cell=row.insertCell(), panel=document.createElement('div');
   row.className='serviceExpansion';
@@ -2448,33 +2466,23 @@ function appendServiceExpansion(body,item,trigger){
   const more=document.createElement('button');
   more.type='button';
   more.className='serviceMore';
-  more.textContent=showExecServiceDetails?'Ocultar subtipos e áreas':'Ver subtipos e áreas';
-  more.setAttribute('aria-expanded',String(showExecServiceDetails));
-  more.setAttribute('aria-controls','execServiceBreakdown');
-  const breakdown=document.createElement('div');
-  breakdown.id='execServiceBreakdown';
-  breakdown.className='serviceDeepGrid';
-  breakdown.hidden=!showExecServiceDetails;
-  if(showExecServiceDetails){
-    appendServiceBreakdown(breakdown,'Subtipos',service.children||[]);
-    appendServiceBreakdown(breakdown,'Áreas de Planejamento',service.ap||[]);
-  }
+  more.textContent='Ver análise de '+item.nome;
   more.onclick=()=>{
-    showExecServiceDetails=!showExecServiceDetails;
-    renderExecTable(getSummary());
-    document.querySelector('#execServiceExpansion .serviceMore')?.focus({preventScroll:true});
+    setFilter(item.nome);
+    document.getElementById('execTitle').focus();
   };
   trigger.setAttribute('aria-controls',row.id);
   head.append(explanation,more);
-  panel.append(head,breakdown);
+  panel.append(head);
   cell.append(panel);
 }
 
-function getSummaryForService(name){
-  return CUBE.periods[period].byTipo[name];
-}
-
 function renderExecTable(x){
+  const areaDetails=document.getElementById('execAreaDetails');
+  const areaRows=document.getElementById('execAreaRows');
+  areaDetails.hidden=!filterType;
+  areaRows.replaceChildren();
+  if(filterType)appendServiceBreakdown(areaRows,'Áreas de Planejamento',x.ap||[]);
   const category=filterSubtype?'bairro':filterType?'subtipo':'serviço';
   document.getElementById('execDetailsTitle').textContent=`Comparação por ${category}`;
   document.getElementById('execTableName').textContent=category[0].toUpperCase()+category.slice(1);
@@ -2501,7 +2509,6 @@ function renderExecTable(x){
         trigger.append(chevron,item.nome);
         trigger.onclick=()=>{
           openExecService=selected?null:item.nome;
-          showExecServiceDetails=false;
           const index=Array.from(body.querySelectorAll('button[aria-expanded]')).indexOf(trigger);
           renderExecTable(getSummary());
           body.querySelectorAll('button[aria-expanded]')[index]?.focus({preventScroll:true});
@@ -2556,7 +2563,7 @@ function renderInsights(x){
     document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Resultado do tipo</div><b>${filterType}</b><p>O volume passou de <strong>${fmt(x.total2025)}</strong> em ${previousPeriodShort()} para <strong>${fmt(x.total2026)}</strong> chamados em ${currentPeriodShort()}, ${movementLabel} de <strong>${fmt(Math.abs(x.dif))}</strong> (${pctSigned(x.var)}).</p></div><div class="insightCard"><div class="tag">Concentração interna</div><b>${vol.nome}</b><p>O subtipo concentra <strong>${pct(vol.part)}</strong> dos chamados de ${prettyTypeLabel(filterType)} ${currentPeriodText()}. Os demais subtipos têm participação residual.</p></div><div class="insightCard"><div class="tag">Principal destaque territorial</div><b>${topTerritory?.nome||'Não informado'}</b><p>${topTerritory?`Registrou a maior contribuição territorial para a variação, com <strong>${signed(topTerritory.dif)}</strong> chamados frente a ${previousPeriodShort()}.`:'Não há território elegível para destaque neste filtro.'}</p></div>`;
     return;
   }
-  document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Maior volume • ${label}</div><b>${vol.nome}</b><p><strong>${fmt(vol.v2026)}</strong> chamados ${currentPeriodText()}.${vol.part!=null?` Representa <strong>${pct(vol.part)}</strong> do volume filtrado.`:''}</p></div><div class="insightCard"><div class="tag">${moveTag} • ${label}</div><b>${movement.nome}</b><p><strong>${moveText}</strong> na comparação entre ${previousPeriodShort()} e ${currentPeriodShort()}. Variação: <strong>${pctSigned(movement.var)}</strong>.</p></div><div class="insightCard"><div class="tag">${rateTag} • ${label}</div><b>${rateTop?.nome||'Não informado'}</b><p><strong>${rateText}</strong> na comparação entre ${previousPeriodShort()} e ${currentPeriodShort()}. Categorias de volume muito pequeno permanecem disponíveis no Analítico.</p></div>`;
+  document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Maior volume • ${label}</div><b>${vol.nome}</b><p><strong>${fmt(vol.v2026)}</strong> chamados ${currentPeriodText()}.${vol.part!=null?` Representa <strong>${pct(vol.part)}</strong> do volume filtrado.`:''}</p></div><div class="insightCard"><div class="tag">${moveTag} • ${label}</div><b>${movement.nome}</b><p><strong>${moveText}</strong> na comparação entre ${previousPeriodShort()} e ${currentPeriodShort()}. Variação: <strong>${pctSigned(movement.var)}</strong>.</p></div><div class="insightCard"><div class="tag">${rateTag} • ${label}</div><b>${rateTop?.nome||'Não informado'}</b><p><strong>${rateText}</strong> na comparação entre ${previousPeriodShort()} e ${currentPeriodShort()}. Categorias de menor volume aparecem no comparativo completo abaixo.</p></div>`;
 }
 function renderBairroRankings(x){const bairros=[...x.bairros].filter(b=>b.v2026>0);const topVol=bairros.slice().sort((a,b)=>b.v2026-a.v2026).slice(0,5);const topGrowth=bairros.slice().sort((a,b)=>b.dif-a.dif).slice(0,5);document.getElementById('rankVolume').innerHTML=buildRank(topVol,'v2026',topVol[0]?.v2026||1);document.getElementById('rankGrowth').innerHTML=buildRank(topGrowth,'dif',topGrowth[0]?.dif||1);}
 function buildRank(arr,metric,maxValue){return arr.map((d,i)=>{const main=metric==='v2026'?fmt(d.v2026):signed(d.dif);const width=Math.max(6,(Math.abs(metric==='v2026'?d.v2026:d.dif)/Math.abs(maxValue||1))*100);return `<div class="rankItem"><div class="rankPos">${i+1}</div><div class="rankName" title="${d.nome}">${d.nome}</div><div class="rankValue">${main}</div><div class="rankDelta ${cssClass(d.dif)}">${pctSigned(d.var)}</div><div class="rankBar"><i style="width:${width}%"></i></div></div>`}).join('');}

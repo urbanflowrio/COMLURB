@@ -128,7 +128,7 @@ var MESES_PT = ["JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULH
 });
 
 /* ---------- 3 · exibição do corte nas páginas ---------- */
-["chamados-1746/index.html", "ouvidoria/index.html"].forEach(function (rel) {
+["ouvidoria/index.html"].forEach(function (rel) {
   grupo(rel + " · competência e corte exibidos a partir de data-cutoff.json");
   var h = ler(rel);
   verdadeiro("Elemento dataCutoff presente e oculto por padrão", /<div class="sub" id="dataCutoff" hidden><\/div>/.test(h));
@@ -136,6 +136,14 @@ var MESES_PT = ["JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULH
   verdadeiro("carregarCorte é chamada na inicialização", /HUB\.footer\.render\('footer'\);\s*carregarCorte\(\);/.test(h));
   verdadeiro("Nenhuma data de corte fixa no HTML", !/corte em \d{2}\/\d{2}\/\d{4}/i.test(h));
 });
+
+grupo("Chamados 1746 · períodos explícitos na apresentação");
+(function () {
+  var h = ler("chamados-1746/index.html");
+  verdadeiro("Comparação mensal explicita o mesmo mês de 2025", h.includes("comparado a ${MES.nome} de 2025"));
+  verdadeiro("Comparação acumulada explicita o mesmo período de 2025", h.includes("comparado ao mesmo período de 2025"));
+  verdadeiro("Faixa de corte fixa retirada", !/Corte de novembro:/i.test(h));
+})();
 
 /* ---------- 4 · defasagem no motor de snapshot ---------- */
 grupo("Snapshot · avaliação de defasagem da fonte");

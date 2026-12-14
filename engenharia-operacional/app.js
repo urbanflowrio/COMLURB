@@ -178,10 +178,12 @@ function onde(IND) {
   if (iE != null && iE > 0) {
     const estacoes = ['Bangu', 'Caju', 'Jacarepaguá', 'Marechal Hermes', 'Santa Cruz'];
     const variacao = k => M.etr[k][iE] - M.etr[k][iE - 1];
-    const destaque = estacoes.sort((a, b) => Math.abs(variacao(b)) - Math.abs(variacao(a)))[0];
-    $('w-etr-lead').textContent = variacao(destaque)
-      ? `${destaque} · ${delta(M.etr[destaque][iE], M.etr[destaque][iE - 1], 't')}`
-      : 'Sem variação nas cinco estações';
+    const altas = estacoes.sort((a, b) => variacao(b) - variacao(a));
+    const total = M.etr.Total[iE] - M.etr.Total[iE - 1];
+    const destaque = altas.reduce((maior, k) => Math.abs(variacao(k)) > Math.abs(variacao(maior)) ? k : maior);
+    $('w-etr-lead').textContent = variacao(altas[1]) > 0 && total > 0
+      ? `${altas[0]} e ${altas[1]} concentraram ${nf((variacao(altas[0]) + variacao(altas[1])) / total * 100, 0)}% da alta no recebimento.`
+      : variacao(destaque) ? `${destaque} · ${delta(M.etr[destaque][iE], M.etr[destaque][iE - 1], 't')}` : 'Sem variação nas cinco estações';
     comparar('w-etr', 'dest', 'etr', iE);
   } else {
     $('w-etr-lead').textContent = 'Sem comparação disponível';
@@ -196,11 +198,11 @@ function onde(IND) {
     $('w-sel-lead').textContent = 'Sem comparação disponível';
   }
 
-  const pas = achar(IND, 'pas45'), iQ = pas._a.ult;
+  const corte = achar(IND, 'corte'), iQ = corte._a.ult;
   if (iQ != null && iQ > 0) {
-    const s = pas.total.s;
-    $('w-eq-lead').textContent = `Pás carregadeiras nas AP 4 e 5 · ${nf(s[iQ - 1], 1)}% → ${nf(s[iQ], 1)}%`;
-    comparar('w-eq', 'equip', 'pas45', iQ);
+    const s = corte.total.s;
+    $('w-eq-lead').textContent = `Tratores de corte · ${nf(s[iQ], 1)}% de utilização (${delta(s[iQ], s[iQ - 1], 'pct')})`;
+    comparar('w-eq', 'equip', 'corte', iQ);
   } else {
     $('w-eq-lead').textContent = 'Sem comparação disponível';
   }
@@ -254,39 +256,9 @@ function mudancas(IND) {
     L.push(['Biogás e chorume', `O CTR de Seropédica gerou ${nf(b[iC] / 1e6, 1)} milhões de Nm³ de biogás, ${altaQueda(q)} de ${nf(Math.abs(q), 1)}%${ch[iC] != null ? `, e ${nf(ch[iC])} m³ de chorume, ante ${nf(ch[iC - 1])} m³ em ${MESL[mMes(iC - 1)]}` : ''}.`,
       `${pu[iC] != null ? `O biogás destinado à purificação ${pu[iC] < pu[iC - 1] ? 'caiu' : 'subiu'} ${nf(Math.abs(pctVar(pu[iC], pu[iC - 1])), 1)}%, para ${nf(pu[iC] / 1e6, 1)} milhões de Nm³.` : ''}${ac[iC] != null ? ` O chorume acumulado no CTR passou de ${nf(ac[iC - 1])} m³ para ${nf(ac[iC])} m³.` : ''}`]);
   }
-  $('s-mud').textContent = 'O que mudou';
-  const resumo = [];
-  const adicionar = (i, titulo, texto) => {
-    if (i != null && i > 0) resumo.push([titulo, texto(i), `${cap(mLong(i))} comparado a ${mLong(i - 1)}`]);
-  };
-  adicionar(iE, 'Estações', i => {
-    const t = M.etr.Total;
-    const altas = Object.entries(M.etr).filter(([k, s]) => k !== 'Total' && Number.isFinite(s[i]) && Number.isFinite(s[i - 1]))
-      .map(([nome, s]) => [nome, s[i] - s[i - 1]]).sort((a, b) => b[1] - a[1]);
-    if (altas.length >= 2 && altas[1][1] > 0 && t[i] > t[i - 1]) {
-      return `${altas[0][0]} e ${altas[1][0]} concentraram ${nf((altas[0][1] + altas[1][1]) / (t[i] - t[i - 1]) * 100, 0)}% da alta no recebimento.`;
-    }
-    return `Recebimento nas cinco estações · ${delta(t[i], t[i - 1], 't') || 'sem variação'}.`;
-  });
-  if (iB != null && (iS == null || iB > iS)) adicionar(iB, 'Frota da coleta seletiva', i => {
-    const s = su.total.s;
-    return `Utilização de ${nf(s[i - 1], 1)}% para ${nf(s[i], 1)}%.`;
-  });
-  else adicionar(iS, 'Coleta seletiva', i => {
-    const s = M.sel.Total;
-    return `Volume de ${nf(s[i])} t (${delta(s[i], s[i - 1], 't') || 'sem variação'}).`;
-  });
-  adicionar(iQ, 'Equipamentos', i => {
-    const s = M.corte.Total;
-    return `Tratores de corte · ${nf(s[i], 1)}% de utilização (${pp(s[i] - s[i - 1])}).`;
-  });
   const listaInsights = linhas => linhas.map(([t, p, s]) => `<li><span class="tagf">${esc(t)}</span><p>${esc(p)}<small>${esc(s)}</small></p></li>`).join('');
   $('insights').innerHTML = listaInsights(L);
-  const bloco = $('insights-resumo');
-  if (bloco) {
-    bloco.innerHTML = listaInsights(resumo) || '<li><p>Sem comparações disponíveis.</p></li>';
-    $('insights-detalhes').hidden = !L.length;
-  }
+  $('insights-detalhes').hidden = !L.length;
 }
 
 /* ---------- consulta por indicador ---------- */

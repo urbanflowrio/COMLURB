@@ -1266,9 +1266,18 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
 @media(max-width:620px){.be-figures.four button.be-fig{border-right:0;padding:22px 20px}.be-figures.four button.be-fig+button.be-fig{border-top:1px solid var(--be-rule)}.query{padding:18px 14px}.q-total b{font-size:28px}}
 </style>
 <style>
-.where-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.where-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#cards.be-figures{gap:12px;background:none;border:0}
+#cards button.be-fig,.where-card{background:#0d1c2e;border:1px solid var(--be-rule2);border-radius:10px;padding:17px 18px}
+#cards button.be-fig{display:flex;flex-direction:column;align-items:flex-start}
+#cards button.be-fig:hover{background:#10243a}
+#cards .be-fig-name{line-height:1.35;min-height:2.7em}
+#cards .be-fig-value{font-size:clamp(28px,3vw,42px)}
+#cards .be-fig-comp{color:var(--be-soft);font-weight:650}
+#cards .be-fig-go{margin-top:auto;padding-top:10px}
+.where-card h3{min-height:2.7em;line-height:1.35}
+@media(max-width:740px){.where-card h3,#cards .be-fig-name{min-height:0}.where-cards{grid-template-columns:1fr}}
 .where-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:18px 20px;background:#0d1c2e;border:1px solid #2a4056;border-radius:10px}
-.where-equipment{grid-column:1/-1}
 .where-card h3{font-size:1rem;color:#aec9e2;margin:0 0 8px}
 .where-card p{margin:0 0 10px}
 .where-card p.where-period{margin-top:auto;color:#aec9e2;font-size:.85rem}
@@ -1314,8 +1323,6 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
 <h2 class="be-label" id="s-res">Resultado</h2>
 <p class="be-headline" id="headline">Carregando o Relatório Mensal DTE, a Tabela 1493 e a Utilização da Frota…</p>
 <div class="be-figures four" id="cards"></div>
-<h3 class="sub-title" style="margin-top:30px">Competência mais recente por frente</h3>
-<ul class="comp-list" id="comp-list"></ul>
 </section>
 
 <section class="be-section" aria-labelledby="s-onde">
@@ -1323,7 +1330,7 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
 <div class="where-cards">
  <article class="where-card"><h3>Estações de transferência</h3><p id="w-etr-lead"></p><p class="where-period" id="w-etr-t"></p><button type="button" id="w-etr-go" hidden>Comparar estações</button></article>
  <article class="where-card"><h3>Frota COMLURB na coleta seletiva</h3><p id="w-sel-lead"></p><p class="where-period" id="w-sel-t"></p><button type="button" id="w-sel-go" hidden>Comparar regionais</button></article>
- <article class="where-card where-equipment"><h3>Equipamentos</h3><p id="w-eq-lead"></p><p class="where-period" id="w-eq-t"></p><button type="button" id="w-eq-go" hidden>Consultar equipamentos</button></article>
+ <article class="where-card"><h3>Equipamentos</h3><p id="w-eq-lead"></p><p class="where-period" id="w-eq-t"></p><button type="button" id="w-eq-go" hidden>Consultar equipamentos</button></article>
 </div>
 <details id="insights-detalhes" style="margin-top:14px"><summary>Ver análise completa</summary>
 <ul class="be-insights" id="insights"></ul>
@@ -1356,6 +1363,8 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
 <details class="ipl-more" id="mais">
  <summary>Para aprofundar</summary>
  <div class="more-body">
+ <h3 class="sub-title">Competência mais recente por frente</h3>
+ <ul class="comp-list" id="comp-list"></ul>
  <nav class="be-more" style="margin-top:8px" aria-label="Fontes"><a href="https://docs.google.com/spreadsheets/d/1C7DmR7Vj30iyQcPxcNV6jfOcQ9CSGihOUhcDtBaF6uc/edit#gid=0" target="_blank" rel="noopener">Relatório Mensal DTE · aba geral</a><a href="https://docs.google.com/spreadsheets/d/1n3wLH624SjgB12Hr3P-5oeIqhXnfFMhSY22gDJcxl2Y/edit#gid=677183986" target="_blank" rel="noopener">Tabela 1493 · 2026</a><a href="https://docs.google.com/spreadsheets/d/12jugSuVIe-0PN5d7ivZMKXG3RMCHA_LuoKlzqLEZY4c/edit" target="_blank" rel="noopener">Utilização da Frota</a><a href="https://docs.google.com/document/d/1oImxhxq2vfz4FOA172iFQ5kkbkSohsMoqAmp7IRelJ4/edit" target="_blank" rel="noopener">Definição da coleta seletiva (AR)</a><button type="button" class="btn-pill" id="csv-dl" style="font-size:12px;padding:9px 14px">Copiar séries usadas (CSV)</button></nav>
  <div class="more-nav" role="navigation" aria-label="Seções de Para aprofundar"><a href="#m-frota">Frota por unidade e veículo</a><a href="#m-chuva">Chorume e precipitação</a><a href="#m-conc">Conciliação</a><a href="#m-sel">Memória de cálculo da seletiva</a><a href="#m-def">Definições</a><a href="#m-tab">Tabela de apoio</a></div>
 

@@ -167,9 +167,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
       <h2 class="timeline-hero-title">Jan–Nov/2026: crescimento da demanda, com variações importantes ao longo do ano.</h2>
       
   <p class="lead">
-    O acumulado permanece acima de 2025, mas a evolução mensal não é uniforme.
-    Março concentra a maior aceleração dos chamados; julho e agosto elevam novamente o volume;
-    em novembro, os chamados ficaram 35,6% acima de 2025 e as ouvidorias operacionais, 3,8% acima.
+    Entre janeiro e novembro, os volumes de chamados e ouvidorias operacionais ficaram acima dos registrados no mesmo período de 2025. Em novembro de 2026, os chamados cresceram 35,6% e as ouvidorias operacionais, 3,8% em relação a novembro de 2025.
   </p>
 
   <div class="metrics" id="topMetrics"></div>
@@ -299,9 +297,9 @@ const shortMonth=m=>m.slice(0,3);
 const cTot=D.monthly.reduce((a,x)=>a+x.c2026,0), oTot=D.monthly.reduce((a,x)=>a+x.o2026,0);
 const c25=D.monthly.reduce((a,x)=>a+x.c2025,0), o25=D.monthly.reduce((a,x)=>a+x.o2025,0);
 document.getElementById('topMetrics').innerHTML=`
- <div class="metric"><b>${pt(cTot)}</b><span>chamados · ${pct(cTot/c25-1)} frente a 2025</span></div>
- <div class="metric"><b>${pt(oTot)}</b><span>ouvidorias operacionais · ${pct(oTot/o25-1)}</span></div>
- <div class="metric"><b>${rateFmt(rate(oTot,cTot))}</b><span>taxa acumulada · ${pct(rate(oTot,cTot)/rate(o25,c25)-1)}</span></div>`;
+ <div class="metric"><b>${pt(cTot)}</b><span>chamados · ${pct(cTot/c25-1)} vs jan–nov/2025</span></div>
+ <div class="metric"><b>${pt(oTot)}</b><span>ouvidorias operacionais · ${pct(oTot/o25-1)} vs jan–nov/2025</span></div>
+ <div class="metric"><b>${rateFmt(rate(oTot,cTot))}</b><span>taxa acumulada · ${pct(rate(oTot,cTot)/rate(o25,c25)-1)} vs jan–nov/2025</span></div>`;
 
 const emph=new Set(['Março','Agosto','Novembro']);
 document.getElementById('timeline').innerHTML=D.monthly.map(x=>`

@@ -39,9 +39,9 @@ test('Linha do Tempo 1746: insights da competência, grade e cascata', async ({ 
     for (const value of values) await expect(insights.locator('.turn').nth(index)).toContainText(value);
   }
   const statement = page.locator('.statement');
-  await expect(statement).toContainText('Cinco meses consecutivos');
-  await expect(statement).toContainText(pt(-variation(rate(nov), rate(jun)), 1) + '%');
-  await expect(statement).toContainText(pt(variation(nov.c2026, jun.c2026), 1) + '%');
+  await expect(statement).toContainText(pt(rate(nov), 2) + ' ouvidorias operacionais a cada mil chamados');
+  await expect(statement).toContainText('No mesmo mês de 2025, foram ' + pt(1000 * nov.o2025 / nov.c2025, 2) + ' por mil');
+  await expect(statement).toContainText('o menor entre janeiro e novembro de 2026');
   await expect(page.locator('.timeline-related a')).toHaveCount(5);
 
   await page.getByRole('button', { name: 'Detalhar novembro' }).click();

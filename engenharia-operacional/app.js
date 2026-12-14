@@ -135,20 +135,7 @@ function abertura(IND) {
 }
 
 /* ---------- competência por frente e situação das fontes ---------- */
-function competencia(IND) {
-  const nome = i => i == null ? 'sem mês completo' : cap(mLong(i));
-  const parcTxt = ind => { const a = ind._a; if (!a.parcDepois.length) return ''; const i = a.parcDepois.slice(-1)[0], p = a.parc[i]; return ` ${cap(mLong(i))} parcial${p.motivo ? '' : ` (${p.cheias} de ${p.de} linhas)`}; fica fora das comparações.`; };
-  const proxNao = (i, fonte) => i != null && i < M.months.length - 1 ? ` ${cap(MESL[mMes(i + 1)])} ainda não lançado${fonte ? ' ' + fonte : ''}.` : '';
-  const iD = achar(IND, 'etr')._a.ult, iS = achar(IND, 'selvol')._a.ult, iB = achar(IND, 'selutil')._a.ult, iP = achar(IND, 'propria')._a.ult, iQ = achar(IND, 'corte')._a.ult;
-  const cobTxt = s => { const ks = Object.keys(M.cobertura[s]).sort(); const k = ks.slice(-1)[0]; const c = k && M.cobertura[s][k]; return c ? `${MESL[+k.slice(5) - 1]} parcial (${c.lancadas} gerências, ante ${c.antes} no mês anterior)` : (k ? `${MESL[+k.slice(5) - 1]} completo` : 'sem dado'); };
-  const linhas = [
-    ['Destinação e Biogás', nome(iD), M.fontes.dte === 'erro' ? 'Relatório Mensal DTE indisponível agora, sem contingência.' : `Relatório Mensal DTE.${proxNao(iD)}${parcTxt(achar(IND, 'etr'))}`],
-    ['Coleta Seletiva', nome(iB != null && (iS == null || iB > iS) ? iB : iS), (iB != null && iS != null && iB > iS) ? `Peso e utilização da frota COMLURB: ${mLong(iB)}, completo nas regionais (planilha Utilização da Frota). Volume total da seletiva e índice de captura: ${mLong(iS)} (Tabela 1493).${proxNao(iS, 'na Tabela 1493')}${M.abas1493Faltando.length ? ` A aba ${M.abas1493Faltando.join(', ')} da Tabela 1493 ainda não está configurada no HUB.` : ''}` : `Volume total e índice de captura: ${nome(iS).toLowerCase()} (Tabela 1493). Frota COMLURB: ${nome(iB).toLowerCase()} (planilha Utilização da Frota).`],
-    ['Utilização da Frota', nome(iP), `Frota própria e utilização por serviço: ${M.fontes.dte === 'erro' ? 'Relatório Mensal DTE indisponível agora.' : 'Relatório Mensal DTE.' + proxNao(iP)} Base por unidade: coleta domiciliar com ${cobTxt('domiciliar')}; lixo público com ${cobTxt('lixo')}.`],
-    ['Equipamentos e Infraestrutura', nome(iQ), M.fontes.dte === 'erro' ? 'Relatório Mensal DTE indisponível agora, sem contingência.' : `Relatório Mensal DTE.${proxNao(iQ)}${parcTxt(achar(IND, 'corte'))}`]
-  ];
-  $('comp-list').innerHTML = linhas.map(([a, b, c]) => `<li><b>${a}</b><span class="comp-m">${b}</span><span>${esc(c)}</span></li>`).join('');
-  // situação das fontes
+function statusFontes() {
   const f = M.fontes, txt = [];
   const modo = m => m === 'publicada' || m === 'live' || m === 'combined' ? 'ok' : m === 'contingencia' || m === 'snapshot' ? 'cont' : 'erro';
   const lidas = [['Relatório Mensal DTE', f.dte], ...f.tabelas1493.filter(t => t.gid).map(t => ['Tabela 1493 · ' + (t.anoDetectado || t.ano), t.modo]), ['Frota · coleta domiciliar', f.frota.domiciliar], ['Frota · coleta seletiva', f.frota.seletiva], ['Frota · lixo público', f.frota.lixo]];
@@ -383,10 +370,6 @@ function apoio() {
   const ks = M.months.map((_, i) => i).slice(-13);
   $('t-apoio-t').textContent = `Tabela de apoio · ${mLong(ks[0])} a ${mLong(ks[ks.length - 1])}`;
   $('t-apoio').innerHTML = `<thead><tr><th>Indicador</th>${ks.map(k => `<th>${mShort(k)}</th>`).join('')}</tr></thead><tbody>${R.map(([n, s, u]) => `<tr><td>${n}</td>${ks.map(k => `<td>${s[k] == null ? '–' : nf(s[k], UN[u].d)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  const lines = [['serie', 'recorte', ...M.months].join(';')];
-  const add = (g, o) => Object.entries(o).forEach(([k, s]) => lines.push([g, k, ...s.map(v => v == null ? '' : String(v).replace('.', ','))].join(';')));
-  add('Recebimento nas ETRs (t)', M.etr); add('Recebimento por tipo (t)', M.tipo); add('RCC Gericinó (t)', M.rcc); add('Biogás (Nm³)', M.biogas); add('Chorume (m³)', M.chorume); add('Coleta seletiva (t)', M.sel); add('Índice de captura (%)', { COMLURB: M.captura }); add('Frota COMLURB seletiva · base (t)', M.selBase.peso); add('Utilização coleta seletiva (%)', { Total: M.selUtil, ...M.selUtilReg }); add('Utilização frota contratada (%)', M.frotaContr); add('Sobrecarga >10% PBT (%)', { Total: M.sobrecarga }); add('Tratores de corte (%)', M.corte); add('Pás AP 1, 2 e 3 (%)', M.pas123); add('Pás AP 4 e 5 (%)', M.pas45); add('Frota própria', M.propria); add('Manutenção predial', M.predial);
-  const a = $('csv-dl'); a.onclick = async () => { try { await navigator.clipboard.writeText(lines.join('\n')); a.textContent = 'Séries copiadas'; } catch (e) { a.textContent = 'Não foi possível copiar'; } setTimeout(() => a.textContent = 'Copiar séries usadas (CSV)', 2500); };
 }
 function frotaDetalhe() {
   const SV = { domiciliar: 'Coleta domiciliar', seletiva: 'Coleta seletiva', lixo: 'Lixo público' };
@@ -505,7 +488,7 @@ async function iniciar() {
   mLong = i => MESL[mMes(i)] + ' de ' + mAno(i); mShort = i => MESA[mMes(i)] + '/' + String(mAno(i)).slice(2);
   M._repetidos = detectaRepetidos();
   IND = montaIndicadores();
-  competencia(IND); abertura(IND); onde(IND); consulta(); conciliacao(IND); apoio(); frotaDetalhe(); chuva();
+  statusFontes(); abertura(IND); onde(IND); consulta(); conciliacao(IND); apoio(); frotaDetalhe(); chuva();
   window.ENG_MODELO = M; window.ENG_IND = IND;
   document.body.dataset.estado = 'pronto';
 }

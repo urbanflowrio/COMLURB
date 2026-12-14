@@ -1268,6 +1268,7 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
 <style>
 .where-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #src-status.src-ok{display:none}
+#q-insight{margin:0 0 12px;padding:9px 12px;border-left:2px solid var(--be-accent);color:var(--be-ink);font-size:.96rem;line-height:1.45}
 #cards.be-figures{gap:12px;background:none;border:0}
 #cards button.be-fig,.where-card{background:#0d1c2e;border:1px solid var(--be-rule2);border-radius:10px;padding:17px 18px}
 #cards button.be-fig{display:flex;flex-direction:column;align-items:flex-start}
@@ -1333,9 +1334,6 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
  <article class="where-card"><h3>Frota COMLURB na coleta seletiva</h3><p id="w-sel-lead"></p><p class="where-period" id="w-sel-t"></p><button type="button" id="w-sel-go" hidden>Comparar regionais</button></article>
  <article class="where-card"><h3>Equipamentos</h3><p id="w-eq-lead"></p><p class="where-period" id="w-eq-t"></p><button type="button" id="w-eq-go" hidden>Consultar equipamentos</button></article>
 </div>
-<details id="insights-detalhes" style="margin-top:14px"><summary>Ver análise completa</summary>
-<ul class="be-insights" id="insights"></ul>
-</details>
 </section>
 
 <section class="be-section" aria-labelledby="s-cons">
@@ -1350,6 +1348,7 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
   <nav class="qnav" id="q-nav" aria-label="Indicadores da frente"></nav>
   <div>
    <p class="warn" id="q-warn" hidden></p>
+   <p id="q-insight" hidden></p>
    <div class="q-total" id="q-total"></div>
    <div class="legend-line" style="margin-top:8px"><span id="lg-prev-key"><i style="background:#0a1b31;border:2px solid #afc6dd;width:8px;height:8px"></i><span id="lg-prev"></span></span><span><i style="background:#8ec5f3"></i><span id="lg-cur"></span></span><span id="lg-ref" hidden><i class="ref"></i>100% da referência</span></div>
    <div id="q-rows" style="margin-top:6px"></div>
@@ -1422,6 +1421,6 @@ table.dt button.xp:focus-visible{outline:2px solid var(--be-accent)}
 <script src="precisao-1493.js"></script>
 <script src="contingencia.js"></script>
 <script src="carga.js"></script>
-<script src="app.js?v=chorume-grafico-unico"></script>
+<script src="app.js?v=leitura-indicador"></script>
 </body>
 </html>

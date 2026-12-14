@@ -1118,6 +1118,21 @@ h2 {
 
 /* Padrões 11.1–11.7 | refinamento seletivo 01/12/2026 */
 .kpiExecutive{border-radius:10px;box-shadow:none;background:var(--painel);padding:15px}.kpiExecutive.feature{background:rgba(91,155,213,.07);border-color:var(--linha)}.kpiExecutive .kValue{font-size:clamp(23px,2.1vw,30px);font-weight:700;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}.kpiExecutive .kLabel{font-size:12px;font-weight:600;letter-spacing:normal;text-transform:none}.insightCard{border:0;border-top:1px solid var(--linha);border-radius:0;background:transparent;padding:12px 2px}.insightCard .tag{font-size:12px;text-transform:none;letter-spacing:normal;font-weight:600;color:#8cc8f9}.insightCard b{font-size:15px;font-weight:650}.territorialRow{border:0;border-bottom:1px solid var(--linha);border-radius:0;background:transparent;box-shadow:none}.territorialRow:hover{transform:none;background:rgba(91,155,213,.07)}.dataTable th{letter-spacing:normal;text-transform:none;font-weight:600}.dataTable td{font-variant-numeric:tabular-nums}.territorialRow:focus-visible,.barRow:focus-visible{outline:2px solid #8cc8f9;outline-offset:2px}
+  .servicePoints{overflow-x:auto}
+  .servicePoints table{width:100%;min-width:590px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .servicePoints th,.servicePoints td{padding:9px 10px;border-bottom:1px solid var(--linha);text-align:right}
+  .servicePoints th{font-size:12px;color:#b8c9de;font-weight:600}
+  .servicePoints th:first-child,.servicePoints td:first-child{text-align:left;width:26%}
+  .servicePoints th:nth-child(2){width:31%;text-align:center}
+  .servicePoints button{font:inherit;font-weight:650;color:#dcecff;background:none;border:0;padding:3px 0;text-align:left;cursor:pointer}
+  .servicePoints button:hover{text-decoration:underline}
+  .servicePoints button:focus-visible{outline:2px solid #8cc8f9}
+  .serviceTrack{position:relative;height:16px;margin:0 7px;background:linear-gradient(90deg,transparent 49.75%,#29435d 49.75%,#29435d 50.25%,transparent 50.25%)}
+  .serviceTrack:before{content:"";position:absolute;inset:8px 0 auto;border-top:1px solid #29435d}
+  .serviceLink{position:absolute;top:7px;height:2px;background:#819db6}
+  .servicePoint{position:absolute;top:8px;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%)}
+  .servicePoint.before{background:#10233a;border:1.5px solid #b8c9de}
+  .servicePoint.after{background:#ffad6f}
 </style>
 </head>
 <body>
@@ -1145,24 +1160,24 @@ h2 {
       <div id="kpis" class="kpisExecutive"></div>
 
       <div class="dashboardGrid">
-        <div class="panel span8">
+        <div class="panel span12">
           <div class="panelHead">
             <div>
-              <h2>Ritmo mensal</h2>
-              <div class="hint">2025 × 2026 e variação anual</div>
+              <h2 id="monthlyTitle">Chamados por mês</h2>
+              <div id="monthlyHint" class="hint"></div>
             </div>
           </div>
           <div class="body"><div class="chartBox"><canvas id="chartMensal" role="img" aria-label="Evolução mensal dos chamados em 2025 e 2026"></canvas></div></div>
         </div>
 
-        <div class="panel span4">
+        <div class="panel span12">
           <div class="panelHead">
             <div>
               <h2 id="growthTitle">Origem do crescimento</h2>
               <div id="growthHint" class="hint">Contribuição líquida por tipo</div>
             </div>
           </div>
-          <div class="body"><div class="chartBox"><canvas id="chartContrib" role="img" aria-label="Principais contribuições para a variação dos chamados"></canvas></div></div>
+          <div class="body"><div id="servicePoints" class="servicePoints" role="region" aria-label="Comparação por serviço" tabindex="0" hidden></div><div class="chartBox"><canvas id="chartContrib" role="img" aria-label="Principais contribuições para a variação dos chamados"></canvas></div></div>
         </div>
 
         <div class="panel span7">
@@ -2272,11 +2287,21 @@ const barEndLabels={
     });ctx.restore();
   }
 };
-const linePercentLabels={
-  id:'linePercentLabels',
-  afterDatasetsDraw(chart,args,opts){
-    const idx=opts?.datasetIndex ?? 2;const meta=chart.getDatasetMeta(idx);const data=chart.data.datasets[idx]?.data||[];const ctx=chart.ctx;ctx.save();ctx.font='800 10px Segoe UI, Arial';ctx.fillStyle='#ff9a54';ctx.textAlign='center';ctx.textBaseline='bottom';
-    meta.data.forEach((pt,i)=>{const v=Number(data[i]);if(!Number.isFinite(v))return;const p=pt.tooltipPosition();ctx.fillText(`${v>=0?'+':''}${new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(v)}%`,p.x,p.y-7);});ctx.restore();
+const latestMonthlyLabels={
+  id:'latestMonthlyLabels',
+  afterDatasetsDraw(chart,args,{index}){
+    const ctx=chart.ctx;
+    ctx.save();
+    ctx.font='700 11px Segoe UI, Arial';
+    chart.data.datasets.forEach((dataset,i)=>{
+      if(!chart.isDatasetVisible(i))return;
+      const point=chart.getDatasetMeta(i).data[index];
+      if(!point||dataset.data[index]==null)return;
+      ctx.fillStyle=dataset.borderColor;
+      ctx.textAlign=i===0?'right':'left';
+      ctx.fillText(fmt(dataset.data[index]),point.x+(i===0?-6:6),point.y-8);
+    });
+    ctx.restore();
   }
 };
 const apValueLabels={
@@ -2328,8 +2353,49 @@ const structureValueLabels={
 };
 
 function renderMonthly(){
-  destroyChart('monthly');const x=getSummary('acumulado'),a=x.mensal,c=chartBase();
-  charts.monthly=new Chart(document.getElementById('chartMensal'),{data:{labels:a.map(d=>d.mes),datasets:[{type:'bar',label:'2025',data:a.map(d=>d.v2025),backgroundColor:'rgba(184,201,222,.32)',borderColor:'#b8c9de',borderWidth:1,borderRadius:7},{type:'bar',label:'2026',data:a.map(d=>d.v2026),backgroundColor:'rgba(75,134,189,.75)',borderColor:'#5b9bd5',borderWidth:1,borderRadius:7},{type:'line',label:'Variação %',data:a.map(d=>d.var==null?null:d.var*100),yAxisID:'y1',borderColor:'#e87535',backgroundColor:'#e87535',tension:.3,pointRadius:4,pointHoverRadius:6}]},plugins:[linePercentLabels],options:{...c,layout:{padding:{left:8,right:10,top:22,bottom:4}},plugins:{...c.plugins,linePercentLabels:{datasetIndex:2}},scales:{...c.scales,y:{...c.scales.y,beginAtZero:true,ticks:{color:'#b8c9de',callback:v=>fmt(v)}},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{color:'#e87535',callback:v=>`${v}%`}}}}});
+  destroyChart('monthly');
+  const a=getSummary('acumulado').mensal,c=chartBase();
+  const latest=a.length-1;
+  document.getElementById('monthlyTitle').textContent=`Chamados por mês${filterType?' · '+(filterSubtype||filterType):''}`;
+  document.getElementById('monthlyHint').textContent='Volumes de 2025 e 2026. Consulte cada mês para ver a variação frente ao mesmo mês de 2025.';
+  const datasets=[
+    {label:'2025',field:'v2025',color:'#a7bed4'},
+    {label:'2026',field:'v2026',color:'#ffad6f'}
+  ].map(({label,field,color})=>({
+    label,data:a.map(d=>d[field]),borderColor:color,backgroundColor:color,borderWidth:2,
+    pointRadius:a.map((_,i)=>i===latest?4:2),pointHoverRadius:5,tension:0
+  }));
+  charts.monthly=new Chart(document.getElementById('chartMensal'),{
+    type:'line',data:{labels:a.map(d=>d.mes),datasets},plugins:[latestMonthlyLabels],
+    options:{...c,interaction:{mode:'index',intersect:false},
+      layout:{padding:{left:8,right:36,top:14,bottom:4}},
+      plugins:{...c.plugins,latestMonthlyLabels:{index:latest},
+        tooltip:{...c.plugins.tooltip,callbacks:{
+          label:({dataset,raw})=>`${dataset.label}: ${fmt(raw)} chamados`,
+          footer:items=>`Variação frente a 2025: ${pctSigned(a[items[0].dataIndex].var)}`
+        }}
+      },
+      scales:{x:{...c.scales.x,offset:true,grid:{display:false}},
+        y:{...c.scales.y,beginAtZero:true,grace:'10%',ticks:{color:'#b8c9de',callback:v=>fmt(v)}}}
+    }
+  });
+}
+
+function renderServicePoints(container,rows){
+  const maximum=Math.max(1,...rows.flatMap(row=>[row.v2025,row.v2026]));
+  container.innerHTML=`<table><thead><tr><th scope="col">Serviço</th><th scope="col">○ 2025 · ● 2026</th><th scope="col">${previousPeriodShort()}</th><th scope="col">${currentPeriodShort()}</th><th scope="col">Diferença</th><th scope="col">Variação</th></tr></thead><tbody></tbody></table>`;
+  const body=container.querySelector('tbody');
+  rows.forEach(item=>{
+    const before=100*item.v2025/maximum,after=100*item.v2026/maximum;
+    const row=body.insertRow();
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=item.nome;
+    button.onclick=()=>drillItem(item);
+    row.insertCell().append(button);
+    row.insertCell().innerHTML=`<div class="serviceTrack" aria-hidden="true"><i class="serviceLink" style="left:${Math.min(before,after)}%;width:${Math.abs(after-before)}%"></i><i class="servicePoint before" style="left:${before}%"></i><i class="servicePoint after" style="left:${after}%"></i></div>`;
+    [fmt(item.v2025),fmt(item.v2026),signed(item.dif),pctSigned(item.var)].forEach(value=>{row.insertCell().textContent=value;});
+  });
 }
 
 function componentsFor(x){
@@ -2341,13 +2407,25 @@ function drillItem(item){if(!item)return;if(level()==='all')setFilter(item.nome)
 
 function renderGrowth(x){
   destroyChart('growth');
-  let arr=componentsFor(x).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).slice(0,8);
+  const rows=componentsFor(x).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif));
+  const points=document.getElementById('servicePoints');
+  const box=document.getElementById('chartContrib').parentElement;
+  const all=level()==='all';
+  points.hidden=!all;
+  box.hidden=all;
+  if(all){
+    document.getElementById('growthTitle').textContent='Comparação por serviço';
+    document.getElementById('growthHint').textContent=`Chamados em ${previousPeriodShort()} e ${currentPeriodShort()}. Selecione um serviço para detalhar.`;
+    renderServicePoints(points,rows);
+    return;
+  }
+  const arr=rows;
   const c=chartBase();
   document.getElementById('growthTitle').textContent=x.children?.length?(level()==='all'?'Aumento e redução por tipo':'Aumento e redução por subtipo'):'Aumento e redução por bairro';
   document.getElementById('growthHint').textContent=x.children?.length?(canDrill()?`Diferença em chamados entre ${previousPeriodShort()} e ${currentPeriodShort()} • clique para filtrar`:`Diferença em chamados entre ${previousPeriodShort()} e ${currentPeriodShort()}`):`Diferença em chamados por bairro entre ${previousPeriodShort()} e ${currentPeriodShort()}`;
   const labels=arr.map(d=>wrapLabel(d.nome,20));
-  const box=document.getElementById('chartContrib').parentElement;box.style.height=`${Math.max(340,arr.length*52+80)}px`;
-  charts.growth=new Chart(document.getElementById('chartContrib'),{type:'bar',data:{labels,datasets:[{label:'Chamados a mais / a menos',data:arr.map(d=>d.dif),backgroundColor:arr.map(d=>d.dif>=0?'rgba(232,117,53,.78)':'rgba(120,170,163,.78)'),borderRadius:8,barThickness:20,maxBarThickness:24}]},plugins:[barEndLabels],options:{...c,indexAxis:'y',layout:{padding:{left:8,right:64,top:4,bottom:4}},onClick:(evt,els)=>{if(els.length&&canDrill())drillItem(arr[els[0].index]);},plugins:{...c.plugins,barEndLabels:{datasetIndex:0},legend:{display:false},tooltip:{...c.plugins.tooltip,callbacks:{label:(ctx)=>`${ctx.raw>=0?'Aumento':'Redução'}: ${signed(ctx.raw)} chamados`}}},scales:{x:{grace:'18%',ticks:{color:'#b8c9de',callback:v=>signed(v)},grid:{color:palette.grid}},y:{ticks:{color:'#dcecff',autoSkip:false,font:{size:11}},grid:{display:false}}}}});
+  box.style.height=`${Math.max(340,arr.length*52+80)}px`;
+  charts.growth=new Chart(document.getElementById('chartContrib'),{type:'bar',data:{labels,datasets:[{label:'Chamados a mais / a menos',data:arr.map(d=>d.dif),backgroundColor:arr.map(d=>d.dif>=0?'rgba(232,117,53,.78)':'rgba(120,170,163,.78)'),borderRadius:8,barThickness:20,maxBarThickness:24}]},plugins:[barEndLabels],options:{...c,indexAxis:'y',layout:{padding:{left:8,right:64,top:4,bottom:4}},onClick:(evt,els)=>{if(els.length&&canDrill())drillItem(arr[els[0].index]);},plugins:{...c.plugins,barEndLabels:{datasetIndex:0},legend:{display:false},tooltip:{...c.plugins.tooltip,callbacks:{label:(ctx)=>`${ctx.raw>=0?'Aumento':'Redução'}: ${signed(ctx.raw)} chamados`}}},scales:{x:{beginAtZero:true,grace:'18%',ticks:{color:'#b8c9de',callback:v=>signed(v)},grid:{color:palette.grid}},y:{ticks:{color:'#dcecff',autoSkip:false,font:{size:11}},grid:{display:false}}}}});
 }
 
 function renderStructure(x){

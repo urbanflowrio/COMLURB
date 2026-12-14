@@ -39,7 +39,7 @@ def handler(cen, bloq=()):
     return h
 JS = """() => { const t=id=>document.getElementById(id)?.textContent.replace(/\\s+/g,' ').trim(); const L=s=>[...document.querySelectorAll(s)].map(c=>c.textContent.replace(/\\s+/g,' ').trim());
  return { estado: document.body.dataset.estado, sub: t('hdr-sub'), status: t('src-status'), headline: t('headline'), cards: L('#cards .be-fig'), comp: L('#comp-list li'),
-  etr: t('w-etr-lead'), sel: t('w-sel-lead'), eq: t('w-eq-lead'), insights: L('#insights li'), conc: L('#conc li'), chuva: t('c-status') } }"""
+  etr: t('w-etr-lead'), sel: t('w-sel-lead'), eq: t('w-eq-lead'), insight: t('q-insight'), conc: L('#conc li'), chuva: t('c-status') } }"""
 async def interacoes(pg):
     out = {}
     for i in range(4):
@@ -101,7 +101,7 @@ CHECKS = {
     ('manchete outubro', tem(r['headline'], '271.764 t em outubro de 2026', '12.297 t')),
     ('cartão seletiva +1.040 t', tem(r['cards'][1], '+1.040 t (+8,1%)', 'Competência: outubro de 2026')),
     ('tratores −27,2 p.p.', tem(r['cards'][3], '57,4%', '−27,2 p.p.')),
-    ('Jacarepaguá e Bangu 6.865 t', tem(r['insights'][0], '6.865 t')),
+    ('Jacarepaguá e Bangu 6.865 t', tem(r['insight'], '6.865 t')),
     ('seletiva frota em novembro', tem(r['comp'][1], 'Novembro de 2026') and tem(r['selutil'][1], '63,8%', 'novembro de 2026')),
     ('base parcial sem comparação', tem(r.get('frota_parcial', [''])[0], 'parcial', 'SG07S') and tem(r.get('frota_parcial', ['', ''])[1], 'comparação suspensa')),
     ('troca de mês', tem(r.get('troca_mes'), 'comparado a')),
@@ -111,7 +111,7 @@ CHECKS = {
   'novo': lambda r: [('referência novembro', tem(r['sub'], 'Novembro de 2026 comparado a outubro de 2026')),
     ('cartões em novembro', all(tem(c, 'Competência: novembro de 2026') for c in r['cards'])),
     ('base domiciliar completa', r['frota_domiciliar'][0] == '2026-11'),
-    ('insights recalculados', tem(r['insights'][0], 'novembro'))],
+    ('insights recalculados', tem(r['insight'], 'novembro'))],
   'parcial': lambda r: [('estações em outubro', tem(r['cards'][0], 'Competência: outubro de 2026')),
     ('aviso de parcial', tem(r['comp'][0], '3 de 5') and tem(r['card0'][2], 'parcial')),
     ('equipamentos em novembro', tem(r['cards'][3], 'Competência: novembro de 2026'))],

@@ -1141,9 +1141,21 @@ h2 {
   .execTable tbody tr:hover{background:#122840}
   .execTable td:nth-child(3){font-weight:700;color:#f0f6ff}
   .execTable td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
-  .execDeltaTrack{display:inline-block;position:relative;width:clamp(34px,6vw,92px);height:12px;vertical-align:middle;margin-right:10px}
-  .execDeltaTrack:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #58748c}
-  .execDeltaTrack i{position:absolute;top:4px;height:4px;border-radius:3px;background:currentColor}
+  .execOverview .kpiExecutive.execCurrent{background:#132943}
+  .execCurrent .kValue{font-weight:800}
+  .execTable .selectedService{background:#142940}
+  .execTable .selectedService td:first-child{box-shadow:inset 2px 0 #eab08a}
+  .serviceChevron{display:inline-block;width:19px;color:#eab08a}
+  .execTable .serviceExpansion>td{padding:0;border:0;white-space:normal;text-align:left;font-weight:400}
+  .serviceExpansionBody{padding:12px 16px;border-left:2px solid #eab08a;background:#0d1e32;border-bottom:1px solid #253e57}
+  .serviceExpansionBody p{margin:0;color:#bfd2e5;line-height:1.5}
+  .serviceExpansionBody strong{color:#edf4fc}
+  .serviceExpansionHeading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+  .execTable .serviceMore{color:#aad2f5;font-weight:650}
+  .serviceDeepGrid[hidden]{display:none}.serviceDeepGrid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-top:12px}
+  .serviceDeepGrid section{min-width:0;overflow-x:auto}
+  .serviceDeepGrid h4{font-size:13px;margin:0 0 5px}
+  @media(max-width:670px){.serviceDeepGrid{grid-template-columns:1fr}.execTable .serviceExpansionBody{max-width:calc(100vw - 55px);position:sticky;left:0}.serviceExpansionBody p{font-size:13px}}
   .execRate{display:inline-block;min-width:64px;padding:4px 6px;border-radius:5px;background:#132a40}
 
   .execGrid.typeSelected #execMonthly{grid-column:1/-1}
@@ -1213,7 +1225,7 @@ h2 {
             <div class="chartBox"><canvas id="chartMensal" role="img" aria-label="Evolução mensal dos chamados em 2025 e 2026"></canvas></div>
           </section>
         </div>
-        <details id="execDetails">
+        <details id="execDetails" open>
           <summary id="execDetailsTitle">Ver comparativo completo por serviço</summary>
           <div class="execTableWrap" role="region" aria-label="Comparativo completo" tabindex="0">
             <table class="execTable">
@@ -2123,6 +2135,8 @@ const GEO = window.CHAMADOS_DATA.geojson;
 const CUBE = window.CHAMADOS_CUBE;
 let period = 'acumulado';
 let filterType = null;
+let openExecService = null;
+let showExecServiceDetails = false;
 let filterSubtype = null;
 let mapMetric = 'v2026';
 let charts = {};
@@ -2250,8 +2264,8 @@ function renderLead(x){
 
 function renderKPIs(x){
   document.getElementById('kpis').innerHTML=`
-    <div class="kpiExecutive"><div class="kLabel">${currentPeriodShort()}</div><div class="kValue">${fmt(x.total2026)}</div></div>
     <div class="kpiExecutive"><div class="kLabel">${previousPeriodShort()}</div><div class="kValue">${fmt(x.total2025)}</div></div>
+    <div class="kpiExecutive execCurrent"><div class="kLabel">${currentPeriodShort()}</div><div class="kValue">${fmt(x.total2026)}</div></div>
     <div class="kpiExecutive execChange"><div class="kLabel">Variação</div><div class="kValue ${x.dif<0?'neg':''}">${pctSigned(x.var)}</div><div class="kNote">${signed(x.dif)} chamados</div></div>`;
 }
 
@@ -2275,7 +2289,7 @@ function renderExecRows(target,title,rows,onSelect){
       label.type='button';
       label.onclick=event=>{
         onSelect(row.nome);
-        if(event.detail===0)document.getElementById('execTitle').focus();
+        if(event.detail===0&&filterType)document.getElementById('execTitle').focus();
       };
     }
     const bar=document.createElement('span'),fill=document.createElement('i'),value=document.createElement('b');
@@ -2300,7 +2314,7 @@ function renderExecGrid(x){
   }else if(filterType){
     renderExecRows(types,'Diferença por subtipo',x.children,name=>setFilter(filterType,name));
   }else{
-    renderExecRows(types,'Diferença por serviço',x.children,name=>setFilter(name));
+    renderExecRows(types,'Diferença por serviço',x.children,name=>openServiceFromSummary(name));
   }
   if(filterType)renderExecRows(areas,'Diferença por Área de Planejamento',x.ap);
 }
@@ -2385,47 +2399,128 @@ function componentsFor(x){
   if(x.children?.length) return [...x.children].filter(d=>d.v2025||d.v2026);
   return [...x.bairros].filter(d=>d.v2025||d.v2026).sort((a,b)=>b.v2026-a.v2026).slice(0,8);
 }
+function openServiceFromSummary(name){
+  openExecService=name;
+  showExecServiceDetails=false;
+  const details=document.getElementById('execDetails');
+  details.open=true;
+  renderExecTable(getSummary());
+  const trigger=document.querySelector('.selectedService button');
+  if(trigger){
+    trigger.focus({preventScroll:true});
+    trigger.scrollIntoView({block:'center',inline:'nearest'});
+  }
+}
+
+function appendServiceBreakdown(container,title,rows){
+  const section=document.createElement('section');
+  const heading=document.createElement('h4');
+  heading.textContent=title;
+  const table=document.createElement('table');
+  table.innerHTML='<thead><tr><th scope="col">Recorte</th><th scope="col">2025</th><th scope="col">2026</th><th scope="col">Diferença</th><th scope="col">Variação</th></tr></thead>';
+  const body=table.createTBody();
+  [...rows].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).forEach(item=>{
+    const row=body.insertRow();
+    [item.nome,fmt(item.v2025),fmt(item.v2026),signed(item.dif),pctSigned(item.var)].forEach(value=>{row.insertCell().textContent=value;});
+  });
+  section.append(heading,table);
+  container.append(section);
+}
+
+function appendServiceExpansion(body,item,trigger){
+  const service=getSummaryForService(item.nome);
+  if(!service)return;
+  const row=body.insertRow(), cell=row.insertCell(), panel=document.createElement('div');
+  row.className='serviceExpansion';
+  row.id='execServiceExpansion';
+  cell.colSpan=5;
+  panel.className='serviceExpansionBody';
+  const head=document.createElement('div'), explanation=document.createElement('p');
+  head.className='serviceExpansionHeading';
+  const driver=mainDrivers(service)[0];
+  if(driver){
+    const label=document.createElement('strong');
+    label.textContent=driver.nome;
+    explanation.append(label,` teve o maior ${driver.dif<0?'recuo':'aumento'} em ${item.nome}, com ${fmt(Math.abs(driver.dif))} chamados a ${driver.dif<0?'menos':'mais'} frente a ${previousPeriodShort()}.`);
+  }else{
+    explanation.textContent=`${item.nome} · ${previousPeriodShort()} × ${currentPeriodShort()}.`;
+  }
+  const more=document.createElement('button');
+  more.type='button';
+  more.className='serviceMore';
+  more.textContent=showExecServiceDetails?'Ocultar subtipos e áreas':'Ver subtipos e áreas';
+  more.setAttribute('aria-expanded',String(showExecServiceDetails));
+  more.setAttribute('aria-controls','execServiceBreakdown');
+  const breakdown=document.createElement('div');
+  breakdown.id='execServiceBreakdown';
+  breakdown.className='serviceDeepGrid';
+  breakdown.hidden=!showExecServiceDetails;
+  if(showExecServiceDetails){
+    appendServiceBreakdown(breakdown,'Subtipos',service.children||[]);
+    appendServiceBreakdown(breakdown,'Áreas de Planejamento',service.ap||[]);
+  }
+  more.onclick=()=>{
+    showExecServiceDetails=!showExecServiceDetails;
+    renderExecTable(getSummary());
+    document.querySelector('#execServiceExpansion .serviceMore')?.focus({preventScroll:true});
+  };
+  trigger.setAttribute('aria-controls',row.id);
+  head.append(explanation,more);
+  panel.append(head,breakdown);
+  cell.append(panel);
+}
+
+function getSummaryForService(name){
+  return CUBE.periods[period].byTipo[name];
+}
+
 function renderExecTable(x){
   const category=filterSubtype?'bairro':filterType?'subtipo':'serviço';
-  document.getElementById('execDetailsTitle').textContent=`Ver comparativo completo por ${category}`;
+  document.getElementById('execDetailsTitle').textContent=`Comparação por ${category}`;
   document.getElementById('execTableName').textContent=category[0].toUpperCase()+category.slice(1);
   document.getElementById('execTablePrevious').textContent=previousPeriodShort();
   document.getElementById('execTableCurrent').textContent=currentPeriodShort();
   const body=document.getElementById('execTableRows');
   body.replaceChildren();
   const rows=filterSubtype?x.bairros:x.children;
-  const maximum=Math.max(1,...rows.map(item=>Math.abs(item.dif)));
   [...rows].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).forEach(item=>{
-    const row=body.insertRow();
-    const name=row.insertCell();
+    const row=body.insertRow(), name=row.insertCell();
+    const selected=!filterType&&openExecService===item.nome;
+    let trigger;
     if(filterSubtype){
       name.textContent=item.nome;
     }else{
-      const button=document.createElement('button');
-      button.type='button';
-      button.textContent=item.nome;
-      button.onclick=()=>{
-        if(filterType)setFilter(filterType,item.nome);
-        else setFilter(item.nome);
-        document.getElementById('execTitle').focus();
-      };
-      name.append(button);
+      trigger=document.createElement('button');
+      trigger.type='button';
+      if(!filterType){
+        const chevron=document.createElement('span');
+        chevron.className='serviceChevron';
+        chevron.setAttribute('aria-hidden','true');
+        chevron.textContent=selected?'⌄':'›';
+        trigger.setAttribute('aria-expanded',String(selected));
+        trigger.append(chevron,item.nome);
+        trigger.onclick=()=>{
+          openExecService=selected?null:item.nome;
+          showExecServiceDetails=false;
+          const index=Array.from(body.querySelectorAll('button[aria-expanded]')).indexOf(trigger);
+          renderExecTable(getSummary());
+          body.querySelectorAll('button[aria-expanded]')[index]?.focus({preventScroll:true});
+        };
+      }else{
+        trigger.textContent=item.nome;
+        trigger.onclick=()=>setFilter(filterType,item.nome);
+      }
+      name.append(trigger);
     }
+    row.classList.toggle('selectedService',selected);
     row.insertCell().textContent=fmt(item.v2025);
     row.insertCell().textContent=fmt(item.v2026);
-    const change=row.insertCell(), graph=document.createElement('span'), bar=document.createElement('i');
-    graph.className='execDeltaTrack';
-    graph.setAttribute('aria-hidden','true');
-    const width=50*Math.abs(item.dif)/maximum;
-    bar.style.width=`${width}%`;
-    bar.style.left=`${item.dif<0?50-width:50}%`;
-    bar.className=item.dif<0?'negative':'positive';
-    graph.append(bar);
-    change.append(graph,signed(item.dif));
+    row.insertCell().textContent=signed(item.dif);
     const variation=row.insertCell(), flag=document.createElement('span');
     flag.className=`execRate ${item.var<0?'negative':item.var>0?'positive':''}`;
     flag.textContent=pctSigned(item.var);
     variation.append(flag);
+    if(selected)appendServiceExpansion(body,item,trigger);
   });
 }
 

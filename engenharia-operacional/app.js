@@ -98,14 +98,6 @@ function trilho(p, c, sc, ref) {
 }
 const tick = (t, u) => u === 'pct' ? nf(t, 0) + '%' : t >= 1e6 ? nf(t / 1e6, 1) + ' mi' : t >= 1e4 ? nf(t / 1e3, 0) + ' mil' : nf(t, 0);
 const regua = (sc, u, cls) => `<div class="${cls}"><span></span><div class="sc">${sc.ticks.map(t => `<span style="left:${(t - sc.lo) / (sc.hi - sc.lo) * 100}%">${tick(t, u)}</span>`).join('')}</div><span></span></div>`;
-const legenda = (i, ref, refTxt) => `<span><i style="background:#0a1b31;border:2px solid #afc6dd;width:8px;height:8px"></i>${cap(MESL[mMes(i - 1)])}</span><span><i style="background:#8ec5f3"></i>${cap(MESL[mMes(i)])}</span>${ref ? `<span><i class="ref"></i>${refTxt || '100% da referência (não é meta)'}</span>` : ''}`;
-function listaOnde(id, rows, u, ref, i) {
-  const vals = rows.flatMap(r => [r.s[i - 1], r.s[i]]).filter(v => v != null);
-  if (!vals.length) { $(id).innerHTML = '<p class="qfoot">Sem dado para comparar.</p>'; return; }
-  const sc = escala(vals, ref);
-  $(id).innerHTML = rows.map(r => `<div class="sup-row"><div class="sup-name">${esc(r.name)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</div>${trilho(r.s[i - 1], r.s[i], sc, ref)}<div class="sup-val">${fv(r.s[i - 1], u)} → ${fv(r.s[i], u)}<em class="neu">${delta(r.s[i], r.s[i - 1], u)}</em>${r.note ? `<span>${esc(r.note)}</span>` : ''}</div></div>`).join('') + regua(sc, u, 'iscale sscale');
-}
-
 /* ---------- abertura ---------- */
 function abertura(IND) {
   const etr = achar(IND, 'etr'), selvol = achar(IND, 'selvol'), prop = achar(IND, 'propria');
@@ -176,33 +168,41 @@ function competencia(IND) {
 
 /* ---------- onde ocorreu ---------- */
 function onde(IND) {
+  const comparar = (id, front, ind, i) => {
+    $(id + '-t').textContent = `${cap(mLong(i))} comparado a ${mLong(i - 1)}`;
+    const button = $(id + '-go');
+    button.hidden = false;
+    button.onclick = () => abrirConsulta(front, ind, i);
+  };
   const iE = achar(IND, 'etr')._a.ult;
   if (iE != null && iE > 0) {
-    const est = ['Bangu', 'Caju', 'Jacarepaguá', 'Marechal Hermes', 'Santa Cruz'], d = k => M.etr[k][iE] - M.etr[k][iE - 1];
-    const ord = est.slice().sort((a, b) => d(b) - d(a)), sub = est.filter(k => d(k) > 0), maior = est.slice().sort((a, b) => M.etr[b][iE] - M.etr[a][iE])[0];
-    const t = `${sub.length === 5 ? 'As cinco estações receberam mais' : sub.length === 0 ? 'As cinco estações receberam menos' : `${sub.length} das cinco estações receberam mais`} em ${MESL[mMes(iE)]}. ${ord[0]} teve a maior ${altaQueda(d(ord[0]))}, de ${nf(M.etr[ord[0]][iE - 1])} t para ${nf(M.etr[ord[0]][iE])} t (${sinal(d(ord[0]))}${nf(Math.abs(Math.round(d(ord[0]))))} t)${d(ord[1]) > 0 ? `, seguida de ${ord[1]} (+${nf(Math.round(d(ord[1])))} t)` : ''}. ${ord[4]} teve a ${d(ord[4]) >= 0 ? 'menor alta' : 'maior queda'}, ${sinal(d(ord[4]))}${nf(Math.abs(Math.round(d(ord[4]))))} t. ${maior} segue com o maior volume, ${nf(M.etr[maior][iE])} t, ${nf(M.etr[maior][iE] / M.etr.Total[iE] * 100, 0)}% do total.`;
-    $('w-etr-t').textContent = `Estações de transferência · recebimento em toneladas · ${MESL[mMes(iE - 1)]} e ${mLong(iE)}`; $('w-etr-lead').textContent = t; $('w-etr-lg').innerHTML = legenda(iE);
-    listaOnde('w-etr', est.slice().sort((a, b) => M.etr[b][iE] - M.etr[a][iE]).map(k => ({ name: k, s: M.etr[k] })), 't', false, iE);
-  } else { $('w-etr-lead').textContent = 'Sem mês completo do Relatório Mensal DTE para comparar.'; $('w-etr').innerHTML = ''; }
-  // seletiva frota COMLURB
+    const est = ['Bangu', 'Caju', 'Jacarepaguá', 'Marechal Hermes', 'Santa Cruz'];
+    const d = k => M.etr[k][iE] - M.etr[k][iE - 1];
+    const ord = est.slice().sort((a, b) => d(b) - d(a));
+    const maior = est.slice().sort((a, b) => M.etr[b][iE] - M.etr[a][iE])[0];
+    const alta = d(ord[0]) > 0 ? `${ord[0]} teve a maior alta (${delta(M.etr[ord[0]][iE], M.etr[ord[0]][iE - 1], 't')}). ` : '';
+    $('w-etr-lead').textContent = `${alta}${maior} recebeu o maior volume, ${nf(M.etr[maior][iE])} t.`;
+    comparar('w-etr', 'dest', 'etr', iE);
+  } else {
+    $('w-etr-lead').textContent = 'Sem mês completo do Relatório Mensal DTE para comparar.';
+  }
+
   const su = achar(IND, 'selutil'), iB = su._a.ult;
-  if (iB != null && iB > 0 && M.selBase.peso.T[iB - 1] != null && !M.cobertura.seletiva[M.months[iB - 1]]) {
-    const P = M.selBase.peso.T, U = M.selBase.util.T, C = M.selBase.cap.T, regs = M.selBase.regionais;
-    const dU = U[iB] - U[iB - 1], dP = P[iB] - P[iB - 1], dC = C[iB] - C[iB - 1];
-    const rd = regs.map(g => [g, M.selUtilReg[g][iB] - M.selUtilReg[g][iB - 1]]).filter(x => !isNaN(x[1]));
-    const sobe = rd.filter(x => x[1] >= 0.05), desce = rd.filter(x => x[1] <= -0.05);
-    const pp = x => nf(Math.abs(Math.round(x * 10) / 10), 1) + ' p.p.';
-    let t = `Em ${MESL[mMes(iB)]}, a frota COMLURB coletou ${nf(P[iB])} t, ${nf(Math.abs(Math.round(dP)))} t ${maisMenos(dP)} que em ${MESL[mMes(iB - 1)]}, e a utilização ${verbo(dU)} de ${nf(U[iB - 1], 1)}% para ${nf(U[iB], 1)}%.`;
-    if (Math.sign(dU) !== Math.sign(dP) && Math.abs(dU) >= 0.05) t += ` A capacidade estimada ${dC < 0 ? 'caiu' : 'subiu'} ${dC < 0 === dP < 0 ? 'mais' : ''} que o peso, de ${nf(C[iB - 1])} t para ${nf(C[iB])} t.`.replace('  ', ' ');
-    if (sobe.length) t += ` ${lista(sobe.map(x => x[0]))} ${sobe.length > 1 ? 'subiram' : 'subiu'} (${lista(sobe.map(x => '+' + pp(x[1])))})`;
-    if (desce.length) t += `${sobe.length ? ';' : ''} ${lista(desce.map(x => x[0]))} ${desce.length > 1 ? 'caíram' : 'caiu'} ${lista(desce.map(x => pp(x[1])))}`;
-    if (!t.endsWith('.')) t += '.';
-    $('w-sel-t').textContent = `Coleta seletiva · frota COMLURB por regional · utilização da capacidade · ${MESL[mMes(iB - 1)]} e ${mLong(iB)}`; $('w-sel-lead').textContent = t; $('w-sel-lg').innerHTML = legenda(iB, true, '100% da capacidade estimada (referência, não meta)');
-    listaOnde('w-sel', [{ name: 'Frota COMLURB', sub: 'Todas as regionais', s: U, note: `Peso: ${nf(P[iB - 1])} t → ${nf(P[iB])} t` }, ...regs.map(g => ({ name: g, sub: g === 'UDS-O' ? 'AP 4 e AP 5' : 'Frota COMLURB', s: M.selUtilReg[g], note: `Peso: ${nf(M.selBase.peso[g][iB - 1])} t → ${nf(M.selBase.peso[g][iB])} t` }))], 'pct', true, iB);
-  } else { $('w-sel-lead').textContent = 'Sem dois meses completos da frota COMLURB na coleta seletiva para comparar.'; $('w-sel').innerHTML = ''; }
-  const iS = achar(IND, 'selvol')._a.ult;
-  $('w-sel-nota').textContent = iS != null ? `O volume total da coleta seletiva vai até ${mLong(iS)} (${nf(M.sel.Total[iS])} t). Ele inclui ${nf(M.sel['Cooperativas · não cadastradas'][iS])} t de alternativos não cadastrados, que a COMLURB não pesa: o valor vem de relatórios de entidades de comercialização de recicláveis. A definição e a ressalva estão em Para aprofundar.` : '';
-  // equipamentos por AP
+  if (iB != null && iB > 0) {
+    const U = su.total.s, P = M.selBase.peso.T, C = M.selBase.cap.T;
+    const dU = U[iB] - U[iB - 1];
+    let t = Math.abs(dU) < 0.05 ? `A utilização ficou em ${nf(U[iB], 1)}%.` : `A utilização ${verbo(dU)} de ${nf(U[iB - 1], 1)}% para ${nf(U[iB], 1)}%.`;
+    if ([P[iB], P[iB - 1], C[iB], C[iB - 1]].every(Number.isFinite) && ![iB, iB - 1].some(i => M.cobertura.seletiva[M.months[i]])) {
+      const dP = Math.round(P[iB] - P[iB - 1]);
+      if (dP) t += ` A frota coletou ${nf(Math.abs(dP))} t a ${dP > 0 ? 'mais' : 'menos'}.`;
+      t += ` A capacidade estimada passou de ${nf(C[iB - 1])} t para ${nf(C[iB])} t.`;
+    }
+    $('w-sel-lead').textContent = t;
+    comparar('w-sel', 'sel', 'selutil', iB);
+  } else {
+    $('w-sel-lead').textContent = 'Sem dois meses completos da frota COMLURB na coleta seletiva para comparar.';
+  }
+
   const iQ = achar(IND, 'corte')._a.ult;
   if (iQ != null && iQ > 0) {
     const G = [['Pás carregadeiras', 'AP 4 e 5', M.pas45.Total], ['Pás carregadeiras', 'AP 1, 2 e 3', M.pas123.Total], ['Tratores de praia', 'AP 3, 4 e 5', M.frotaContr['Tratores de praia · AP 3, 4 e 5']], ['Tratores de praia', 'AP 1 e 2', M.frotaContr['Tratores de praia · AP 1 e 2']], ['Tratores de corte', 'Toda a cidade · P21, P22 e P22A', M.corte.Total]];
@@ -214,9 +214,11 @@ function onde(IND) {
     t += dirPa[0] === dirPa[1] && dirPa[0] !== 0 ? `As pás carregadeiras ${dirPa[0] < 0 ? 'caíram' : 'subiram'} nos dois grupos: ${fr(pa[0])}; ${fr(pa[1])}.` : `Pás carregadeiras: ${fr(pa[0])}; ${fr(pa[1])}.`;
     const est = pr.every(g => Math.abs(dd(g[2])) < 1);
     t += est ? ` Os tratores de praia ficaram estáveis, perto de ${nf((pr[0][2][iQ] + pr[1][2][iQ]) / 2, 0)}% nos dois grupos.` : ` Tratores de praia: ${fr(pr[0])}; ${fr(pr[1])}.`;
-    $('w-eq-t').textContent = `Equipamentos por grupo de Áreas de Planejamento · horas utilizadas sobre horas estimadas · ${MESL[mMes(iQ - 1)]} e ${mLong(iQ)}`; $('w-eq-lead').textContent = t; $('w-eq-lg').innerHTML = legenda(iQ, true, '100% das horas estimadas (referência, não meta)');
-    listaOnde('w-eq', G.map(([n, sub, s]) => ({ name: n, sub, s })), 'pct', true, iQ);
-  } else { $('w-eq-lead').textContent = 'Sem mês completo de equipamentos para comparar.'; $('w-eq').innerHTML = ''; }
+    $('w-eq-lead').textContent = t;
+    comparar('w-eq', 'equip', 'tratores', iQ);
+  } else {
+    $('w-eq-lead').textContent = 'Sem mês completo de equipamentos para comparar.';
+  }
 }
 
 /* ---------- o que mudou ---------- */
@@ -327,8 +329,8 @@ function render(rebuild = true) {
   const cols = [j - 2, j - 1, j].filter(k => k >= 0), all = (t && !ind.rows.some(r => r.s === t.s) ? [{ ...t, tot: 1 }] : []).concat(ind.rows);
   $('q-table').innerHTML = `<thead><tr><th>Recorte</th>${cols.map(k => `<th>${mShort(k)}</th>`).join('')}<th>Variação</th></tr></thead><tbody>${all.map(r => `<tr class="${r.tot ? 'tot' : ''}"><td>${esc(r.name)}</td>${cols.map(k => `<td>${fv(r.s[k], u)}</td>`).join('')}<td>${delta(r.s[j], r.s[j - 1], u) || '–'}</td></tr>`).join('')}</tbody>`;
 }
-function abrirConsulta(front, ind) {
-  ST.front = front; ST.ind = ind; ST.i = 99; ST.hist = null; render();
+function abrirConsulta(front, ind, mes = 99) {
+  ST.front = front; ST.ind = ind; ST.i = mes; ST.hist = null; render();
   $('s-cons').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   const tb = $('q-nav').querySelector('button[aria-pressed=true]'); if (tb) tb.focus({ preventScroll: true });
 }

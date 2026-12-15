@@ -172,6 +172,13 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
 .timeline-page .timeline-related{display:flex;gap:10px;flex-wrap:wrap}
 .timeline-page .timeline-related a{display:block;min-height:0;padding:10px 15px;border-radius:10px;flex:0 1 auto}
 @media(max-width:760px){.timeline-page .statement p{font-size:22px}.timeline-page .statement p.statement-context{font-size:15px}.timeline-page .month .val strong{font-size:20px}}
+.timeline-page .statement p{max-width:none;font-size:clamp(20px,1.55vw,27px);line-height:1.45;letter-spacing:-.012em;text-wrap:pretty}
+.timeline-page .statement p.statement-context{max-width:none;font-size:17px;line-height:1.6}
+.timeline-page .statement{border-bottom:0;margin-bottom:0;padding-bottom:12px}
+.timeline-page .rate-explanation{margin:12px 0 0;padding:16px 0 22px;font-size:15px;line-height:1.75;color:#c6d6e6;max-width:1250px}
+.timeline-page .rate-explanation strong{display:block;font-size:16px;font-weight:700;color:#f0f5fb;margin-bottom:5px}
+.timeline-page .rate-explanation br{display:none}
+@media(max-width:760px){.timeline-page .statement p{font-size:20px}.timeline-page .statement p.statement-context{font-size:16px}.timeline-page .rate-explanation{font-size:15px}}
 </style>
 </head>
 <body>
@@ -234,7 +241,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
     <p>Em novembro de 2026, foram registradas <strong>89,46 ouvidorias operacionais a cada mil chamados,</strong> frente a 116,88 no mesmo mês de 2025.</p>
     <p class="statement-context">Essa foi a menor taxa registrada em 2026, consolidando cinco meses consecutivos de redução, de julho a novembro.</p>
   </div>
-  <p class="timeline-methodology"><strong>Como interpretar esse indicador</strong><br>
+  <p class="timeline-methodology rate-explanation"><strong>Como interpretar esse indicador</strong><br>
     A taxa relaciona o número de ouvidorias operacionais ao volume de chamados do mesmo período. É calculada dividindo o total de ouvidorias pelo total de chamados e multiplicando por mil. Sua redução indica que as ouvidorias passaram a representar uma proporção menor do volume de chamados, mesmo quando a demanda aumenta.
   </p>
   <section class="timeline-next" aria-labelledby="timeline-next-title">
@@ -245,11 +252,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
       <a href="../ouvidoria/"><strong>Análise de ouvidorias</strong></a>
     </nav>
   </section>
-  <details class="timeline-methodology">
-      <summary><strong>Agosto de 2026 · o que explica a alta de Ouvidorias</strong></summary>
-      <p>Foram 1.247 Ouvidorias operacionais a mais que em agosto de 2025. O aumento do volume de Chamados respondeu por 721 e a mudança na composição dos serviços, por 461. A variação das taxas por serviço reduziu o total em 27. Serviços com Ouvidorias e sem Chamados no ano correspondente contribuíram com mais 92.</p>
-      <p>O cálculo aplica primeiro a variação do total de Chamados à distribuição de serviços de 2025. Em seguida, mede o efeito da mudança dessa distribuição com as taxas de 2025 e o efeito da mudança das taxas com os volumes de 2026. Para serviços que passaram a ter Chamados em 2026, a taxa de 2026 serve de referência. Ouvidorias de serviços sem Chamados no ano correspondente entram na parcela sem denominador. Os valores são arredondados para exibição.</p>
-    </details>
+  
     <div class="timeline-methodology"><strong>Fonte:</strong> Novembro usa a extração de 04/12/2026. Janeiro a outubro foram preservados. Análise restrita às ouvidorias operacionais, com exclusão dos registros tratados internamente pela PCO.</div>
     </div>
   </main>

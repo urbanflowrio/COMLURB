@@ -40,9 +40,27 @@ test('Linha do Tempo 1746: insights da competência, grade e cascata', async ({ 
   }
   const statement = page.locator('.statement');
   await expect(statement).toContainText(pt(rate(nov), 2) + ' ouvidorias operacionais a cada mil chamados');
-  await expect(statement).toContainText('No mesmo mês de 2025, foram ' + pt(1000 * nov.o2025 / nov.c2025, 2) + ' por mil');
-  await expect(statement).toContainText('o menor entre janeiro e novembro de 2026');
-  await expect(page.locator('.timeline-related a')).toHaveCount(5);
+  await expect(statement).toContainText('frente a ' + pt(1000 * nov.o2025 / nov.c2025, 2) + ' no mesmo mês de 2025');
+  await expect(statement).toContainText('menor taxa registrada em 2026');
+  await expect(statement).toContainText('cinco meses consecutivos de redução, de julho a novembro');
+  const methodology = page.locator('p.timeline-methodology').filter({ hasText: 'Como interpretar esse indicador' });
+  await expect(methodology).toBeVisible();
+  await expect(methodology).toContainText('multiplicando por mil');
+  await expect(methodology).toContainText('proporção menor do volume de chamados');
+  const related = page.locator('.timeline-related a');
+  await expect(related).toHaveCount(3);
+  await expect(related).toHaveText(['Boletim Executivo', 'Análise de chamados', 'Análise de ouvidorias']);
+  for (const [index, href] of ['../1746-resumo-executivo/', '../chamados-1746/', '../ouvidoria/'].entries()) {
+    await expect(related.nth(index)).toHaveAttribute('href', href);
+  }
+  await expect(page.locator('#timeline .month .val strong')).toHaveText(monthly.map(month => pt(month.c2026)));
+  await expect(page.locator('#timelineMonthBtn')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#timelinePeriodReference')).toHaveText('Novembro de 2026 comparado a novembro de 2025');
+  await page.locator('#timelineAccumBtn').click();
+  await expect(page.locator('#timelinePeriodReference')).toHaveText('Janeiro a novembro de 2026 comparado ao mesmo período de 2025');
+  await expect(page.locator('#topMetrics')).toContainText(pt(monthly.reduce((sum, month) => sum + month.c2026, 0)));
+  await page.locator('#timelineMonthBtn').click();
+  await expect(page.locator('#topMetrics')).toContainText(pt(nov.c2026));
 
   await page.getByRole('button', { name: 'Detalhar novembro' }).click();
   await expect(page.locator('#drawerTitle')).toHaveText('Novembro/2026');

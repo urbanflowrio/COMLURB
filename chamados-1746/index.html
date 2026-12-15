@@ -2391,9 +2391,12 @@ function renderMonthly(){
   document.getElementById('execMonthlyTitle').textContent=`Chamados por mês · ${filterSubtype||filterType||'todos os serviços'}`;
   const datasets=[
     {label:'2025',field:'v2025',color:'#a7bed4'},
-    {label:'2026',field:'v2026',color:'#ffad6f'}
+    {label:'2026',field:'v2026',color:'#90c4ed'}
   ].map(({label,field,color})=>({
-    label,data:a.map(d=>d[field]),borderColor:color,backgroundColor:color,borderWidth:field==='v2026'?2.5:1.5,pointRadius:a.map((_,index)=>index===a.length-1?4:2),pointHoverRadius:5
+    label,data:a.map(d=>d[field]),borderColor:color,backgroundColor:color,borderWidth:field==='v2026'?2.2:1.5,
+    pointRadius:a.map((_,index)=>index===a.length-1?4:2),pointHoverRadius:5,
+    pointBackgroundColor:a.map((_,index)=>field==='v2026'&&index===a.length-1?'#ffb482':color),
+    pointBorderColor:a.map((_,index)=>field==='v2026'&&index===a.length-1?'#ffb482':color)
   }));
   charts.monthly=new Chart(document.getElementById('chartMensal'),{
     type:'line',data:{labels:a.map(d=>d.mes),datasets},

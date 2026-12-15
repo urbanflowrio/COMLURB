@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#06111f">
   <title>Performance dos Contratos de Receita · HUB COMLURB</title>
   <link rel="stylesheet" href="../assets/css/hub-premium.css">
-  <link rel="stylesheet" href="./balanco-receita.css?v=20261201-v1">
+  <link rel="stylesheet" href="./balanco-receita.css?v=20261215-exec">
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="../assets/components/hub-core.js"></script>
@@ -19,27 +19,18 @@
 <div class="app">
   <div id="header"></div>
 
-  <section class="receitaToolbar" aria-label="Filtros do painel">
-    <div class="periodField">
+  <section class="receitaHero">
+    <span class="eyebrow">GESTÃO FINANCEIRA | CONTRATOS DE RECEITA</span>
+    <h1>Performance dos contratos de receita</h1>
+    <p>Evolução do faturamento, valores em aberto e concentração dos débitos por serviço e unidade.</p>
+    <div class="receitaPeriodRow"><span id="receitaReference">Competência em conferência</span>    <div class="periodField">
       <span>Período</span>
       <div class="periodSwitch" role="group" aria-label="Período da análise">
         <button type="button" data-period="2026" class="active">2026</button>
         <button type="button" data-period="prior">Anteriores</button>
       </div>
     </div>
-    <label class="serviceField">
-      <span>Secretaria</span>
-      <select id="secretaryFilter"><option value="">Todas as secretarias</option></select>
-    </label>
-    <label class="serviceField">
-      <span>Serviço</span>
-      <select id="serviceFilter"><option value="">Todos os serviços</option></select>
-    </label>
-    <label class="serviceField monthField">
-      <span>Mês</span>
-      <select id="monthFilter"><option value="">Todos os meses</option></select>
-    </label>
-    <button id="clearFilter" class="clearBtn" type="button">Limpar filtro</button>
+</div>
   </section>
 
   <div id="dataAlert" class="dataAlert" hidden>Não foi possível atualizar a base neste momento.</div>
@@ -57,12 +48,21 @@
     <section class="execRead">
       <div>
         <span class="eyebrow">Leitura executiva</span>
-        <h2 id="execTitle">Principais pontos de atenção</h2>
+        <h2 id="execTitle">Principais pontos de atenção</h2><p id="execLead" class="execLead"></p>
         <ul id="insightList" class="insightList"></ul>
       </div>
     </section>
 
+    <section class="historicalOverview" aria-labelledby="historicalTitle"><span class="eyebrow">Concentração dos débitos</span><h2 id="historicalTitle">Saldo histórico em aberto</h2><p class="historicalScope" id="historicalScope"></p><div id="historicalSummary" class="historicalSummary"></div><div id="historicalComposition" class="historicalComposition"></div></section>
     <section class="analysisGrid">
+    <section class="receitaPanel trendPanel">
+      <header class="panelHead">
+        <div><span>Evolução mensal</span><h2 id="trendTitle">Faturamento ao longo do ano</h2></div>
+        <div class="panelActions"><small id="trendScope">Aguardando dados</small><button id="trendBack" class="drillBack" type="button" hidden>Voltar para evolução mensal</button></div>
+      </header>
+      <div class="chartBody trendChartBody"><canvas id="monthlyChart" role="img" aria-labelledby="trendTitle"></canvas></div>
+    </section>
+
     <section class="receitaPanel concentrationPanel">
       <header class="panelHead concentrationHead">
         <div><span>Concentração financeira</span><h2 id="rankingTitle">Onde está o débito</h2></div>
@@ -71,19 +71,26 @@
       <div class="chartBody rankingChartBody"><canvas id="rankingChart" role="img" aria-labelledby="rankingTitle"></canvas></div>
     </section>
 
-    <section class="receitaPanel trendPanel">
-      <header class="panelHead">
-        <div><span>Evolução mensal</span><h2 id="trendTitle">Faturamento ao longo do ano</h2></div>
-        <div class="panelActions"><small id="trendScope">Aguardando dados</small><button id="trendBack" class="drillBack" type="button" hidden>Voltar para evolução mensal</button></div>
-      </header>
-      <div class="chartBody trendChartBody"><canvas id="monthlyChart" role="img" aria-labelledby="trendTitle"></canvas></div>
-    </section>
     </section>
 
     <header class="sectionHead">
-      <div><span>Leitura por serviço</span><h2>Situação financeira por serviço</h2></div>
+      <div><span>Consulta por serviço e unidade</span><h2>Situação financeira por serviço</h2></div>
       <p id="serviceLeadText">Mostra a unidade com maior saldo em aberto em cada serviço.</p>
     </header>
+    <section class="receitaToolbar consultaToolbar" aria-label="Filtros da análise">    <label class="serviceField">
+      <span>Secretaria</span>
+      <select id="secretaryFilter"><option value="">Todas as secretarias</option></select>
+    </label>
+    <label class="serviceField">
+      <span>Serviço</span>
+      <select id="serviceFilter"><option value="">Todos os serviços</option></select>
+    </label>
+    <label class="serviceField monthField">
+      <span>Mês</span>
+      <select id="monthFilter"><option value="">Todos os meses</option></select>
+    </label>
+    <button id="clearFilter" class="clearBtn" type="button">Limpar filtro</button>
+</section>
     <section class="receitaPanel servicePanel"><div id="serviceBars" class="serviceBars"></div></section>
 
     <section class="receitaPanel detailPanel">
@@ -100,14 +107,14 @@
     </section>
 
     <section class="receitaPanel dafConsolidated" id="inteligencia-daf" aria-label="Inteligência financeira DAF">
-      <header class="panelHead dafHead"><div><span>Inteligência financeira · DAF</span><h2>Exposição histórica e prioridades de investigação</h2><p>Leitura consolidada da base DAF até outubro de 2026. Estoque histórico separado do fluxo de faturamento corrente.</p></div><button type="button" id="dafExpand" class="detailButton" aria-expanded="false" aria-controls="dafFrameWrap">Abrir análise estratégica</button></header>
-      <div id="dafFrameWrap" class="dafFrameWrap" hidden><iframe id="dafFrame" title="Análise estratégica DAF — estoque, prioridades e lançamentos" data-src="./inteligencia/index.html?v=20261125-out" loading="lazy"></iframe></div>
+      <header class="panelHead dafHead"><div><span>Inteligência financeira · DAF</span><h2>Exposição histórica e prioridades de investigação</h2><p>Leitura consolidada da base DAF até a última competência disponível. Saldo histórico em aberto separado do fluxo de faturamento corrente.</p></div><button type="button" id="dafExpand" class="detailButton" aria-expanded="false" aria-controls="dafFrameWrap">Abrir análise estratégica</button></header>
+      <div id="dafFrameWrap" class="dafFrameWrap" hidden><iframe id="dafFrame" title="Análise estratégica DAF — saldos, prioridades e lançamentos" data-src="./inteligencia/index.html?v=20261125-out" loading="lazy"></iframe></div>
     </section>
   </main>
 
   <div id="footer"></div>
 </div>
 <script src="./inteligencia/data.js?v=20261203-pagos"></script>
-<script src="./balanco-receita.js?v=20261203-pagos"></script>
+<script src="./balanco-receita.js?v=20261215-exec"></script>
 </body>
 </html>

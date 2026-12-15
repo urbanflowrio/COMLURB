@@ -5,7 +5,7 @@
 const MESL = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const MESA = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
-const nf = (v, d = 0) => v == null ? '–' : v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const nf = (v, d = 0) => v == null ? '–' : v.toLocaleString('pt-BR', { maximumFractionDigits: d });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const $ = id => document.getElementById(id);
 const UN = { t: { d: 0, s: ' t' }, pct: { d: 1, s: '%' }, nm3: { d: 0, s: ' Nm³' }, m3: { d: 0, s: ' m³' }, veic: { d: 0, s: '' }, n: { d: 0, s: '' } };
@@ -96,7 +96,7 @@ function trilho(p, c, sc, ref) {
   if (c != null) h += `<div class="dot cur" style="left:${pos(c)}"></div>`;
   return h + '</div>';
 }
-const tick = (t, u) => u === 'pct' ? nf(t, 0) + '%' : t >= 1e6 ? nf(t / 1e6, 1) + ' mi' : t >= 1e4 ? nf(t / 1e3, 0) + ' mil' : nf(t, 0);
+const tick = (t, u) => u === 'pct' ? nf(t, 1) + '%' : t >= 1e6 ? nf(t / 1e6, 1) + ' mi' : t >= 1e4 ? nf(t / 1e3, 0) + ' mil' : nf(t, 0);
 const regua = (sc, u, cls) => `<div class="${cls}"><span></span><div class="sc">${sc.ticks.map(t => `<span style="left:${(t - sc.lo) / (sc.hi - sc.lo) * 100}%">${tick(t, u)}</span>`).join('')}</div><span></span></div>`;
 /* ---------- abertura ---------- */
 function abertura(IND) {
@@ -221,7 +221,7 @@ function leituraIndicador(ind, i) {
   }
   if (ind.id === 'selvol' && altas.length && variacao(s) > 0 && variacao(altas[0].s) > 0 && linhas.length === ind.rows.length) {
     const maior = altas[0], soma = linhas.reduce((total, r) => total + variacao(r.s), 0);
-    if (Math.abs(soma - variacao(s)) <= 2) return `${maior.name} respondeu por ${nf(variacao(maior.s) / variacao(s) * 100)}% da variação líquida no volume da coleta seletiva.`;
+    if (Math.abs(soma - variacao(s)) <= 2) return `${maior.name} respondeu por ${nf(variacao(maior.s) / variacao(s) * 100)}% da diferença no volume da coleta seletiva.`;
   }
   if (['corte', 'pas123', 'pas45'].includes(ind.id) && altas.length >= 2) {
     const menor = altas[altas.length - 1];

@@ -76,6 +76,7 @@
 @media(max-width:900px){.be-figures{grid-template-columns:1fr 1fr}.be-fig:nth-child(2){border-right:0}.be-fig:last-child{grid-column:1/-1;border-top:1px solid var(--be-rule)}.be-explain{grid-template-columns:1fr}.be-col{padding:0}.be-col+.be-col{padding:36px 0 0;margin-top:36px;border-left:0;border-top:1px solid var(--be-rule2)}}
 @media(max-width:620px){.be{padding-top:10px}.be-section{margin-top:48px}.be-figures{grid-template-columns:1fr}.be-fig{border-right:0;border-bottom:1px solid var(--be-rule);padding:22px 20px}.be-fig:last-child{border-bottom:0;border-top:0}.be-place{grid-template-columns:1fr 1fr;gap:18px}.be-place-head{grid-column:1/-1}.be-more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.be-more span{grid-column:1/-1}.be-more a{text-align:center}.be-method{grid-template-columns:1fr;gap:14px}}
 .be .be-headline{max-width:none;font-size:clamp(23px,1.85vw,32px);line-height:1.35;letter-spacing:-.02em;text-wrap:pretty}.be .be-headline strong{font-weight:700}.be-headline-context{font-size:clamp(16px,1.2vw,19px);line-height:1.55;color:var(--be-soft);margin:10px 0 0;max-width:none;text-wrap:pretty}.be .be-period{font-size:14px;line-height:1.5;color:var(--be-soft);margin:-10px 0 24px}.be .be-figures{margin-top:26px}.be .be-ledger{max-width:none}
+.be-explain-value{font-size:clamp(30px,2.7vw,42px);font-weight:800;line-height:1.2;letter-spacing:-.025em;margin:10px 0 12px;font-variant-numeric:tabular-nums}.be-col{display:flex;flex-direction:column}.be-col .be-reading{max-width:none}.be-col .be-ledger{margin-top:auto;padding-top:24px}
 </style>
 </head>
 <body>
@@ -119,7 +120,8 @@
       <div class="be-explain">
         <div class="be-col">
           <h3>Chamados</h3>
-          <p class="be-reading">Limpeza respondeu por 53,4% dos 8.095 chamados a mais.</p>
+          <div class="be-explain-value up">+4.320</div>
+          <p class="be-reading">Chamados de Limpeza, representando 53,4% dos 8.095 chamados a mais.</p>
           <ul class="be-ledger" aria-label="Variação de chamados por serviço">
             <li><span>Limpeza</span><b class="up">+4.320</b></li>
             <li><span>Remoção Gratuita</span><b class="up">+2.241</b></li>
@@ -130,7 +132,8 @@
         </div>
         <div class="be-col">
           <h3>Ouvidorias operacionais</h3>
-          <p class="be-reading">Remoção Gratuita passou de 1.014 para 485 ouvidorias, mesmo com aumento de chamados.</p>
+          <div class="be-explain-value down">−529</div>
+          <p class="be-reading">Remoção Gratuita passou de 1.014 para 485 ouvidorias (−52,2%), mesmo com aumento de chamados.</p>
           <ul class="be-ledger" aria-label="Variação de ouvidorias operacionais por serviço">
             <li><span>Limpeza</span><b class="alert">+587</b></li>
             <li><span>Remoção Gratuita</span><b class="down">−529</b></li>

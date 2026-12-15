@@ -296,19 +296,19 @@ const CASADOS = [
     id: "par-03",
     label: "Meta dupla: Atendimento 1746 Poda + Satisfação Poda",
     membros: ["E04","E05"],
-    bonusNote: "São dois requisitos da mesma meta: atendimento igual ou superior a 95,0% no prazo e nota de satisfação igual ou superior a 4,5. Os dois precisam ser atingidos juntos."
+    bonusNote: "São dois requisitos da mesma meta: atendimento igual ou superior a 95% no prazo e nota de satisfação igual ou superior a 4,5. Os dois precisam ser atingidos juntos."
   },
   {
     id: "par-04",
     label: "Meta dupla: Atendimento no prazo e satisfação na remoção de resíduos em logradouro",
     membros: ["E06","E07"],
-    bonusNote: "São dois requisitos da mesma meta: atendimento igual ou superior a 85,0% no prazo em cada subprefeitura e satisfação igual ou superior a 4,4% para a cidade. Os dois precisam ser atingidos juntos."
+    bonusNote: "São dois requisitos da mesma meta: atendimento igual ou superior a 85% no prazo em cada subprefeitura e satisfação igual ou superior a 4,4% para a cidade. Os dois precisam ser atingidos juntos."
   },
   {
     id: "par-c06",
     label: "Meta dupla (Condicionada): Conformidade IPL + Desvio Padrão IPL",
     membros: ["C01","C02"],
-    bonusNote: "São dois requisitos da mesma meta: conformidade acumulada igual ou superior a 80,0% e desvio padrão entre gerências igual ou inferior a 5,9. Os dois precisam ser atingidos juntos."
+    bonusNote: "São dois requisitos da mesma meta: conformidade acumulada igual ou superior a 80% e desvio padrão entre gerências igual ou inferior a 5,9. Os dois precisam ser atingidos juntos."
   }
 ];
 
@@ -389,7 +389,7 @@ function fmtValor(v,unidade){
   if(Math.abs(n)>=1000)return n.toLocaleString("pt-BR",{maximumFractionDigits:0});
   return n.toLocaleString("pt-BR",{maximumFractionDigits:2});
 }
-function fmtPct(v){const n=v===null||v===undefined||v===""?NaN:Number(v);if(!Number.isFinite(n))return "Sem dado";return n.toLocaleString("pt-BR",{style:"percent",minimumFractionDigits:1,maximumFractionDigits:1});}
+function fmtPct(v){const n=v===null||v===undefined||v===""?NaN:Number(v);if(!Number.isFinite(n))return "Sem dado";return n.toLocaleString("pt-BR",{style:"percent",maximumFractionDigits:1});}
 function maiorMelhor(sentido){const s=norm(sentido);return s.includes("maior")||s.includes("↑")||s==="";}
 
 /* ═══════════════════════════════════════════════════════════
@@ -582,7 +582,7 @@ function renderE06Drill(d){
   const cards=subs.map((s,i)=>`<button class="subprefCard ${!s.valido?'':s.ok?'ok':'crit'}" data-e06-index="${i}" type="button"><div class="subprefCardTop"><span class="subprefName"><span class="subprefDot"></span>${esc(s.nome)}</span><span class="subprefVal">${esc(fmtValor(s.valido?s.acum:null,'%'))}</span></div><div class="subprefMeta">Meta ≥ ${esc(fmtValor(s.meta,'%'))} · ${!s.valido?esc(s.motivo):s.ok?'Dentro da meta':'Abaixo da meta'}</div></button>`).join('');
   return `${subs.length?`<div class="e06Summary">
       <div class="e06Mini"><small>Na meta</small><b>${d.e06Completa?conformes+'/12':'Apuração pendente'}</b></div>
-      <div class="e06Mini"><small>Conformidade</small><b>${d.e06Completa?(conformes/12*100).toFixed(1).replace('.',',')+'%':'Sem dado'}</b></div>
+      <div class="e06Mini"><small>Conformidade</small><b>${d.e06Completa?(conformes/12*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'Sem dado'}</b></div>
       <div class="e06Mini"><small>Abaixo da meta</small><b>${d.e06Completa?abaixo:'Sem dado'}</b></div>
       <div class="e06Mini"><small>Menor acumulado</small><b>${esc(fmtValor(d.e06Completa?menor:null,'%'))}</b></div>
     </div>
@@ -923,7 +923,7 @@ function renderResumo(){
   const encaminhamentos={
     E02:["Concluir apuração","Conferir o percentual de recuperação frente à meta de 3,8%."],
     E03:["Acompanhar publicação","Confirmar a posição da cidade quando sair o ranking nacional."],
-    E04:["Melhorar atendimento","Elevar o atendimento de poda no prazo até 95,0%."],
+    E04:["Melhorar atendimento","Elevar o atendimento de poda no prazo até 95%."],
     E05:["Validar indicador","Confirmar a escala da satisfação de poda e verificar se a nota chega a 4,5."],
     E06:["Completar apuração regional","Conferir o atendimento no prazo nas 12 subprefeituras, na mesma competência. Todas precisam atingir a meta."],
     E07:["Validar indicador","Validar o resultado percentual da satisfação de remoção frente à meta de 4,4%."],
@@ -1077,7 +1077,7 @@ function renderIndicadores(){
               const comMeta=Number.isFinite(d.meta);
               const exibe=v=>minimo?fmtPct(v):fmtValor(v,d.unidade);
               const diferenca=comResultado&&comMeta?(minimo?d.atual-d.meta:d.meta-d.atual):null;
-              const magnitude=diferenca===null?"":(Math.abs(diferenca)*(minimo?100:1)).toLocaleString("pt-BR",(minimo?{minimumFractionDigits:1,maximumFractionDigits:1}:{maximumFractionDigits:2}))+(minimo?" p.p.":"");
+              const magnitude=diferenca===null?"":(Math.abs(diferenca)*(minimo?100:1)).toLocaleString("pt-BR",(minimo?{maximumFractionDigits:1}:{maximumFractionDigits:2}))+(minimo?" p.p.":"");
               const distancia=diferenca===null?"":Math.abs(diferenca)<1e-9?"No valor da meta":minimo
                 ?diferenca<0?`Faltam ${magnitude} para a meta`:`${magnitude} acima da meta`
                 :diferenca<0?`${magnitude} acima do limite`:`${magnitude} abaixo do limite`;
@@ -1107,7 +1107,7 @@ function renderIndicadores(){
             const restanteRegional=regionalCompleta&&d.e06Conformes<12?12-d.e06Conformes:0;
             const podeComparar=!d.volumeLinear&&d.codigo!=="E06"&&!pendente&&Number.isFinite(d.atual)&&Number.isFinite(d.meta);
             const diferenca=podeComparar?(maiorMelhor(d.sentido)?d.meta-d.atual:d.atual-d.meta):0;
-            const falta=diferenca>1e-9?(isPercent(d.unidade)?(100*diferenca).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" p.p.":fmtValor(diferenca,"")):"";
+            const falta=diferenca>1e-9?(isPercent(d.unidade)?(100*diferenca).toLocaleString("pt-BR",{maximumFractionDigits:1})+" p.p.":fmtValor(diferenca,"")):"";
             const classe=pendente||!resultado?"nd":ritmo?(d.atual+1e-9>=d.referenciaRitmo?"ok":"crit"):d.volumeLinear?"nd":d.statusClass;
             return `<div class="arRequisito">
               ${itens.length>1?`<span class="arRequisitoNome">${esc(d.indicador)}</span>`:""}

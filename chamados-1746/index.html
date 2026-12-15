@@ -1152,7 +1152,7 @@ h2 {
   .execRate{display:inline-block;min-width:64px;padding:4px 6px;border-radius:5px;background:#132a40}
 
   .execGrid.typeSelected #execMonthly{grid-column:1/-1}
-  #execHistory{margin-top:14px} #execHistory summary{cursor:pointer;font-weight:750;color:#dcecff} #execHistory .execTable{width:100%} .execGroupedBars{display:grid;gap:4px;min-width:0} .execGroupedBars i{display:block;height:6px;border-radius:3px;background:#a7bed4} .execGroupedBars i:last-child{background:#90c4ed} .execVolumeLegend{font-size:11px;color:#bdcfe1;margin:0 0 8px}
+  #execHistory{margin-top:14px} #execHistory summary{cursor:pointer;font-weight:750;color:#dcecff} #execHistory .execTable{width:100%} .execGroupedBars{display:grid;gap:4px;min-width:0} .execGroupedBars i{display:block;height:6px;border-radius:3px;background:#a7bed4} .execGroupedBars i:last-child{background:#90c4ed} .execVolumeLegend{display:flex;align-items:center;flex-wrap:wrap;gap:14px;font-size:11px;color:#bdcfe1;margin:0 0 8px}.execLegendItem{display:inline-flex;align-items:center;gap:6px}.execLegendSwatch{display:inline-block;width:10px;height:10px;border-radius:50%;background:#a7bed4}.execLegendSwatch.curr{background:#90c4ed}
   .execRow{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(25px,1fr) auto;align-items:center;gap:9px;padding:7px 3px;border-bottom:1px solid #23394e;font-size:13px}
   .execRow:last-child{border-bottom:0}
   .execPairTrack{height:12px;position:relative;background:linear-gradient(#35506a,#35506a) center/100% 1px no-repeat}
@@ -2354,8 +2354,8 @@ function renderExecRows(target,title,rows,onSelect,compareVolumes=false,grouped=
   const max=compareVolumes?Math.max(1,...top.flatMap(row=>[row.v2025,row.v2026])):Math.abs(top[0].dif);
   if(compareVolumes){
     const legend=document.createElement('p');
-    legend.className='hint';
-    legend.textContent=grouped?`2025 (claro) · 2026 (azul)`:`○ ${previousPeriodShort()} · ● ${currentPeriodShort()}`;
+    legend.className='execVolumeLegend';
+    [previousPeriodShort(),currentPeriodShort()].forEach((period,index)=>{const item=document.createElement('span'),swatch=document.createElement('i');item.className='execLegendItem';swatch.className='execLegendSwatch'+(index?' curr':'');swatch.setAttribute('aria-hidden','true');item.append(swatch,period);legend.append(item);});
     target.append(legend);
   }
   top.forEach(row=>{
@@ -2421,9 +2421,9 @@ function renderExecGrid(x){
   if(filterSubtype){
     renderExecRows(types,'Diferença por bairro',x.bairros,null,true,true);
   }else if(filterType){
-    renderExecRows(types,'Diferença por subtipo',x.children,name=>setFilter(filterType,name));
+    renderExecRows(types,'Diferença por subtipo',x.children,name=>setFilter(filterType,name),true,true);
   }else{
-    renderExecRows(types,'Diferença por serviço',x.children,name=>openServiceAnalysis(name),true);
+    renderExecRows(types,'Diferença por serviço',x.children,name=>openServiceAnalysis(name),true,true);
   }
   if(filterType)renderExecRows(areas,'Diferença por Área de Planejamento',x.ap,null,true,true);
 }

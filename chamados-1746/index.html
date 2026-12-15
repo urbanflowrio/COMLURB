@@ -2336,12 +2336,22 @@ function renderLead(x){
   if(!filterType&&driver&&x.dif){
     headline=`${driver.nome} respondeu por ${pct(shareOfMovement(driver.dif,x.dif))} dos ${fmt(Math.abs(x.dif))} chamados a ${direction>0?'mais':'menos'}`;
     detail=period==='acumulado'?` no acumulado até ${MES.nome}.`:` em ${MES.nome}.`;
-  }else if(filterType&&!filterSubtype&&driver){
-    headline=driver.nome;
-    detail=` teve ${fmt(Math.abs(driver.dif))} chamados a ${direction>0?'mais':'menos'} ${period==='acumulado'?`que de janeiro a ${MES.nome} de 2025`:`que em ${MES.nome} de 2025`}.`;
-  }else if(neighborhood&&x.dif){
-    headline=`${prettyPlace(neighborhood.nome)} teve o maior ${movement} no recorte.`;
-    detail=` Passou de ${fmt(neighborhood.v2025)} em ${previousPeriodShort()} para ${fmt(neighborhood.v2026)} em ${currentPeriodShort()} (${signed(neighborhood.dif)} chamados).`;
+  }else if(filterType){
+    const pulse=monthlyPulse(x);
+    if(period!=='acumulado'&&pulse&&Number.isFinite(pulse.var)&&pulse.previous>0){
+      const delta=pulse.current-pulse.previous;
+      headline=delta===0?'O volume se manteve estável em relação ao mês anterior.':`O volume ${delta>0?'cresceu':'recuou'} ${pct(Math.abs(pulse.var))} em relação ao mês anterior.`;
+      detail=` Foram ${fmt(pulse.previous)} chamados em ${MES.anterior} e ${fmt(pulse.current)} em ${MES.nome} de 2026.`;
+    }else{
+      const months=getSummary('acumulado').mensal||[];
+      const up=months.filter(d=>d.v2026>d.v2025).length,down=months.filter(d=>d.v2026<d.v2025).length;
+      if(months.length){
+        headline=`O volume superou o de 2025 em ${up} de ${months.length} meses comparáveis.`;
+        detail=` Houve redução em ${down} ${down===1?'mês':'meses'} e estabilidade em ${months.length-up-down}.`;
+      }else{
+        headline=x.dif?`O recorte registrou ${fmt(Math.abs(x.dif))} chamados a ${direction>0?'mais':'menos'}.`:'O volume de chamados ficou igual ao do período de referência.';
+      }
+    }
   }else{
     headline=x.dif?`O recorte registrou ${fmt(Math.abs(x.dif))} chamados a ${direction>0?'mais':'menos'}.`:'O volume de chamados ficou igual ao do período de referência.';
   }
@@ -2376,7 +2386,7 @@ function renderExecRows(target,title,rows,onSelect,compareVolumes=false,grouped=
     const item=document.createElement('div');
     item.className='execRow';
     const label=document.createElement(onSelect?'button':'span');
-    label.textContent=row.nome;
+    label.textContent=filterSubtype&&target.id==='execTypes'?prettyPlace(row.nome):row.nome;
     if(onSelect){
       label.type='button';
       label.onclick=event=>{
@@ -2581,7 +2591,7 @@ function renderExecTable(x){
     const row=body.insertRow(), name=row.insertCell();
     let trigger;
     if(filterSubtype){
-      name.textContent=item.nome;
+      name.textContent=prettyPlace(item.nome);
     }else{
       trigger=document.createElement('button');
       trigger.type='button';
@@ -2638,11 +2648,11 @@ function renderInsights(x){
   if(level()==='tipo'&&vol.part>=.9){
     const topTerritory=[...(x.bairros||[])].filter(d=>d.v2026>0).sort((a,b)=>b.dif-a.dif)[0];
     const movementLabel=x.dif>=0?'aumento':'redução';
-    document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Resultado do tipo</div><b>${filterType}</b><p>O volume passou de <strong>${fmt(x.total2025)}</strong> em ${previousPeriodShort()} para <strong>${fmt(x.total2026)}</strong> chamados em ${currentPeriodShort()}, ${movementLabel} de <strong>${fmt(Math.abs(x.dif))}</strong> (${pctSigned(x.var)}).</p></div><div class="insightCard"><div class="tag">Concentração interna</div><b>${vol.nome}</b><p>O subtipo concentra <strong>${pct(vol.part)}</strong> dos chamados de ${prettyTypeLabel(filterType)} ${currentPeriodText()}. Os demais subtipos têm participação residual.</p></div><div class="insightCard"><div class="tag">Principal destaque territorial</div><b>${topTerritory?.nome||'Não informado'}</b><p>${topTerritory?`Registrou a maior contribuição territorial para a variação, com <strong>${signed(topTerritory.dif)}</strong> chamados frente a ${previousPeriodShort()}.`:'Não há território elegível para destaque neste filtro.'}</p></div>`;
+    document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Resultado do tipo</div><b>${filterType}</b><p>O volume passou de <strong>${fmt(x.total2025)}</strong> em ${previousPeriodShort()} para <strong>${fmt(x.total2026)}</strong> chamados em ${currentPeriodShort()}, ${movementLabel} de <strong>${fmt(Math.abs(x.dif))}</strong> (${pctSigned(x.var)}).</p></div><div class="insightCard"><div class="tag">Concentração interna</div><b>${vol.nome}</b><p>O subtipo concentra <strong>${pct(vol.part)}</strong> dos chamados de ${prettyTypeLabel(filterType)} ${currentPeriodText()}. Os demais subtipos têm participação residual.</p></div><div class="insightCard"><div class="tag">Principal destaque territorial</div><b>${topTerritory?prettyPlace(topTerritory.nome):'Não informado'}</b><p>${topTerritory?`Registrou a maior contribuição territorial para a variação, com <strong>${signed(topTerritory.dif)}</strong> chamados frente a ${previousPeriodShort()}.`:'Não há território elegível para destaque neste filtro.'}</p></div>`;
     return;
   }
   const cards=[];
-  const card=(tag,name,body)=>`<div class="insightCard"><div class="tag">${tag}</div><b>${name}</b><p>${body}</p></div>`;
+  const card=(tag,name,body)=>`<div class="insightCard"><div class="tag">${tag}</div><b>${filterSubtype?prettyPlace(name):name}</b><p>${body}</p></div>`;
   const movementText=row=>row.dif===0?`Sem alteração frente a ${previousPeriodShort()}.`:`De ${fmt(row.v2025)} em ${previousPeriodShort()} para ${fmt(row.v2026)} em ${currentPeriodShort()}. <strong class="${row.dif<0?'readingDown':'readingUp'}">${fmt(Math.abs(row.dif))} chamados a ${row.dif<0?'menos':'mais'} (${pctSigned(row.var)})</strong>.`;
   const same=rateTop&&rateTop.nome===movement.nome;
   cards.push(card(volumeTitle,vol.nome,`<strong class="readingUp">${fmt(vol.v2026)} chamados</strong>.${volumeShare}`));

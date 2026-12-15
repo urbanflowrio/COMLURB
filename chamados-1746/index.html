@@ -1203,6 +1203,7 @@ h2 {
 .execOverview #execHistoryChartBox{margin-top:0}
 @media(max-width:670px){.execOverview .execGrid{row-gap:28px;column-gap:0}.execOverview .execMonthlyHead{display:block}.execOverview .execVolumeLegend{margin-bottom:16px}}
 .execOverview .execPriority .insightCard p strong:not(.readingDown){color:#ffad6f}.execOverview .execPriority #insights{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.execOverview .execDrillUp{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:4px 0 12px;color:#b5d8f7;font:inherit;font-size:12px;font-weight:650;cursor:pointer}.execOverview .execDrillUp:hover{text-decoration:underline}.execOverview .execDrillUp:focus-visible{outline:2px solid #8cc8f9}
 </style>
 </head>
 <body>
@@ -2281,7 +2282,7 @@ function init(){
   render();
 }
 
-function setFilter(type,subtype=null){filterType=type||null;filterSubtype=subtype||null;selectedBairro=null;render();}
+function setFilter(type,subtype=null){filterType=type||null;filterSubtype=subtype||null;selectedBairro=null;document.getElementById('execDetails').open=false;document.getElementById('execAreaDetails').open=false;render();if(subtype)document.getElementById('execTitle')?.focus();}
 function clearFilter(){filterType=null;filterSubtype=null;selectedBairro=null;render();}
 function clearSubtype(){filterSubtype=null;selectedBairro=null;render();}
 
@@ -2316,7 +2317,13 @@ function renderLead(x){
       const rowButton=[...document.querySelectorAll('#execTableRows button')].find(button=>button.dataset.service===service);
       rowButton?.focus();
     };
-    breadcrumbs.append(back,` › ${contextLabel()}`);
+    breadcrumbs.append(back,' › ');
+    if(filterSubtype){
+      const parent=document.createElement('button');parent.type='button';parent.textContent=filterType;parent.title='Voltar ao serviço';parent.onclick=()=>{setFilter(filterType);document.getElementById('execTitle')?.focus();};
+      breadcrumbs.append(parent,` › ${filterSubtype}`);
+      const up=document.createElement('button');up.type='button';up.className='execDrillUp';up.textContent=`↑ Voltar para ${filterType}`;up.onclick=parent.onclick;
+      lead.querySelector('h2').after(up);
+    }else breadcrumbs.append(filterType);
   }else{
     breadcrumbs.textContent='Visão Executiva · Todos os serviços';
   }

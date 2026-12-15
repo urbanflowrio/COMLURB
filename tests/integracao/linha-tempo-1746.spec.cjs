@@ -34,10 +34,13 @@ test('Linha do Tempo 1746: insights da competência, grade e cascata', async ({ 
     [2, [pt(rate(jun), 2)]],
     [3, [pt(variation(ago.c2026, jun.c2026), 1) + '%']],
     [4, [pt(rate(out), 2)]],
-    [5, [pt(rate(nov), 2), pt(variation(nov.c2026, out.c2026), 1) + '%']],
+    [5, [pt(variation(nov.c2026, out.c2026), 1) + '%']],
   ]) {
     for (const value of values) await expect(insights.locator('.turn').nth(index)).toContainText(value);
   }
+  await expect(page.locator('.timelineEventsHeading')).toHaveText('Principais acontecimentos do ano');
+  await expect(page.locator('.timelinePeriodRow #timelineMonthBtn')).toBeVisible();
+  await expect(page.locator('.timelinePeriodRow #timelineAccumBtn')).toBeVisible();
   const statement = page.locator('.statement');
   await expect(statement).toContainText(pt(rate(nov), 2) + ' ouvidorias operacionais a cada mil chamados');
   await expect(statement).toContainText('frente a ' + pt(1000 * nov.o2025 / nov.c2025, 2) + ' no mesmo mês de 2025');

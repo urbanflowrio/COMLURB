@@ -2137,7 +2137,55 @@ HUB.loading = {
 <script src="./chamados_cube.js?v=20261204"></script>
 <script>
 const GEO = window.CHAMADOS_DATA.geojson;
-const CUBE = window.CHAMADOS_CUBE;
+function agruparAvaliacaoDePoda(cubo){
+  const tipo='Manejo arbóreo';
+  const nome='Avaliação de poda de árvores em logradouro';
+  const alias=nome+' (180 dias)';
+
+  function indicadores(v2025,v2026){
+    const dif=v2026-v2025;
+    return {v2025,v2026,dif,var:v2025?dif/v2025:null};
+  }
+
+  function somarRecortes(origens,chave,total,diferenca){
+    const somas=new Map();
+    for(const origem of origens){
+      for(const row of origem){
+        const nomeRecorte=row[chave];
+        const [a,b]=somas.get(nomeRecorte)||[0,0];
+        somas.set(nomeRecorte,[a+row.v2025,b+row.v2026]);
+      }
+    }
+    return [...somas].map(([nomeRecorte,[a,b]])=>{
+      const row=indicadores(a,b);
+      return chave==='mes'?{mes:nomeRecorte,...row}:{
+        nome:nomeRecorte,...row,contrib:diferenca?row.dif/diferenca:null,part:total?b/total:null
+      };
+    });
+  }
+
+  const periods=Object.fromEntries(Object.entries(cubo.periods).map(([key,periodo])=>{
+    const tipoData=periodo.byTipo[tipo];
+    const subtipos=periodo.byTipoSubtipo[tipo];
+    if(!tipoData||!subtipos||!subtipos[alias])return [key,periodo];
+    const origens=[subtipos[nome],subtipos[alias]].filter(Boolean);
+    const a=origens.reduce((sum,row)=>sum+row.total2025,0);
+    const b=origens.reduce((sum,row)=>sum+row.total2026,0);
+    const resumo={total2025:a,total2026:b,dif:b-a,var:a?(b-a)/a:null};
+    for(const campo of ['mensal','children','ap','gerencias','bairros']){
+      resumo[campo]=somarRecortes(origens.map(row=>row[campo]||[]),campo==='mensal'?'mes':'nome',b,b-a);
+    }
+    const { [alias]:antigo, ...demaisSubtipos }=subtipos;
+    const children=somarRecortes([tipoData.children.map(row=>row.nome===alias?{...row,nome}:row)],'nome',tipoData.total2026,tipoData.dif);
+    return [key,{
+      ...periodo,
+      byTipo:{...periodo.byTipo,[tipo]:{...tipoData,children}},
+      byTipoSubtipo:{...periodo.byTipoSubtipo,[tipo]:{...demaisSubtipos,[nome]:resumo}}
+    }];
+  }));
+  return {...cubo,periods};
+}
+const CUBE = agruparAvaliacaoDePoda(window.CHAMADOS_CUBE);
 let filterType = null;
 let filterSubtype = null;
 let mapMetric = 'v2026';

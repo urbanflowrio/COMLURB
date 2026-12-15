@@ -240,3 +240,10 @@ O commit 8e82fa4 teve os seis painéis verificados em desktop e em Chromium móv
 Após gerar a série mensal da Linha do Tempo e reconciliá-la com os dois cubos e o Histórico, atualizar os seis blocos e o destaque com a leitura da competência. Recalcular as taxas por mil e as variações a partir dos valores absolutos congelados, arredondando somente na exibição. Conferir os extremos, a sequência de altas e quedas e os períodos de comparação. Se a série mudar de direção, revisar a interpretação, os rótulos dos blocos e o destaque.
 
 Atualizar `data-insights-through` somente após revisar o conteúdo e registrar a evidência no dossiê interno. O teste de integração da Linha do Tempo compara essa competência ao manifesto de Chamados e verifica os números e a cascata. Ao mudar a leitura, atualizar no mesmo candidato as verificações numéricas e editoriais correspondentes. Conferir a renderização em desktop e celular antes da publicação e confirmar a versão servida pelo GitHub Pages.
+
+
+## Avaliação de poda de árvores em logradouro · 15/12/2026
+
+No painel Chamados 1746, consolidar os rótulos da fonte **Avaliação de poda de árvores em logradouro** e **Avaliação de poda de árvores em logradouro (180 dias)** sob o nome **Avaliação de poda de árvores em logradouro**, dentro de Manejo arbóreo. O sufixo de 180 dias identifica a mudança de prazo do mesmo subtipo. Preservar ambos os nomes na extração e no cubo bruto.
+
+Na apresentação, somar os volumes dos dois rótulos por ano, competência, área, gerência e bairro. Recalcular diferenças, variações e participações a partir dos absolutos agregados. Conferir que os totais de Manejo arbóreo e do município permanecem iguais. Referência de conferência: novembro de 2025/2026, 1.666/1.738 (+72; +4,3%). Janeiro a novembro de 2025/2026, 22.087/23.830 (+1.743; +7,9%).

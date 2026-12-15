@@ -1154,6 +1154,18 @@ h2 {
   .execGrid.typeSelected #execMonthly{grid-column:1/-1}
   .execRow{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(25px,1fr) auto;align-items:center;gap:9px;padding:7px 3px;border-bottom:1px solid #23394e;font-size:13px}
   .execRow:last-child{border-bottom:0}
+  .execPairTrack{height:12px;position:relative;background:linear-gradient(#35506a,#35506a) center/100% 1px no-repeat}
+  .execPairTrack i{position:absolute;top:5px;height:2px;background:#86acca}
+  .execPairTrack span{position:absolute;top:6px;width:9px;height:9px;border:1.5px solid #a7bed4;border-radius:50%;background:#0b192b;transform:translate(-50%,-50%)}
+  .execPairTrack span:last-child{background:#90c4ed;border-color:#90c4ed}
+  .execPairValues{display:grid;text-align:right;font-size:11px;white-space:nowrap;color:#bdcfe1}
+  .execPairValues strong{font-size:13px;color:#eef5ff}
+  .execChartOpen,.execChartClose{font:inherit;font-size:12px;color:#d2e7fa;background:#10263c;border:1px solid #34516b;border-radius:7px;padding:6px 9px;cursor:pointer}
+  .execChartDialog{width:min(800px,calc(100% - 24px));max-height:calc(100% - 24px);background:#0c1c30;color:#eef5ff;border:1px solid #355875;border-radius:13px;padding:16px}
+  .execChartDialog::backdrop{background:#030b16bd}
+  .execChartDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+  .execChartDialog h2{font-size:17px;margin:0}
+  .execChartDialog .chartBox{height:clamp(205px,50vh,390px)}
   .execRow button{background:none;border:0;padding:0;color:#dcecff;text-align:left;cursor:pointer;font:inherit;font-weight:650}
   .execRow button:hover{text-decoration:underline}
   .execRow button:focus-visible,#execDetails summary:focus-visible{outline:2px solid #8cc8f9}
@@ -1217,7 +1229,11 @@ h2 {
               <h3 id="execMonthlyTitle">Chamados por mês</h3>
               <p id="execMonthlyComparison"></p>
             </div>
-            <div class="chartBox"><canvas id="chartMensal" role="img" aria-label="Evolução mensal dos chamados em 2025 e 2026"></canvas></div>
+            <div class="chartBox" id="execMonthlyBox"><canvas id="chartMensal" role="img" aria-label="Evolução mensal dos chamados em 2025 e 2026"></canvas></div>
+            <button type="button" class="execChartOpen" id="execChartOpen">Ver gráfico ampliado</button>
+            <dialog class="execChartDialog" id="execChartDialog" aria-labelledby="execChartDialogTitle">
+              <header><h2 id="execChartDialogTitle">Evolução mensal</h2><form method="dialog"><button class="execChartClose" aria-label="Fechar gráfico">×</button></form></header>
+            </dialog>
           </section>
         </div>
         <details id="execDetails">
@@ -2199,6 +2215,19 @@ function shareOfMovement(value,total){return total?Math.abs(value/total):0;}
 function init(){
   HUB.header.render('header',{systemLabel:'RELACIONAMENTO COM O CIDADÃO | 1746',title:'Chamados 1746',subtitle:'Volume de chamados, evolução mensal e distribuição por serviço'});
   HUB.footer.render('footer');
+  const chartDialog=document.getElementById('execChartDialog');
+  const chartBox=document.getElementById('execMonthlyBox');
+  const chartOpen=document.getElementById('execChartOpen');
+  chartOpen.onclick=()=>{
+    document.getElementById('execChartDialogTitle').textContent=document.getElementById('execMonthlyTitle').textContent;
+    chartDialog.append(chartBox);
+    chartDialog.showModal();
+    charts.monthly.resize();
+  };
+  chartDialog.addEventListener('close',()=>{
+    chartOpen.before(chartBox);
+    charts.monthly.resize();
+  });
   document.querySelectorAll('.periodBtn').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.periodBtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');period=btn.dataset.period;selectedBairro=null;render();});
   document.querySelectorAll('.metricPill').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.metricPill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');mapMetric=btn.dataset.mapmetric;drawMap();});
   document.getElementById('clearAnalyticFilter').onclick=()=>clearFilter();
@@ -2282,7 +2311,7 @@ function renderKPIs(x){
     <div class="kpiExecutive execChange"><div class="kLabel">Variação</div><div class="kValue ${x.dif<0?'neg':''}">${pctSigned(x.var)}</div><div class="kNote">${signed(x.dif)} chamados</div></div>`;
 }
 
-function renderExecRows(target,title,rows,onSelect){
+function renderExecRows(target,title,rows,onSelect,compareVolumes=false){
   target.replaceChildren();
   const heading=document.createElement('h3');
   heading.textContent=title;
@@ -2292,7 +2321,13 @@ function renderExecRows(target,title,rows,onSelect){
     target.append('Sem diferenças no período.');
     return;
   }
-  const max=Math.abs(top[0].dif);
+  const max=compareVolumes?Math.max(1,...top.flatMap(row=>[row.v2025,row.v2026])):Math.abs(top[0].dif);
+  if(compareVolumes){
+    const legend=document.createElement('p');
+    legend.className='hint';
+    legend.textContent=`○ ${previousPeriodShort()} · ● ${currentPeriodShort()}`;
+    target.append(legend);
+  }
   top.forEach(row=>{
     const item=document.createElement('div');
     item.className='execRow';
@@ -2304,6 +2339,27 @@ function renderExecRows(target,title,rows,onSelect){
         onSelect(row.nome);
         if(event.detail===0&&filterType)document.getElementById('execTitle').focus();
       };
+    }
+    if(compareVolumes){
+      const track=document.createElement('span'),join=document.createElement('i');
+      track.className='execPairTrack';
+      track.setAttribute('aria-hidden','true');
+      const before=100*row.v2025/max,after=100*row.v2026/max;
+      join.style.left=Math.min(before,after)+'%';
+      join.style.width=Math.abs(after-before)+'%';
+      track.append(join);
+      [before,after].forEach(position=>{
+        const point=document.createElement('span');
+        point.style.left=position+'%';
+        track.append(point);
+      });
+      const values=document.createElement('span'),difference=document.createElement('strong');
+      values.className='execPairValues';
+      difference.textContent=signed(row.dif);
+      values.append(`${fmt(row.v2025)} → ${fmt(row.v2026)}`,difference);
+      item.append(label,track,values);
+      target.append(item);
+      return;
     }
     const bar=document.createElement('span'),fill=document.createElement('i'),value=document.createElement('b');
     bar.className='execBar';
@@ -2327,7 +2383,7 @@ function renderExecGrid(x){
   }else if(filterType){
     renderExecRows(types,'Diferença por subtipo',x.children,name=>setFilter(filterType,name));
   }else{
-    renderExecRows(types,'Diferença por serviço',x.children,name=>openServiceAnalysis(name));
+    renderExecRows(types,'Diferença por serviço',x.children,name=>openServiceAnalysis(name),true);
   }
   if(filterType)renderExecRows(areas,'Diferença por Área de Planejamento',x.ap);
 }

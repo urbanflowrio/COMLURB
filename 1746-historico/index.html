@@ -21,7 +21,7 @@
 <section id="governanca" class="panel"><div class="head"><div><h2>Governança da leitura</h2><p>As regras abaixo são parte do resultado, não observações de rodapé.</p></div></div><div class="gov" id="gov"></div></section>
 <div class="footer">Novembro usa a extração de 04/12/2026. Janeiro a outubro foram preservados. O gráfico histórico ampliado de Remoção Gratuita usa a série exploratória de referência.</div>
 </div><script src="data.js?v=20261204"></script><script>
-const D=window.HIST1746_V4,fmt=new Intl.NumberFormat('pt-BR');const num=x=>x==null?'—':fmt.format(Math.round(x)),pct=x=>x==null?'—':(x*100).toFixed(1).replace('.',',')+'%',rate=x=>x==null?'—':x.toFixed(1).replace('.',',');
+const D=window.HIST1746_V4,fmt=new Intl.NumberFormat('pt-BR');const num=x=>x==null?'—':fmt.format(Math.round(x)),pct=x=>x==null?'—':(x*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',rate=x=>x==null?'—':x.toFixed(1).replace('.',',');
 function go(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})} Chart.defaults.color='#a9bfd3';Chart.defaults.borderColor='#203a56';
 function rateWithoutRG(months, year) {
  const rows = D.monthly.filter(row => months.includes(row.mes));

@@ -156,6 +156,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
 @media(max-width:1260px){.timeline-related{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.timeline-related{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline-page .timeline-next{margin-top:28px}}
 @media(max-width:480px){.timeline-related{grid-template-columns:1fr}.timeline-related a{min-height:0;gap:7px}}
+.timeline-page .metric .metric-label{margin:0 0 8px;font-weight:650}.timeline-page .metric .metric-change{font-size:14px;font-weight:750}.timeline-page .metric .metric-change.positive{color:#ffad6f}.timeline-page .metric .metric-change.negative{color:#98c8d0}.timeline-page .actions{gap:12px;margin-top:24px}.timeline-page #timelineDetailBtn{margin-left:8px}@media(max-width:760px){.timeline-page #timelineDetailBtn{margin-left:0}}
 </style>
 </head>
 <body>
@@ -164,16 +165,15 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
   <main class="timeline-page">
     <div class="timeline-main">
       <div class="kicker">RELACIONAMENTO COM O CIDADÃO | 1746</div>
-      <h2 class="timeline-hero-title">Jan–Nov/2026: crescimento da demanda, com variações importantes ao longo do ano.</h2>
+      <h2 class="timeline-hero-title" id="timelineHeroTitle">Novembro de 2026: mais chamados, com menor incidência de ouvidorias.</h2>
       
-  <p class="lead">
-    Entre janeiro e novembro, os volumes de chamados e ouvidorias operacionais ficaram acima dos registrados no mesmo período de 2025. Em novembro de 2026, os chamados cresceram 35,6% e as ouvidorias operacionais, 3,8% em relação a novembro de 2025.
-  </p>
+  <p class="lead" id="timelineHeroLead">Em novembro de 2026, os chamados cresceram 35,6% e as ouvidorias operacionais, 3,8% em relação a novembro de 2025.</p>
 
   <div class="metrics" id="topMetrics"></div>
   <div class="actions">
-    <button class="btn primary" onclick="openAccum()">Explorar Jan–Nov</button>
-    <button class="btn" onclick="openMonth('Novembro')">Detalhar novembro</button>
+    <button class="btn primary" id="timelineMonthBtn" aria-pressed="true" onclick="setHeroPeriod(false)">Novembro</button>
+    <button class="btn" id="timelineAccumBtn" aria-pressed="false" onclick="setHeroPeriod(true)">Jan a Nov</button>
+    <button class="btn" id="timelineDetailBtn" onclick="openHeroDetail()">Detalhar novembro</button>
   </div>
 
   <section class="section">
@@ -296,10 +296,28 @@ const shortMonth=m=>m.slice(0,3);
 
 const cTot=D.monthly.reduce((a,x)=>a+x.c2026,0), oTot=D.monthly.reduce((a,x)=>a+x.o2026,0);
 const c25=D.monthly.reduce((a,x)=>a+x.c2025,0), o25=D.monthly.reduce((a,x)=>a+x.o2025,0);
-document.getElementById('topMetrics').innerHTML=`
- <div class="metric"><b>${pt(cTot)}</b><span>chamados · ${pct(cTot/c25-1)} vs jan–nov/2025</span></div>
- <div class="metric"><b>${pt(oTot)}</b><span>ouvidorias operacionais · ${pct(oTot/o25-1)} vs jan–nov/2025</span></div>
- <div class="metric"><b>${rateFmt(rate(oTot,cTot))}</b><span>taxa acumulada · ${pct(rate(oTot,cTot)/rate(o25,c25)-1)} vs jan–nov/2025</span></div>`;
+const lastMonth=D.monthly.at(-1);
+let heroAccum=false;
+const signedPct=x=>x==null?'—':(x>0?'+':'')+pct(x);
+function setHeroPeriod(accum){
+ heroAccum=accum;
+ const m=lastMonth, month=m.mes.toLocaleLowerCase('pt-BR'), short=m.mes.slice(0,3);
+ const oldC=accum?c25:m.c2025,newC=accum?cTot:m.c2026,oldO=accum?o25:m.o2025,newO=accum?oTot:m.o2026;
+ const cv=oldC?newC/oldC-1:null,ov=oldO?newO/oldO-1:null,oldR=rate(oldO,oldC),newR=rate(newO,newC),rv=oldR?newR/oldR-1:null;
+ const periodLabel=accum?`jan–${short.toLowerCase()}/2025`:`${short.toLowerCase()}/2025`;
+ const title=accum?`Jan–${short}/2026: evolução da demanda e das ouvidorias.`:`${m.mes} de 2026: ${cv>0?'mais chamados':cv<0?'menos chamados':'volume de chamados estável'}, com ${rv<0?'menor':rv>0?'maior':'igual'} incidência de ouvidorias.`;
+ document.getElementById('timelineHeroTitle').textContent=title;
+ const movement=(n,p)=>n===p?'sem alteração':`${pt(Math.abs(n-p))} a ${n>p?'mais':'menos'}`;
+ document.getElementById('timelineHeroLead').textContent=`${accum?'De janeiro a '+month:'Em '+month} de 2026, foram registrados ${movement(newC,oldC)} em chamados e ${movement(newO,oldO)} em ouvidorias operacionais, em relação ao mesmo período de 2025.`;
+ const metric=(name,value,variation,detail)=>`<div class="metric"><span class="metric-label">${name}</span><b>${value}</b><span><strong class="metric-change ${variation<0?'negative':variation>0?'positive':''}">${signedPct(variation)}</strong> vs ${periodLabel}${detail?' · '+detail:''}</span></div>`;
+ document.getElementById('topMetrics').innerHTML=metric('Chamados',pt(newC),cv,movement(newC,oldC))+metric('Ouvidorias operacionais',pt(newO),ov,movement(newO,oldO))+metric('Ouvidorias por mil chamados',newR==null?'—':newR.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' / mil',rv,'');
+ for(const [id,active] of [['timelineMonthBtn',!accum],['timelineAccumBtn',accum]]){const el=document.getElementById(id);el.classList.toggle('primary',active);el.setAttribute('aria-pressed',String(active));}
+ document.getElementById('timelineMonthBtn').textContent=m.mes;
+ document.getElementById('timelineAccumBtn').textContent='Jan a '+short;
+ document.getElementById('timelineDetailBtn').textContent=accum?'Detalhar acumulado':'Detalhar '+month;
+}
+function openHeroDetail(){if(heroAccum)openAccum();else openMonth(lastMonth.mes);}
+setHeroPeriod(false);
 
 const emph=new Set(['Março','Agosto','Novembro']);
 document.getElementById('timeline').innerHTML=D.monthly.map(x=>`

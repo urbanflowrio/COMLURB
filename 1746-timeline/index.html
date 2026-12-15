@@ -188,6 +188,17 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
 .timeline-page .rate-reading .rate-explanation{border:0;border-left:1px solid #294866;margin:0;padding:0 0 0 clamp(20px,2vw,32px);font-size:14px;font-weight:400;line-height:1.75;letter-spacing:normal;color:#b2c4d7;max-width:none;text-wrap:pretty}
 .timeline-page .rate-reading .rate-explanation strong{font-size:14px;font-weight:650;color:#c8d8eb;margin-bottom:8px}
 @media(max-width:850px){.timeline-page .rate-reading-grid{grid-template-columns:1fr;gap:20px}.timeline-page .rate-reading .rate-explanation{border-left:0;border-top:1px solid #294866;padding:16px 0 0}.timeline-page .rate-reading-main>p:first-child{font-size:22px}}
+.timeline-page .timelinePeriodRow{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:28px}
+.timeline-page .timelinePeriodRow .timelinePeriodReference{margin:0}
+.timeline-page .timelinePeriodChoices{display:flex;gap:10px;flex-wrap:wrap}
+.timeline-page .timelinePeriodRow + .metrics{margin-top:12px}
+.timeline-page .actions{margin-top:16px}
+.timeline-page #timelineDetailBtn{margin-left:0}
+.timeline-page .section{margin-top:48px}
+.timeline-page .timelineEventsHeading{margin-top:32px;padding-top:24px;border-top:1px solid #294866}
+.timeline-page .turns{margin-top:16px;padding-top:0;border-top:0}
+.timeline-page .rate-reading,.timeline-page .timeline-next{margin-top:48px}
+@media(max-width:760px){.timeline-page .timelinePeriodRow{align-items:flex-start;flex-direction:column;gap:12px}.timeline-page .section,.timeline-page .rate-reading,.timeline-page .timeline-next{margin-top:36px}}
 </style>
 </head>
 <body>
@@ -200,11 +211,15 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
       
   <p class="lead" id="timelineHeroLead">Em novembro de 2026, os chamados cresceram 35,6% e as ouvidorias operacionais, 3,8% em relação a novembro de 2025.</p>
 
-  <div class="timelinePeriodReference" id="timelinePeriodReference">Novembro de 2026 comparado a novembro de 2025</div>
+  <div class="timelinePeriodRow">
+    <div class="timelinePeriodReference" id="timelinePeriodReference">Novembro de 2026 comparado a novembro de 2025</div>
+    <div class="timelinePeriodChoices" role="group" aria-label="Período de análise">
+      <button class="btn primary" id="timelineMonthBtn" aria-pressed="true" onclick="setHeroPeriod(false)">Novembro</button>
+      <button class="btn" id="timelineAccumBtn" aria-pressed="false" onclick="setHeroPeriod(true)">Jan a Nov</button>
+    </div>
+  </div>
   <div class="metrics" id="topMetrics"></div>
   <div class="actions">
-    <button class="btn primary" id="timelineMonthBtn" aria-pressed="true" onclick="setHeroPeriod(false)">Novembro</button>
-    <button class="btn" id="timelineAccumBtn" aria-pressed="false" onclick="setHeroPeriod(true)">Jan a Nov</button>
     <button class="btn" id="timelineDetailBtn" onclick="openHeroDetail()">Detalhar novembro</button>
   </div>
 
@@ -212,6 +227,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
     <div class="sectionTitle">Evolução mensal · clique no mês para detalhar</div>
     <div class="timeline" id="timeline"></div>
 
+    <div class="timelineEventsHeading sectionTitle">Principais acontecimentos do ano</div>
     <div class="turns" data-insights-through="2026-11">
       <div class="turn">
         <div class="n">Jan–Fev</div>
@@ -240,8 +256,8 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
       </div>
       <div class="turn">
         <div class="n">Nov</div>
-        <h3>Retomada dos chamados com a menor taxa até novembro</h3>
-        <p>Os chamados cresceram 27,8% frente a outubro, e a taxa caiu para 89,46 ouvidorias por mil chamados.</p>
+        <h3>Nova retomada da demanda</h3>
+        <p>Os chamados cresceram 27,8% frente a outubro.</p>
       </div>
     </div>
   </section>

@@ -322,7 +322,7 @@
   }
 
   function formatPercentual(valor) {
-    return valor.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+    return valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
   }
 
   function formatValor(v, unidade) {
@@ -357,7 +357,7 @@
     const abs = Math.abs(v);
     const num = abs.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
     const u = unidadeVisual(unidade);
-    if (u === '%') return abs.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' p.p.';
+    if (u === '%') return abs.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' p.p.';
     if (u === 't') return num + (abs === 1 ? ' tonelada' : ' toneladas');
     if (!u) return num + (abs === 1 ? ' unidade' : ' unidades');
     return num + ' ' + u;
@@ -553,9 +553,9 @@
     const menorMelhor = clean(k.sentido) === '↓';
 
     if (menorMelhor) {
-      if (meta === 0 && atual === 0) return { valor: 100, texto: '100,0% de atingimento' };
-      if (meta === 0 && atual > 0) return { valor: 0, texto: '0,0% de atingimento' };
-      if (atual === 0 && meta > 0) return { valor: null, texto: 'Acima de 100,0% de atingimento', superado: true };
+      if (meta === 0 && atual === 0) return { valor: 100, texto: '100% de atingimento' };
+      if (meta === 0 && atual > 0) return { valor: 0, texto: '0% de atingimento' };
+      if (atual === 0 && meta > 0) return { valor: null, texto: 'Acima de 100% de atingimento', superado: true };
       const valor = (meta / atual) * 100;
       return { valor, texto: `${formatPercentual(valor)} de atingimento` };
     }

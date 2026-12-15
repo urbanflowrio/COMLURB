@@ -2594,19 +2594,19 @@ function renderInsights(x){
       const combined=drivers.reduce((n,d)=>n+d.dif,0);
       cards.push(card('Principais contribuições',drivers.map(d=>d.nome).join(' e '),`<strong class="${color(combined)}">${signed(combined)} registros</strong> frente a ${previousPeriodShort()}, ou <strong>${pct(shareOfMovement(combined,x.dif))}</strong> dos ${fmt(Math.abs(x.dif))} registros a ${x.dif<0?'menos':'mais'} no total.`));
       const opposite=ordered.find(d=>Math.sign(d.dif)===-Math.sign(x.dif));
-      if(opposite)cards.push(card(opposite.dif<0?'Maior redução':'Maior aumento',opposite.nome,changeText(opposite)));
+      if(opposite)cards.push(card(opposite.dif<0?'Principal redução':'Principal aumento',opposite.nome,changeText(opposite)));
     }else if(x.dif===0){
       cards.push(card('Resultado do período','Volume total estável','O total não mudou em relação ao mesmo período de 2025.'));
-      if(movement)cards.push(card('Maior diferença no número de registros',movement.nome,changeText(movement)));
+      if(movement)cards.push(card('Principal movimento',movement.nome,changeText(movement)));
     }
     el.innerHTML=cards.join('');return;
   }
-  if(vol)cards.push(card(period==='acumulado'?`Mais registros de janeiro a ${MES.nome} de 2026`:`Mais registros em ${MES.nome} de 2026`,label(vol),`<strong class="readingUp">${fmt(vol.v2026)} registros</strong>.${vol.part!=null?' Equivale a <strong class="readingUp">'+pct(vol.part)+'</strong> do total '+(filterSubtype?'desse subtipo':'desse tipo')+'.':''}`));
+  if(vol)cards.push(card('Maior demanda',label(vol),`<strong class="readingUp">${fmt(vol.v2026)} registros</strong>.${vol.part!=null?' Equivale a <strong class="readingUp">'+pct(vol.part)+'</strong> do total '+(filterSubtype?'desse subtipo':'desse tipo')+'.':''}`));
   else if(x.total2026===0)cards.push(card('Volume atual','Nenhum registro no período','Não houve registros no período selecionado de 2026.'));
   if(level()==='tipo'&&vol&&vol.part>=.9){
     if(x.dif!==0)cards.push(card(x.dif<0?'Redução do tipo':'Aumento do tipo',filterType,changeText({v2025:x.total2025,v2026:x.total2026,dif:x.dif,var:x.var})));
-    if(territory)cards.push(card(x.dif<0?'Maior redução territorial':'Maior aumento territorial',prettyPlace(territory.nome),changeText(territory)));
-    if(x.dif===0&&movement)cards.push(card('Maior diferença no número de registros',label(movement),changeText(movement)));
+    if(territory)cards.push(card(x.dif<0?'Principal movimento territorial':'Principal movimento territorial',prettyPlace(territory.nome),changeText(territory)));
+    if(x.dif===0&&movement)cards.push(card('Principal movimento',label(movement),changeText(movement)));
     el.innerHTML=cards.join('');return;
   }
   if(!movement){
@@ -2614,9 +2614,9 @@ function renderInsights(x){
     el.innerHTML=cards.join('');return;
   }
   const same=rateTop&&rateTop.nome===movement.nome;
-  const moveTag=movement.dif>0?'Maior aumento em quantidade':'Maior redução em quantidade';
-  const rateTag=rateTop?(rateTop.dif>0?'Maior aumento percentual':'Maior redução percentual'):'';
-  cards.push(card(same?(movement.dif>0?'Maior aumento em quantidade e percentual':'Maior redução em quantidade e percentual'):moveTag,label(movement),changeText(movement)+(same?rateNote:'')));
+  const moveTag=movement.dif>0?'Principal aumento':'Principal redução';
+  const rateTag=rateTop?(rateTop.dif>0?'Maior crescimento percentual':'Maior redução percentual'):'';
+  cards.push(card(same?(movement.dif>0?'Destaque de crescimento':'Destaque de redução'):moveTag,label(movement),changeText(movement)+(same?rateNote:'')));
   if(rateTop&&!same)cards.push(card(rateTag,label(rateTop),changeText(rateTop)+rateNote));
   else{
     const distinct=ordered.filter(d=>d.nome!==movement.nome&&d.nome!==vol?.nome);

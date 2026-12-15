@@ -1143,21 +1143,12 @@ h2 {
   .execTable td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
   .execOverview .kpiExecutive.execCurrent{background:#132943}
   .execCurrent .kValue{font-weight:800}
-  .execTable .selectedService{background:#142940}
-  .execTable .selectedService td:first-child{box-shadow:inset 2px 0 #eab08a}
   .serviceChevron{display:inline-block;width:19px;color:#eab08a}
-  .execTable .serviceExpansion>td{padding:0;border:0;white-space:normal;text-align:left;font-weight:400}
-  .serviceExpansionBody{padding:12px 16px;border-left:2px solid #eab08a;background:#0d1e32;border-bottom:1px solid #253e57}
-  .serviceExpansionBody p{margin:0;color:#bfd2e5;line-height:1.5}
-  .serviceExpansionBody strong{color:#edf4fc}
-  .serviceExpansionHeading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
-  .execTable .serviceMore{color:#aad2f5;font-weight:650}
   #execAreaDetails{margin-top:12px;padding-top:9px;border-top:1px solid #29425c}
   #execAreaDetails summary{width:max-content;max-width:100%;color:#b9d4eb;font-weight:700;cursor:pointer;padding:8px 0}
   #execAreaDetails section{overflow-x:auto}
   .execPath button{background:none;border:0;padding:0;color:#b5d8f7;font:inherit;text-decoration:underline;cursor:pointer}
   .execPath button:focus-visible,#execAreaDetails summary:focus-visible{outline:2px solid #8cc8f9}
-  @media(max-width:670px){.execTable .serviceExpansionBody{max-width:calc(100vw - 55px);position:sticky;left:0}.serviceExpansionBody p{font-size:13px}}
   .execRate{display:inline-block;min-width:64px;padding:4px 6px;border-radius:5px;background:#132a40}
 
   .execGrid.typeSelected #execMonthly{grid-column:1/-1}
@@ -2140,7 +2131,6 @@ HUB.loading = {
 const GEO = window.CHAMADOS_DATA.geojson;
 const CUBE = window.CHAMADOS_CUBE;
 let filterType = null;
-let openExecService = null;
 let filterSubtype = null;
 let mapMetric = 'v2026';
 let charts = {};
@@ -2245,7 +2235,9 @@ function renderLead(x){
     back.onclick=()=>{
       const service=filterType;
       clearFilter();
-      openServiceFromSummary(service);
+      document.getElementById('execDetails').open=true;
+      const rowButton=[...document.querySelectorAll('#execTableRows button')].find(button=>button.dataset.service===service);
+      rowButton?.focus();
     };
     breadcrumbs.append(back,` › ${contextLabel()}`);
   }else{
@@ -2332,7 +2324,7 @@ function renderExecGrid(x){
   }else if(filterType){
     renderExecRows(types,'Diferença por subtipo',x.children,name=>setFilter(filterType,name));
   }else{
-    renderExecRows(types,'Diferença por serviço',x.children,name=>openServiceFromSummary(name));
+    renderExecRows(types,'Diferença por serviço',x.children,name=>openServiceAnalysis(name));
   }
   if(filterType)renderExecRows(areas,'Diferença por Área de Planejamento',x.ap);
 }
@@ -2417,16 +2409,9 @@ function componentsFor(x){
   if(x.children?.length) return [...x.children].filter(d=>d.v2025||d.v2026);
   return [...x.bairros].filter(d=>d.v2025||d.v2026).sort((a,b)=>b.v2026-a.v2026).slice(0,8);
 }
-function openServiceFromSummary(name){
-  openExecService=name;
-  const details=document.getElementById('execDetails');
-  details.open=true;
-  renderExecTable(getSummary());
-  const trigger=document.querySelector('.selectedService button');
-  if(trigger){
-    trigger.focus({preventScroll:true});
-    trigger.scrollIntoView({block:'center',inline:'nearest'});
-  }
+function openServiceAnalysis(name){
+  setFilter(name);
+  document.getElementById('execTitle').focus();
 }
 
 function appendServiceBreakdown(container,title,rows){
@@ -2445,38 +2430,6 @@ function appendServiceBreakdown(container,title,rows){
   container.append(section);
 }
 
-function appendServiceExpansion(body,item,trigger){
-  const service=CUBE.periods[period].byTipo[item.nome];
-  if(!service)return;
-  const row=body.insertRow(), cell=row.insertCell(), panel=document.createElement('div');
-  row.className='serviceExpansion';
-  row.id='execServiceExpansion';
-  cell.colSpan=5;
-  panel.className='serviceExpansionBody';
-  const head=document.createElement('div'), explanation=document.createElement('p');
-  head.className='serviceExpansionHeading';
-  const driver=mainDrivers(service)[0];
-  if(driver){
-    const label=document.createElement('strong');
-    label.textContent=driver.nome;
-    explanation.append(label,` teve o maior ${driver.dif<0?'recuo':'aumento'} em ${item.nome}, com ${fmt(Math.abs(driver.dif))} chamados a ${driver.dif<0?'menos':'mais'} frente a ${previousPeriodShort()}.`);
-  }else{
-    explanation.textContent=`${item.nome} · ${previousPeriodShort()} × ${currentPeriodShort()}.`;
-  }
-  const more=document.createElement('button');
-  more.type='button';
-  more.className='serviceMore';
-  more.textContent='Ver análise de '+item.nome;
-  more.onclick=()=>{
-    setFilter(item.nome);
-    document.getElementById('execTitle').focus();
-  };
-  trigger.setAttribute('aria-controls',row.id);
-  head.append(explanation,more);
-  panel.append(head);
-  cell.append(panel);
-}
-
 function renderExecTable(x){
   const areaDetails=document.getElementById('execAreaDetails');
   const areaRows=document.getElementById('execAreaRows');
@@ -2493,7 +2446,6 @@ function renderExecTable(x){
   const rows=filterSubtype?x.bairros:x.children;
   [...rows].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).forEach(item=>{
     const row=body.insertRow(), name=row.insertCell();
-    const selected=!filterType&&openExecService===item.nome;
     let trigger;
     if(filterSubtype){
       name.textContent=item.nome;
@@ -2504,22 +2456,16 @@ function renderExecTable(x){
         const chevron=document.createElement('span');
         chevron.className='serviceChevron';
         chevron.setAttribute('aria-hidden','true');
-        chevron.textContent=selected?'⌄':'›';
-        trigger.setAttribute('aria-expanded',String(selected));
+        chevron.textContent='›';
+        trigger.dataset.service=item.nome;
         trigger.append(chevron,item.nome);
-        trigger.onclick=()=>{
-          openExecService=selected?null:item.nome;
-          const index=Array.from(body.querySelectorAll('button[aria-expanded]')).indexOf(trigger);
-          renderExecTable(getSummary());
-          body.querySelectorAll('button[aria-expanded]')[index]?.focus({preventScroll:true});
-        };
+        trigger.onclick=()=>openServiceAnalysis(item.nome);
       }else{
         trigger.textContent=item.nome;
         trigger.onclick=()=>setFilter(filterType,item.nome);
       }
       name.append(trigger);
     }
-    row.classList.toggle('selectedService',selected);
     row.insertCell().textContent=fmt(item.v2025);
     row.insertCell().textContent=fmt(item.v2026);
     row.insertCell().textContent=signed(item.dif);
@@ -2527,7 +2473,6 @@ function renderExecTable(x){
     flag.className=`execRate ${item.var<0?'negative':item.var>0?'positive':''}`;
     flag.textContent=pctSigned(item.var);
     variation.append(flag);
-    if(selected)appendServiceExpansion(body,item,trigger);
   });
 }
 

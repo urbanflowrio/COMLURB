@@ -1122,7 +1122,7 @@ h2 {
   #execStrip{display:block;background:none;border:0;box-shadow:none;padding:0;margin:0 0 14px}
   .execPath{color:#9bc5e8;font-size:12px;font-weight:700}
   .execTitle{font-size:clamp(24px,3vw,32px);letter-spacing:-.035em;margin:7px 0 4px}
-  .execStory{font-size:16px;line-height:1.5;color:#dcecff;margin:12px 0 0}
+  .execStory{font-size:clamp(18px,2.1vw,22px);line-height:1.42;color:#dcecff;margin:9px 0 0;max-width:48ch}.execStory strong{color:#f1f7fd;font-weight:750}
   .execOverview #kpis{grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #2a4661;border-radius:12px;background:#0d2035;gap:0;margin:0 0 16px}
   .execOverview .kpiExecutive{background:none;border:0;border-right:1px solid #2a4661;border-radius:0;padding:12px 16px}
   .execOverview .kpiExecutive:last-child{border:0}
@@ -2243,7 +2243,9 @@ function renderLead(x){
   }else{
     breadcrumbs.textContent='Visão Executiva · Todos os serviços';
   }
-  lead.querySelector('h2').textContent=filterType?`Chamados · ${contextLabel()}`:'Chamados 1746';
+  const title=lead.querySelector('h2');
+  title.hidden=!filterType;
+  title.textContent=filterSubtype||filterType||'';
   document.getElementById('periodComparison').textContent=period==='acumulado'
     ? `Janeiro a ${MES.nome} de 2026 comparado ao mesmo período de 2025`
     : `${MES.Nome} de 2026 comparado a ${MES.nome} de 2025`;
@@ -2252,15 +2254,14 @@ function renderLead(x){
   const movement=x.dif<0?'redução':'aumento';
   const direction=x.dif<0?-1:1;
   const inDirection=rows=>rows.filter(row=>Math.sign(row.dif)===direction).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif));
-  const [first,second]=inDirection(x.ap||[]);
   const [neighborhood]=inDirection(x.bairros||[]);
   let headline='',detail='';
   if(!filterType&&driver&&x.dif){
-    headline=`${driver.nome} respondeu por ${pct(shareOfMovement(driver.dif,x.dif))} da variação líquida dos chamados.`;
-    detail=` Foram ${fmt(Math.abs(driver.dif))} chamados a ${direction>0?'mais':'menos'} nesse serviço, diante de um ${movement} de ${fmt(Math.abs(x.dif))} na cidade.`;
+    headline=`${driver.nome} respondeu por ${pct(shareOfMovement(driver.dif,x.dif))} d${direction>0?'o aumento':'a redução'} líquid${direction>0?'o':'a'}`;
+    detail=period==='acumulado'?` dos chamados no acumulado até ${MES.nome}.`:` dos chamados em ${MES.nome}.`;
   }else if(filterType&&!filterSubtype&&driver){
-    headline=`${driver.nome} registrou ${fmt(Math.abs(driver.dif))} chamados a ${direction>0?'mais':'menos'}.`;
-    if(first&&second&&x.dif)detail=` ${first.nome} e ${second.nome} somaram ${fmt(Math.abs(first.dif+second.dif))} chamados a ${direction>0?'mais':'menos'} no recorte.`;
+    headline=driver.nome;
+    detail=` teve ${fmt(Math.abs(driver.dif))} chamados a ${direction>0?'mais':'menos'} ${period==='acumulado'?`que de janeiro a ${MES.nome} de 2025`:`que em ${MES.nome} de 2025`}.`;
   }else if(neighborhood&&x.dif){
     headline=`${prettyPlace(neighborhood.nome)} teve o maior ${movement} no recorte.`;
     detail=` Foram ${fmt(Math.abs(neighborhood.dif))} chamados a ${direction>0?'mais':'menos'} em relação a ${previousPeriodShort()}.`;

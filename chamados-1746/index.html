@@ -1122,7 +1122,7 @@ h2 {
   #execStrip{display:block;background:none;border:0;box-shadow:none;padding:0;margin:0 0 14px}
   .execPath{color:#9bc5e8;font-size:12px;font-weight:700}
   .execTitle{font-size:clamp(24px,3vw,32px);letter-spacing:-.035em;margin:7px 0 4px}
-  .execStory{font-size:clamp(18px,2.1vw,22px);line-height:1.42;color:#dcecff;margin:9px 0 0;max-width:48ch}.execStory strong{color:#f1f7fd;font-weight:750}
+  .execStory{font-size:clamp(18px,2.1vw,22px);line-height:1.42;color:#dcecff;margin:9px 0 0;max-width:none}.execStory strong{color:#f1f7fd;font-weight:750}
   .execOverview #kpis{grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #2a4661;border-radius:12px;background:#0d2035;gap:0;margin:0 0 16px}
   .execOverview .kpiExecutive{background:none;border:0;border-right:1px solid #2a4661;border-radius:0;padding:12px 16px}
   .execOverview .kpiExecutive:last-child{border:0}
@@ -2264,7 +2264,7 @@ function renderLead(x){
     detail=` teve ${fmt(Math.abs(driver.dif))} chamados a ${direction>0?'mais':'menos'} ${period==='acumulado'?`que de janeiro a ${MES.nome} de 2025`:`que em ${MES.nome} de 2025`}.`;
   }else if(neighborhood&&x.dif){
     headline=`${prettyPlace(neighborhood.nome)} teve o maior ${movement} no recorte.`;
-    detail=` Foram ${fmt(Math.abs(neighborhood.dif))} chamados a ${direction>0?'mais':'menos'} em relação a ${previousPeriodShort()}.`;
+    detail=` Passou de ${fmt(neighborhood.v2025)} em ${previousPeriodShort()} para ${fmt(neighborhood.v2026)} em ${currentPeriodShort()} (${signed(neighborhood.dif)} chamados).`;
   }else{
     headline=x.dif?`O recorte registrou ${fmt(Math.abs(x.dif))} chamados a ${direction>0?'mais':'menos'}.`:'O volume de chamados ficou igual ao do período de referência.';
   }
@@ -2488,7 +2488,6 @@ function renderInsights(x){
   const rateTop=positives.length?[...positives].sort((a,b)=>b.var-a.var)[0]:(negatives.length?[...negatives].sort((a,b)=>a.var-b.var)[0]:null);
   const label=x.children?.length?(level()==='all'?'tipo':'subtipo'):'bairro';
   const moveTag=movement.dif>=0?'Maior aumento em quantidade':'Maior redução em quantidade';
-  const moveText=movement.dif>=0?`${signed(movement.dif)} chamados a mais`:`${fmt(Math.abs(movement.dif))} chamados a menos`;
   const rateTag=rateTop?(rateTop.var>=0?'Maior variação percentual positiva':'Maior variação percentual negativa'):'Variação percentual';
   const rateText=rateTop?`${pctSigned(rateTop.var)}`:'Sem categoria elegível para destaque.';
   if(!filterType){
@@ -2509,7 +2508,7 @@ function renderInsights(x){
     document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Resultado do tipo</div><b>${filterType}</b><p>O volume passou de <strong>${fmt(x.total2025)}</strong> em ${previousPeriodShort()} para <strong>${fmt(x.total2026)}</strong> chamados em ${currentPeriodShort()}, ${movementLabel} de <strong>${fmt(Math.abs(x.dif))}</strong> (${pctSigned(x.var)}).</p></div><div class="insightCard"><div class="tag">Concentração interna</div><b>${vol.nome}</b><p>O subtipo concentra <strong>${pct(vol.part)}</strong> dos chamados de ${prettyTypeLabel(filterType)} ${currentPeriodText()}. Os demais subtipos têm participação residual.</p></div><div class="insightCard"><div class="tag">Principal destaque territorial</div><b>${topTerritory?.nome||'Não informado'}</b><p>${topTerritory?`Registrou a maior contribuição territorial para a variação, com <strong>${signed(topTerritory.dif)}</strong> chamados frente a ${previousPeriodShort()}.`:'Não há território elegível para destaque neste filtro.'}</p></div>`;
     return;
   }
-  document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Maior volume • ${label}</div><b>${vol.nome}</b><p><strong>${fmt(vol.v2026)}</strong> chamados ${currentPeriodText()}.${vol.part!=null?` Representa <strong>${pct(vol.part)}</strong> do volume filtrado.`:''}</p></div><div class="insightCard"><div class="tag">${moveTag} • ${label}</div><b>${movement.nome}</b><p><strong>${moveText}</strong> na comparação entre ${previousPeriodShort()} e ${currentPeriodShort()}. Variação: <strong>${pctSigned(movement.var)}</strong>.</p></div><div class="insightCard"><div class="tag">${rateTag} • ${label}</div><b>${rateTop?.nome||'Não informado'}</b><p><strong>${rateText}</strong> na comparação entre ${previousPeriodShort()} e ${currentPeriodShort()}. Categorias de menor volume aparecem no comparativo completo abaixo.</p></div>`;
+  document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Maior volume • ${label}</div><b>${vol.nome}</b><p><strong>${fmt(vol.v2026)}</strong> chamados ${currentPeriodText()}.${vol.part!=null?` Representa <strong>${pct(vol.part)}</strong> do volume filtrado.`:''}</p></div><div class="insightCard"><div class="tag">${moveTag} • ${label}</div><b>${movement.nome}</b><p>De ${fmt(movement.v2025)} em ${previousPeriodShort()} para ${fmt(movement.v2026)} em ${currentPeriodShort()}. Diferença: <strong>${signed(movement.dif)} chamados</strong> ( <strong>${pctSigned(movement.var)}</strong>).</p></div><div class="insightCard"><div class="tag">${rateTag} • ${label}</div><b>${rateTop?.nome||'Não informado'}</b><p><strong>${rateText}</strong> na comparação entre ${previousPeriodShort()} e ${currentPeriodShort()}. Categorias de menor volume aparecem no comparativo completo abaixo.</p></div>`;
 }
 function renderBairroRankings(x){const bairros=[...x.bairros].filter(b=>b.v2026>0);const topVol=bairros.slice().sort((a,b)=>b.v2026-a.v2026).slice(0,5);const topGrowth=bairros.slice().sort((a,b)=>b.dif-a.dif).slice(0,5);document.getElementById('rankVolume').innerHTML=buildRank(topVol,'v2026',topVol[0]?.v2026||1);document.getElementById('rankGrowth').innerHTML=buildRank(topGrowth,'dif',topGrowth[0]?.dif||1);}
 function buildRank(arr,metric,maxValue){return arr.map((d,i)=>{const main=metric==='v2026'?fmt(d.v2026):signed(d.dif);const width=Math.max(6,(Math.abs(metric==='v2026'?d.v2026:d.dif)/Math.abs(maxValue||1))*100);return `<div class="rankItem"><div class="rankPos">${i+1}</div><div class="rankName" title="${d.nome}">${d.nome}</div><div class="rankValue">${main}</div><div class="rankDelta ${cssClass(d.dif)}">${pctSigned(d.var)}</div><div class="rankBar"><i style="width:${width}%"></i></div></div>`}).join('');}

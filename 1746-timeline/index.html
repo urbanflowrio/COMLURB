@@ -322,7 +322,7 @@ function setHeroPeriod(accum){
  const movement=(n,p)=>n===p?'sem alteração':`${pt(Math.abs(n-p))} a ${n>p?'mais':'menos'}`;
  document.getElementById('timelineHeroLead').textContent=`${accum?'De janeiro a '+month:'Em '+month} de 2026, foram registrados ${movement(newC,oldC)} em chamados e ${movement(newO,oldO)} em ouvidorias operacionais, em relação ao mesmo período de 2025.`;
  const metric=(name,value,variation,detail)=>`<div class="metric"><span class="metric-label">${name}</span><b>${value}</b><span><strong class="metric-change ${variation<0?'negative':variation>0?'positive':''}">${signedPct(variation)}</strong> vs ${periodLabel}${detail?' · '+detail:''}</span></div>`;
- document.getElementById('topMetrics').innerHTML=metric('Chamados',pt(newC),cv,movement(newC,oldC))+metric('Ouvidorias operacionais',pt(newO),ov,movement(newO,oldO))+metric('Ouvidorias por mil chamados',newR==null?'—':newR.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' / mil',rv,'');
+ document.getElementById('topMetrics').innerHTML=metric('Chamados',pt(newC),cv,movement(newC,oldC))+metric('Ouvidorias operacionais',pt(newO),ov,movement(newO,oldO))+metric('Ouvidorias por mil chamados',newR==null?'—':newR.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' / mil',rv,'');
  for(const [id,active] of [['timelineMonthBtn',!accum],['timelineAccumBtn',accum]]){const el=document.getElementById(id);el.classList.toggle('primary',active);el.setAttribute('aria-pressed',String(active));}
  document.getElementById('timelineMonthBtn').textContent=m.mes;
  document.getElementById('timelineAccumBtn').textContent='Jan a '+short;

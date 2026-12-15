@@ -227,7 +227,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
     <div class="rate-reading-label">EVOLUÇÃO DA TAXA DE OUVIDORIAS</div>
     <div class="rate-reading-grid">
       <div class="rate-reading-main">
-        <p>Em novembro de 2026, foram registradas <strong>89,46</strong> ouvidorias operacionais a cada mil chamados, frente a 116,88 no mesmo mês de 2025.</p>
+        <p>Em novembro de 2026, foram registradas <strong>89,5</strong> ouvidorias operacionais a cada mil chamados, frente a 116,9 no mesmo mês de 2025.</p>
         <p class="statement-context">Essa foi a menor taxa registrada em 2026, consolidando cinco meses consecutivos de redução, de julho a novembro.</p>
       </div>
       <p class="timeline-methodology rate-explanation"><strong>Como interpretar esse indicador</strong><br>
@@ -255,7 +255,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
       <div class="turn">
         <div class="n">Abr–Jun</div>
         <h3>Menor demanda e maior incidência relativa</h3>
-        <p>Junho teve o menor volume de chamados do período e a maior taxa, de 128,31 ouvidorias por mil chamados.</p>
+        <p>Junho teve o menor volume de chamados do período e a maior taxa, de 128,3 ouvidorias por mil chamados.</p>
       </div>
       <div class="turn hot">
         <div class="n">Jul–Ago</div>
@@ -265,7 +265,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
       <div class="turn">
         <div class="n">Set–Out</div>
         <h3>Continuidade da redução da incidência</h3>
-        <p>A taxa voltou a cair em setembro e outubro, chegando a 93,99 ouvidorias por mil chamados.</p>
+        <p>A taxa voltou a cair em setembro e outubro, chegando a 94,0 ouvidorias por mil chamados.</p>
       </div>
       <div class="turn">
         <div class="n">Nov</div>
@@ -331,9 +331,9 @@ HUB.footer.render("hubFooter");
 const D=window.TIMELINE1746_DATA;
 const C=window.TIMELINE1746_CASCADE;
 const pt=n=>Number(n||0).toLocaleString('pt-BR');
-const pct=x=>x==null?'—':((x*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%');
+const pct=x=>x==null?'—':((x*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%');
 const rate=(o,c)=>(o!=null&&c>0)?o/c*1000:null;
-const rateFmt=x=>x==null?'—':Math.round(x).toLocaleString('pt-BR')+' / mil';
+const rateFmt=x=>x==null?'—':x.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' / mil';
 const shortMonth=m=>m.slice(0,3);
 
 const cTot=D.monthly.reduce((a,x)=>a+x.c2026,0), oTot=D.monthly.reduce((a,x)=>a+x.o2026,0);

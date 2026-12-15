@@ -31,9 +31,9 @@ test('Linha do Tempo 1746: insights da competência, grade e cascata', async ({ 
   for (const [index, values] of [
     [0, [pt(variation(fev.c2026, jan.c2026), 1) + '%']],
     [1, [pt(mar.c2026), pt(mar.o2026)]],
-    [2, [pt(rate(jun), 2)]],
+    [2, [pt(rate(jun), 1)]],
     [3, [pt(variation(ago.c2026, jun.c2026), 1) + '%']],
-    [4, [pt(rate(out), 2)]],
+    [4, [pt(rate(out), 1)]],
     [5, [pt(variation(nov.c2026, out.c2026), 1) + '%']],
   ]) {
     for (const value of values) await expect(insights.locator('.turn').nth(index)).toContainText(value);
@@ -42,8 +42,8 @@ test('Linha do Tempo 1746: insights da competência, grade e cascata', async ({ 
   await expect(page.locator('.timelinePeriodRow #timelineMonthBtn')).toBeVisible();
   await expect(page.locator('.timelinePeriodRow #timelineAccumBtn')).toBeVisible();
   const statement = page.locator('.statement');
-  await expect(statement).toContainText(pt(rate(nov), 2) + ' ouvidorias operacionais a cada mil chamados');
-  await expect(statement).toContainText('frente a ' + pt(1000 * nov.o2025 / nov.c2025, 2) + ' no mesmo mês de 2025');
+  await expect(statement).toContainText(pt(rate(nov), 1) + ' ouvidorias operacionais a cada mil chamados');
+  await expect(statement).toContainText('frente a ' + pt(1000 * nov.o2025 / nov.c2025, 1) + ' no mesmo mês de 2025');
   await expect(statement).toContainText('menor taxa registrada em 2026');
   await expect(statement).toContainText('cinco meses consecutivos de redução, de julho a novembro');
   const methodology = page.locator('p.timeline-methodology').filter({ hasText: 'Como interpretar esse indicador' });

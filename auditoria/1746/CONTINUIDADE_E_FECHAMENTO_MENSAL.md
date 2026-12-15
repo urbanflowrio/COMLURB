@@ -251,3 +251,7 @@ Na apresentação, somar os volumes dos dois rótulos por ano, competência, ár
 ## Apresentação executiva de Chamados · 15/12/2026
 
 Na visão geral, manter o gráfico mensal. Ao selecionar serviço ou subtipo, ocultar o gráfico e apresentar Histórico mensal inicialmente recolhido, com mês, volumes de 2025 e 2026 e variação percentual, utilizando a série acumulada do filtro ativo. Nas comparações por bairro e Área de Planejamento, usar duas barras comparativas de volume em escala comum, com diferença absoluta sinalizada; preservar as leituras prioritárias e a ordenação por magnitude da diferença. Não alterar fontes ou regras de cálculo por motivo visual. Alteração de referência: f4345992960feeb33e0532bdc784a52079b789c9. A conferência visual em produção deve abranger visão geral, serviço e subtipo, em desktop e celular.
+
+### Padronização complementar dos comparativos executivos
+
+Serviço, subtipo, bairro e Área de Planejamento usam o mesmo componente de duas barras horizontais de volume, em escala comum dentro de cada bloco, cores #a7bed4 (2025) e #90c4ed (2026), valores absolutos e diferença sinalizada. As legendas usam marcadores circulares preenchidos nas cores correspondentes e os rótulos dinâmicos do período; não usar nomes de cores como identificação. Não misturar barras de diferença laranja e trilhos com pontos nesses quatro blocos. Preservar filtros, navegação, fontes, histórico mensal e critérios de cálculo. Commit de implementação: 6e551a2e5a11f5bd1085fc7c444798604888090b. Conferência visual em produção pendente.

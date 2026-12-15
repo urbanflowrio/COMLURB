@@ -1429,8 +1429,8 @@ HUB.format = {
    * Formata percentual (ex: 45.3%)
    */
   pct(n, decimals = 1) {
-    if (!Number.isFinite(n)) return "0,0%";
-    return n.toFixed(decimals).replace(".", ",") + "%";
+    if (!Number.isFinite(n)) return "0%";
+    return n.toLocaleString("pt-BR",{maximumFractionDigits:Math.min(1,decimals)}) + "%";
   },
 
   /**
@@ -2217,8 +2217,8 @@ let map, polygonLayer, markerLayer;
 let selectedBairro = null;
 
 const fmt = n => new Intl.NumberFormat('pt-BR').format(Math.round(Number(n || 0)));
-const pct = n => (n == null || !isFinite(n) ? 'Não informado' : `${new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n*100)}%`);
-const pctSigned = n => (n == null || !isFinite(n) ? 'Não informado' : `${n>=0?'+':''}${new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n*100)}%`);
+const pct = n => (n == null || !isFinite(n) ? 'Não informado' : `${new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(n*100)}%`);
+const pctSigned = n => (n == null || !isFinite(n) ? 'Não informado' : `${n>=0?'+':''}${new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(n*100)}%`);
 const signed = n => `${n>=0?'+':''}${fmt(n)}`;
 const cssClass = n => n>=0?'up':'down';
 const norm = s => (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -2494,7 +2494,7 @@ const apValueLabels={
     lineMeta.data.forEach((pt,i)=>{
       const v=Number(lineData[i]);
       if(!Number.isFinite(v))return;
-      const label=`${v>=0?'+':''}${new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(v)}%`;
+      const label=`${v>=0?'+':''}${new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(v)}%`;
       const x=pt.x;
       let y=pt.y-12;
       y=Math.max(chart.chartArea.top+44,y); // empurra para baixo se encostar na área da legenda

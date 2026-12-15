@@ -1160,12 +1160,6 @@ h2 {
   .execPairTrack span:last-child{background:#90c4ed;border-color:#90c4ed}
   .execPairValues{display:grid;text-align:right;font-size:11px;white-space:nowrap;color:#bdcfe1}
   .execPairValues strong{font-size:13px;color:#eef5ff}
-  .execChartOpen,.execChartClose{font:inherit;font-size:12px;color:#d2e7fa;background:#10263c;border:1px solid #34516b;border-radius:7px;padding:6px 9px;cursor:pointer}
-  .execChartDialog{width:min(800px,calc(100% - 24px));max-height:calc(100% - 24px);background:#0c1c30;color:#eef5ff;border:1px solid #355875;border-radius:13px;padding:16px}
-  .execChartDialog::backdrop{background:#030b16bd}
-  .execChartDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-  .execChartDialog h2{font-size:17px;margin:0}
-  .execChartDialog .chartBox{height:clamp(205px,50vh,390px)}
   .execRow button{background:none;border:0;padding:0;color:#dcecff;text-align:left;cursor:pointer;font:inherit;font-weight:650}
   .execRow button:hover{text-decoration:underline}
   .execRow button:focus-visible,#execDetails summary:focus-visible{outline:2px solid #8cc8f9}
@@ -1230,10 +1224,6 @@ h2 {
               <p id="execMonthlyComparison"></p>
             </div>
             <div class="chartBox" id="execMonthlyBox"><canvas id="chartMensal" role="img" aria-label="Evolução mensal dos chamados em 2025 e 2026"></canvas></div>
-            <button type="button" class="execChartOpen" id="execChartOpen">Ver gráfico ampliado</button>
-            <dialog class="execChartDialog" id="execChartDialog" aria-labelledby="execChartDialogTitle">
-              <header><h2 id="execChartDialogTitle">Evolução mensal</h2><form method="dialog"><button class="execChartClose" aria-label="Fechar gráfico">×</button></form></header>
-            </dialog>
           </section>
         </div>
         <details id="execDetails">
@@ -2215,19 +2205,6 @@ function shareOfMovement(value,total){return total?Math.abs(value/total):0;}
 function init(){
   HUB.header.render('header',{systemLabel:'RELACIONAMENTO COM O CIDADÃO | 1746',title:'Chamados 1746',subtitle:'Volume de chamados, evolução mensal e distribuição por serviço'});
   HUB.footer.render('footer');
-  const chartDialog=document.getElementById('execChartDialog');
-  const chartBox=document.getElementById('execMonthlyBox');
-  const chartOpen=document.getElementById('execChartOpen');
-  chartOpen.onclick=()=>{
-    document.getElementById('execChartDialogTitle').textContent=document.getElementById('execMonthlyTitle').textContent;
-    chartDialog.append(chartBox);
-    chartDialog.showModal();
-    charts.monthly.resize();
-  };
-  chartDialog.addEventListener('close',()=>{
-    chartOpen.before(chartBox);
-    charts.monthly.resize();
-  });
   document.querySelectorAll('.periodBtn').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.periodBtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');period=btn.dataset.period;selectedBairro=null;render();});
   document.querySelectorAll('.metricPill').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.metricPill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');mapMetric=btn.dataset.mapmetric;drawMap();});
   document.getElementById('clearAnalyticFilter').onclick=()=>clearFilter();

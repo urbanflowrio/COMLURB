@@ -157,6 +157,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
 @media(max-width:760px){.timeline-related{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline-page .timeline-next{margin-top:28px}}
 @media(max-width:480px){.timeline-related{grid-template-columns:1fr}.timeline-related a{min-height:0;gap:7px}}
 .timeline-page .metric .metric-label{margin:0 0 8px;font-weight:650}.timeline-page .metric .metric-change{font-size:14px;font-weight:750}.timeline-page .metric .metric-change.positive{color:#ffad6f}.timeline-page .metric .metric-change.negative{color:#98c8d0}.timeline-page .actions{gap:12px;margin-top:24px}.timeline-page #timelineDetailBtn{margin-left:8px}@media(max-width:760px){.timeline-page #timelineDetailBtn{margin-left:0}}
+.timeline-page .timelinePeriodReference{margin:28px 0 0;color:#bfd2e6;font-size:14px;font-weight:600;line-height:1.5}.timeline-page .timelinePeriodReference + .metrics{margin-top:12px}
 </style>
 </head>
 <body>
@@ -169,6 +170,7 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
       
   <p class="lead" id="timelineHeroLead">Em novembro de 2026, os chamados cresceram 35,6% e as ouvidorias operacionais, 3,8% em relação a novembro de 2025.</p>
 
+  <div class="timelinePeriodReference" id="timelinePeriodReference">Novembro de 2026 comparado a novembro de 2025</div>
   <div class="metrics" id="topMetrics"></div>
   <div class="actions">
     <button class="btn primary" id="timelineMonthBtn" aria-pressed="true" onclick="setHeroPeriod(false)">Novembro</button>
@@ -307,6 +309,7 @@ function setHeroPeriod(accum){
  const periodLabel=accum?`jan–${short.toLowerCase()}/2025`:`${short.toLowerCase()}/2025`;
  const title=accum?`Jan–${short}/2026: evolução da demanda e das ouvidorias.`:`${m.mes} de 2026: ${cv>0?'mais chamados':cv<0?'menos chamados':'volume de chamados estável'}, com ${rv<0?'menor':rv>0?'maior':'igual'} incidência de ouvidorias.`;
  document.getElementById('timelineHeroTitle').textContent=title;
+ document.getElementById('timelinePeriodReference').textContent=accum?`Janeiro a ${month} de 2026 comparado ao mesmo período de 2025`:`${m.mes} de 2026 comparado a ${month} de 2025`;
  const movement=(n,p)=>n===p?'sem alteração':`${pt(Math.abs(n-p))} a ${n>p?'mais':'menos'}`;
  document.getElementById('timelineHeroLead').textContent=`${accum?'De janeiro a '+month:'Em '+month} de 2026, foram registrados ${movement(newC,oldC)} em chamados e ${movement(newO,oldO)} em ouvidorias operacionais, em relação ao mesmo período de 2025.`;
  const metric=(name,value,variation,detail)=>`<div class="metric"><span class="metric-label">${name}</span><b>${value}</b><span><strong class="metric-change ${variation<0?'negative':variation>0?'positive':''}">${signedPct(variation)}</strong> vs ${periodLabel}${detail?' · '+detail:''}</span></div>`;

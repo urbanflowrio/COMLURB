@@ -1378,7 +1378,7 @@ function renderDistributionChart(entries,field,singleColor){
           callbacks:{
             label:(ctx)=>{
               const total=values.reduce((a,b)=>a+b,0)||1;
-              const pct=(ctx.raw/total*100).toFixed(1).replace(".",",");
+              const pct=(ctx.raw/total*100).toLocaleString("pt-BR",{maximumFractionDigits:1});
               return `${ctx.label}: ${HUB.format.int(ctx.raw)} | ${pct}%`;
             }
           }

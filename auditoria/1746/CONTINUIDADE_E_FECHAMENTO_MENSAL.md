@@ -255,3 +255,7 @@ Na visão geral, manter o gráfico mensal. Ao selecionar serviço ou subtipo, oc
 ### Padronização complementar dos comparativos executivos
 
 Serviço, subtipo, bairro e Área de Planejamento usam o mesmo componente de duas barras horizontais de volume, em escala comum dentro de cada bloco, cores #a7bed4 (2025) e #90c4ed (2026), valores absolutos e diferença sinalizada. As legendas usam marcadores circulares preenchidos nas cores correspondentes e os rótulos dinâmicos do período; não usar nomes de cores como identificação. Não misturar barras de diferença laranja e trilhos com pontos nesses quatro blocos. Preservar filtros, navegação, fontes, histórico mensal e critérios de cálculo. Commit de implementação: 6e551a2e5a11f5bd1085fc7c444798604888090b. Conferência visual em produção pendente.
+
+### Refinamento visual — legendas e histórico expansível
+
+Esta decisão substitui os rótulos dinâmicos das legendas comparativas por marcadores circulares preenchidos identificados apenas pelos anos 2025 e 2026 (atualizar os anos na virada de exercício). O histórico mensal de serviço/subtipo permanece recolhido inicialmente, mas ao expandir exibe gráfico de linhas comparativo seguido da tabela. Reutilizar a configuração do gráfico mensal geral e a série acumulada do filtro. Aplicar o componente execRate às variações do histórico e da tabela de AP, seguindo o padrão existente: aumento em laranja #ffad6f, redução em azul esverdeado #98c8d0, zero ou indisponível neutro. Commit ace34cbfb2691e1f6d6bc18a80dc620135c52b20. Validação visual em produção pendente.

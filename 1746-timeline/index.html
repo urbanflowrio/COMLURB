@@ -179,6 +179,15 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
 .timeline-page .rate-explanation strong{display:block;font-size:16px;font-weight:700;color:#f0f5fb;margin-bottom:5px}
 .timeline-page .rate-explanation br{display:none}
 @media(max-width:760px){.timeline-page .statement p{font-size:20px}.timeline-page .statement p.statement-context{font-size:16px}.timeline-page .rate-explanation{font-size:15px}}
+.timeline-page .rate-reading{margin-top:48px;padding:24px 0 12px}
+.timeline-page .rate-reading-label{color:#90c4ed;font-size:12px;font-weight:700;letter-spacing:.07em;margin-bottom:20px}
+.timeline-page .rate-reading-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,3vw,54px);align-items:start}
+.timeline-page .rate-reading-main{min-width:0}
+.timeline-page .rate-reading-main>p:first-child{font-size:clamp(22px,1.6vw,30px);line-height:1.42;max-width:none;letter-spacing:-.018em;text-wrap:pretty}
+.timeline-page .rate-reading-main .statement-context{font-size:16px;line-height:1.65;margin-top:16px;max-width:none}
+.timeline-page .rate-reading .rate-explanation{border:0;border-left:1px solid #294866;margin:0;padding:0 0 0 clamp(20px,2vw,32px);font-size:14px;font-weight:400;line-height:1.75;letter-spacing:normal;color:#b2c4d7;max-width:none;text-wrap:pretty}
+.timeline-page .rate-reading .rate-explanation strong{font-size:14px;font-weight:650;color:#c8d8eb;margin-bottom:8px}
+@media(max-width:850px){.timeline-page .rate-reading-grid{grid-template-columns:1fr;gap:20px}.timeline-page .rate-reading .rate-explanation{border-left:0;border-top:1px solid #294866;padding:16px 0 0}.timeline-page .rate-reading-main>p:first-child{font-size:22px}}
 </style>
 </head>
 <body>
@@ -237,13 +246,18 @@ body{background:#06111f;color:#f7f9ff;font-family:"Segoe UI",Arial,sans-serif}
     </div>
   </section>
 
-  <div class="statement">
-    <p>Em novembro de 2026, foram registradas <strong>89,46 ouvidorias operacionais a cada mil chamados,</strong> frente a 116,88 no mesmo mês de 2025.</p>
-    <p class="statement-context">Essa foi a menor taxa registrada em 2026, consolidando cinco meses consecutivos de redução, de julho a novembro.</p>
+  <div class="statement rate-reading">
+    <div class="rate-reading-label">EVOLUÇÃO DA TAXA DE OUVIDORIAS</div>
+    <div class="rate-reading-grid">
+      <div class="rate-reading-main">
+        <p>Em novembro de 2026, foram registradas <strong>89,46</strong> ouvidorias operacionais a cada mil chamados, frente a 116,88 no mesmo mês de 2025.</p>
+        <p class="statement-context">Essa foi a menor taxa registrada em 2026, consolidando cinco meses consecutivos de redução, de julho a novembro.</p>
+      </div>
+      <p class="timeline-methodology rate-explanation"><strong>Como interpretar esse indicador</strong><br>
+        A taxa é calculada dividindo o total de ouvidorias operacionais pelo total de chamados do mesmo período e multiplicando por mil. Sua redução indica que as ouvidorias passaram a representar uma proporção menor do volume de chamados.
+      </p>
+    </div>
   </div>
-  <p class="timeline-methodology rate-explanation"><strong>Como interpretar esse indicador</strong><br>
-    A taxa relaciona o número de ouvidorias operacionais ao volume de chamados do mesmo período. É calculada dividindo o total de ouvidorias pelo total de chamados e multiplicando por mil. Sua redução indica que as ouvidorias passaram a representar uma proporção menor do volume de chamados, mesmo quando a demanda aumenta.
-  </p>
   <section class="timeline-next" aria-labelledby="timeline-next-title">
     <div class="timeline-next-head"><h2 id="timeline-next-title">Para aprofundar a análise</h2></div>
     <nav class="timeline-related" aria-label="Demais módulos do 1746">

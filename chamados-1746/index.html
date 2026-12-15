@@ -1202,6 +1202,7 @@ h2 {
 .execOverview #execHistoryLegend{margin-top:22px}
 .execOverview #execHistoryChartBox{margin-top:0}
 @media(max-width:670px){.execOverview .execGrid{row-gap:28px;column-gap:0}.execOverview .execMonthlyHead{display:block}.execOverview .execVolumeLegend{margin-bottom:16px}}
+.execOverview .execPriority .insightCard p strong:not(.readingDown){color:#ffad6f}.execOverview .execPriority #insights{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 </style>
 </head>
 <body>
@@ -2618,7 +2619,7 @@ function renderInsights(x){
   const negatives=relevant.filter(d=>d.var!=null&&d.var<0);
   const rateTop=positives.length?[...positives].sort((a,b)=>b.var-a.var)[0]:(negatives.length?[...negatives].sort((a,b)=>a.var-b.var)[0]:null);
   const volumeTitle=period==='acumulado'?`Mais chamados de janeiro a ${MES.nome} de 2026`:`Mais chamados em ${MES.nome} de 2026`;
-  const volumeShare=vol.part!=null?` Equivale a <strong>${pct(vol.part)} do total ${filterSubtype?'desse subtipo':'desse serviço'} ${period==='acumulado'?'no acumulado':'no mês'}</strong>.`:'';
+  const volumeShare=vol.part!=null?` Equivale a <strong class="readingUp">${pct(vol.part)}</strong> do total ${filterSubtype?'desse subtipo':'desse serviço'} ${period==='acumulado'?'no acumulado':'no mês'}.`:'';
   const moveTag=movement.dif>=0?'Maior aumento em número de chamados':'Maior redução em número de chamados';
   const rateTag=rateTop?(rateTop.var>=0?'Maior aumento percentual':'Maior queda percentual'):'Variação percentual';
   const rateText=rateTop?`De ${fmt(rateTop.v2025)} chamados em ${previousPeriodShort()} para ${fmt(rateTop.v2026)} em ${currentPeriodShort()}. <strong class="${rateTop.dif<0?'readingDown':'readingUp'}">${fmt(Math.abs(rateTop.dif))} chamados a ${rateTop.dif>0?'mais':'menos'} (${pctSigned(rateTop.var)})</strong>.`:'Sem categoria elegível para destaque.';
@@ -2640,7 +2641,21 @@ function renderInsights(x){
     document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Resultado do tipo</div><b>${filterType}</b><p>O volume passou de <strong>${fmt(x.total2025)}</strong> em ${previousPeriodShort()} para <strong>${fmt(x.total2026)}</strong> chamados em ${currentPeriodShort()}, ${movementLabel} de <strong>${fmt(Math.abs(x.dif))}</strong> (${pctSigned(x.var)}).</p></div><div class="insightCard"><div class="tag">Concentração interna</div><b>${vol.nome}</b><p>O subtipo concentra <strong>${pct(vol.part)}</strong> dos chamados de ${prettyTypeLabel(filterType)} ${currentPeriodText()}. Os demais subtipos têm participação residual.</p></div><div class="insightCard"><div class="tag">Principal destaque territorial</div><b>${topTerritory?.nome||'Não informado'}</b><p>${topTerritory?`Registrou a maior contribuição territorial para a variação, com <strong>${signed(topTerritory.dif)}</strong> chamados frente a ${previousPeriodShort()}.`:'Não há território elegível para destaque neste filtro.'}</p></div>`;
     return;
   }
-  document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">${volumeTitle}</div><b>${vol.nome}</b><p><strong>${fmt(vol.v2026)}</strong> chamados.${volumeShare}</p></div><div class="insightCard"><div class="tag">${moveTag}</div><b>${movement.nome}</b><p>De ${fmt(movement.v2025)} em ${previousPeriodShort()} para ${fmt(movement.v2026)} em ${currentPeriodShort()}. <strong class="${movement.dif<0?'readingDown':'readingUp'}">${fmt(Math.abs(movement.dif))} chamados a ${movement.dif<0?'menos':'mais'} (${pctSigned(movement.var)})</strong>.</p></div><div class="insightCard"><div class="tag">${rateTag}</div><b>${rateTop?.nome||'Não informado'}</b><p>${rateText}</p></div>`;
+  const cards=[];
+  const card=(tag,name,body)=>`<div class="insightCard"><div class="tag">${tag}</div><b>${name}</b><p>${body}</p></div>`;
+  const movementText=row=>row.dif===0?`Sem alteração frente a ${previousPeriodShort()}.`:`De ${fmt(row.v2025)} em ${previousPeriodShort()} para ${fmt(row.v2026)} em ${currentPeriodShort()}. <strong class="${row.dif<0?'readingDown':'readingUp'}">${fmt(Math.abs(row.dif))} chamados a ${row.dif<0?'menos':'mais'} (${pctSigned(row.var)})</strong>.`;
+  const same=rateTop&&rateTop.nome===movement.nome;
+  cards.push(card(volumeTitle,vol.nome,`<strong class="readingUp">${fmt(vol.v2026)} chamados</strong>.${volumeShare}`));
+  cards.push(card(same?(movement.dif>0?'Maior aumento absoluto e percentual':'Maior redução absoluta e percentual'):moveTag,movement.nome,movementText(movement)));
+  if(rateTop&&!same){
+    cards.push(card(rateTag,rateTop.nome,rateText));
+  }else{
+    const distinct=comp.filter(d=>d.nome!==movement.nome&&d.nome!==vol.nome&&d.dif!==0);
+    const opposite=distinct.filter(d=>Math.sign(d.dif)===-Math.sign(movement.dif)).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif))[0];
+    const alternative=opposite||distinct.sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif))[0];
+    if(alternative)cards.push(card(opposite?(alternative.dif<0?'Maior redução entre os demais':'Maior aumento entre os demais'):'Outro movimento relevante',alternative.nome,movementText(alternative)));
+  }
+  document.getElementById('insights').innerHTML=cards.join('');
 }
 function renderBairroRankings(x){const bairros=[...x.bairros].filter(b=>b.v2026>0);const topVol=bairros.slice().sort((a,b)=>b.v2026-a.v2026).slice(0,5);const topGrowth=bairros.slice().sort((a,b)=>b.dif-a.dif).slice(0,5);document.getElementById('rankVolume').innerHTML=buildRank(topVol,'v2026',topVol[0]?.v2026||1);document.getElementById('rankGrowth').innerHTML=buildRank(topGrowth,'dif',topGrowth[0]?.dif||1);}
 function buildRank(arr,metric,maxValue){return arr.map((d,i)=>{const main=metric==='v2026'?fmt(d.v2026):signed(d.dif);const width=Math.max(6,(Math.abs(metric==='v2026'?d.v2026:d.dif)/Math.abs(maxValue||1))*100);return `<div class="rankItem"><div class="rankPos">${i+1}</div><div class="rankName" title="${d.nome}">${d.nome}</div><div class="rankValue">${main}</div><div class="rankDelta ${cssClass(d.dif)}">${pctSigned(d.var)}</div><div class="rankBar"><i style="width:${width}%"></i></div></div>`}).join('');}

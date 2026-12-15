@@ -1188,6 +1188,20 @@ h2 {
   .execTable button:hover{text-decoration:underline}
   @media(max-width:670px){.execPriority #insights{grid-template-columns:1fr;gap:8px}.execPriority .insightCard,.execPriority .insightCard:first-child{padding:8px 0 0;border:0;border-top:1px solid #263d54}}
   @media(max-width:670px){.execOverview{padding:15px 12px}.execGrid{grid-template-columns:minmax(0,1fr)}.execOverview .kpiExecutive{padding:9px 7px}.execOverview .kpiExecutive .kValue{font-size:clamp(14px,4.25vw,24px)}.execOverview .kNote{font-size:10px}}
+/* Consistência editorial dos comparativos: mesma régua de títulos e legendas. */
+.execOverview .execGrid{column-gap:48px;row-gap:32px;align-items:start}
+.execOverview .execGrid > section{padding-top:18px}
+.execOverview .execGrid h3{margin:0 0 14px;line-height:1.35}
+.execOverview .execVolumeLegend{justify-content:flex-start;align-items:center;gap:16px;margin:0 0 20px;min-height:20px;font-size:12px}
+.execOverview .execLegendSwatch{width:14px;height:14px;flex:none}
+.execOverview .execLegendItem{gap:6px}
+.execOverview .execMonthlyHead{align-items:flex-start;min-height:0;gap:8px 16px}
+.execOverview #execMonthlyComparison{line-height:1.35;margin:0 0 14px}
+.execOverview #execMonthlyBox{margin:0;padding:0;min-height:0}
+.execOverview .execRow{padding:10px 3px;gap:12px}
+.execOverview #execHistoryLegend{margin-top:22px}
+.execOverview #execHistoryChartBox{margin-top:0}
+@media(max-width:670px){.execOverview .execGrid{row-gap:28px;column-gap:0}.execOverview .execMonthlyHead{display:block}.execOverview .execVolumeLegend{margin-bottom:16px}}
 </style>
 </head>
 <body>
@@ -1224,12 +1238,13 @@ h2 {
               <h3 id="execMonthlyTitle">Chamados por mês</h3>
               <p id="execMonthlyComparison"></p>
             </div>
+            <div id="execMonthlyLegend"></div>
             <div class="chartBox" id="execMonthlyBox"><canvas id="chartMensal" role="img" aria-label="Evolução mensal dos chamados em 2025 e 2026"></canvas></div>
           </section>
         </div>
         <details id="execHistory" hidden>
           <summary>Histórico mensal</summary>
-          <div class="execHistoryPlot"><div id="execHistoryHead" class="execHistoryHead"></div><div id="execHistoryChartBox"><canvas id="chartHistory" role="img" aria-label="Histórico mensal comparativo de 2025 e 2026"></canvas></div></div>
+          <div class="execHistoryPlot"><div id="execHistoryHead" class="execHistoryHead"></div><div id="execHistoryLegend"></div><div id="execHistoryChartBox"><canvas id="chartHistory" role="img" aria-label="Histórico mensal comparativo de 2025 e 2026"></canvas></div></div>
         </details>
         <details id="execDetails">
           <summary id="execDetailsTitle">Ver comparativo completo por serviço</summary>
@@ -2341,6 +2356,7 @@ function renderKPIs(x){
     <div class="kpiExecutive execChange"><div class="kLabel">Variação</div><div class="kValue ${x.dif<0?'neg':''}">${pctSigned(x.var)}</div><div class="kNote">${signed(x.dif)} chamados</div></div>`;
 }
 
+function execYearLegend(){const legend=document.createElement('div');legend.className='execVolumeLegend';['2025','2026'].forEach((year,index)=>{const item=document.createElement('span'),swatch=document.createElement('i');item.className='execLegendItem';swatch.className='execLegendSwatch'+(index?' curr':'');swatch.setAttribute('aria-hidden','true');item.append(swatch,year);legend.append(item);});return legend;}
 function renderExecRows(target,title,rows,onSelect,compareVolumes=false,grouped=false){
   target.replaceChildren();
   const heading=document.createElement('h3');
@@ -2353,10 +2369,7 @@ function renderExecRows(target,title,rows,onSelect,compareVolumes=false,grouped=
   }
   const max=compareVolumes?Math.max(1,...top.flatMap(row=>[row.v2025,row.v2026])):Math.abs(top[0].dif);
   if(compareVolumes){
-    const legend=document.createElement('p');
-    legend.className='execVolumeLegend';
-    ['2025','2026'].forEach((period,index)=>{const item=document.createElement('span'),swatch=document.createElement('i');item.className='execLegendItem';swatch.className='execLegendSwatch'+(index?' curr':'');swatch.setAttribute('aria-hidden','true');item.append(swatch,period);legend.append(item);});
-    target.append(legend);
+    target.append(execYearLegend());
   }
   top.forEach(row=>{
     const item=document.createElement('div');
@@ -2499,6 +2512,7 @@ function renderMonthly(){
 }
 function drawMonthlyComparison(a,canvasId,key){
   const c=chartBase(),premium=key==='history';
+  document.getElementById(premium?'execHistoryLegend':'execMonthlyLegend').replaceChildren(execYearLegend());
   const datasets=[
     {label:'2025',field:'v2025',color:'#a7bed4'},
     {label:'2026',field:'v2026',color:'#90c4ed'}
@@ -2512,7 +2526,7 @@ function drawMonthlyComparison(a,canvasId,key){
   charts[key]=new Chart(document.getElementById(canvasId),{
     type:'line',data:{labels:a.map(d=>d.mes),datasets},
     options:{...c,animation:false,interaction:{mode:'index',intersect:false},
-      plugins:{...c.plugins,tooltip:{...c.plugins.tooltip,callbacks:{
+      plugins:{...c.plugins,legend:{display:false},tooltip:{...c.plugins.tooltip,callbacks:{
         label:({dataset,raw})=>`${dataset.label}: ${fmt(raw)} chamados`,
         footer:items=>{const d=a[items[0].dataIndex];return [`Diferença: ${signed(d.v2026-d.v2025)}`,`Variação: ${pctSigned(d.var)}`];}
       }}},

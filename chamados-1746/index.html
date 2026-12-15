@@ -1202,8 +1202,8 @@ h2 {
         <div id="filterContext" class="filterContext" style="display:none"></div>
         <button id="clearAllFilters" class="globalClearBtn" type="button" disabled>Limpar filtros</button>
         <div class="periodSwitch">
-          <button class="periodBtn active" type="button" data-period="acumulado" id="btnAcum">Jan a Nov</button>
-          <button class="periodBtn" type="button" data-period="novembro" id="btnMes">Novembro</button>
+          <button class="periodBtn active" type="button" data-period="novembro" id="btnMes">Novembro</button>
+          <button class="periodBtn" type="button" data-period="acumulado" id="btnAcum">Jan a Nov</button>
         </div>
       </div>
     </div>
@@ -2139,7 +2139,6 @@ HUB.loading = {
 <script>
 const GEO = window.CHAMADOS_DATA.geojson;
 const CUBE = window.CHAMADOS_CUBE;
-let period = 'acumulado';
 let filterType = null;
 let openExecService = null;
 let filterSubtype = null;
@@ -2181,6 +2180,7 @@ function prettyPlace(s){return String(s||'').toLocaleLowerCase('pt-BR').replace(
 const MESES_NOMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const MES=(()=>{const m=(CUBE.periods.acumulado.all.mensal||[]);const ult=m[m.length-1]||{};let i=MESES_NOMES.findIndex(n=>norm(n)===norm(ult.mes));if(i<0)i=9;const nome=MESES_NOMES[i];const chaves=Object.keys(CUBE.periods).filter(k=>k!=='acumulado');const key=chaves.find(k=>norm(k)===norm(nome))||chaves[chaves.length-1];return{i,nome,Nome:nome[0].toUpperCase()+nome.slice(1),abrev:nome.slice(0,3),Abrev:nome[0].toUpperCase()+nome.slice(1,3),anterior:MESES_NOMES[(i+11)%12],key};})();
 
+let period = MES.key;
 document.getElementById('btnMes')&&(document.getElementById('btnMes').dataset.period=MES.key,document.getElementById('btnMes').textContent=MES.Nome);
 document.getElementById('btnAcum')&&(document.getElementById('btnAcum').textContent='Jan a '+MES.Abrev);
 function currentPeriodText(){return period==='acumulado'?`no acumulado de janeiro a ${MES.nome} de 2026`:`em ${MES.nome} de 2026`;}

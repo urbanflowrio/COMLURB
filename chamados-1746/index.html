@@ -2664,7 +2664,7 @@ function renderInsights(x){
       if(opposite)cards.push(card(opposite.dif<0?'Maior redução':'Maior aumento',opposite.nome,changeText(opposite)));
     }else if(x.dif===0){
       cards.push(card('Resultado do período','Volume total estável','O total não mudou em relação ao mesmo período de 2025.'));
-      if(movement)cards.push(card('Maior movimento absoluto',movement.nome,changeText(movement)));
+      if(movement)cards.push(card('Maior diferença no número de registros',movement.nome,changeText(movement)));
     }
     el.innerHTML=cards.join('');return;
   }
@@ -2673,7 +2673,7 @@ function renderInsights(x){
   if(level()==='tipo'&&vol&&vol.part>=.9){
     if(x.dif!==0)cards.push(card(x.dif<0?'Redução do tipo':'Aumento do tipo',filterType,changeText({v2025:x.total2025,v2026:x.total2026,dif:x.dif,var:x.var})));
     if(territory)cards.push(card(x.dif<0?'Maior redução territorial':'Maior aumento territorial',prettyPlace(territory.nome),changeText(territory)));
-    if(x.dif===0&&movement)cards.push(card('Maior movimento absoluto',label(movement),changeText(movement)));
+    if(x.dif===0&&movement)cards.push(card('Maior diferença no número de registros',label(movement),changeText(movement)));
     el.innerHTML=cards.join('');return;
   }
   if(!movement){
@@ -2683,7 +2683,7 @@ function renderInsights(x){
   const same=rateTop&&rateTop.nome===movement.nome;
   const moveTag=movement.dif>0?'Maior aumento em quantidade':'Maior redução em quantidade';
   const rateTag=rateTop?(rateTop.dif>0?'Maior aumento percentual':'Maior redução percentual'):'';
-  cards.push(card(same?(movement.dif>0?'Maior aumento absoluto e percentual':'Maior redução absoluta e percentual'):moveTag,label(movement),changeText(movement)+(same?rateNote:'')));
+  cards.push(card(same?(movement.dif>0?'Maior aumento em quantidade e percentual':'Maior redução em quantidade e percentual'):moveTag,label(movement),changeText(movement)+(same?rateNote:'')));
   if(rateTop&&!same)cards.push(card(rateTag,label(rateTop),changeText(rateTop)+rateNote));
   else{
     const distinct=ordered.filter(d=>d.nome!==movement.nome&&d.nome!==vol?.nome);

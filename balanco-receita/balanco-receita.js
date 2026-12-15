@@ -2,12 +2,24 @@ const BASE_URL="https://docs.google.com/spreadsheets/d/1fWsN8qeTKwbbZJBLykiqvfJA
 const BILLED_2026_URL="https://docs.google.com/spreadsheets/d/1fWsN8qeTKwbbZJBLykiqvfJAbQ5Bp6Ye8qWX8FhenrI/gviz/tq?tqx=out:csv&sheet=Valores%20Faturados%202026&range=A1:O500";
 const $=id=>document.getElementById(id);
 const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
-const compact=new Intl.NumberFormat("pt-BR",{notation:"compact",maximumFractionDigits:1});
+const compact=new Intl.NumberFormat("pt-BR",{notation:"compact",maximumFractionDigits:2});
+const macro=v=>"R$ "+(Math.abs(v)>=1e6?(v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2})+" mi":Math.abs(v)>=1000?(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:2})+" mil":Number(v).toLocaleString("pt-BR",{maximumFractionDigits:0}));
 const percent=new Intl.NumberFormat("pt-BR",{style:"percent",maximumFractionDigits:1});
 const MONTHS={janeiro:1,fevereiro:2,"março":3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
 const MONTH_LABELS={1:"Janeiro",2:"Fevereiro",3:"Março",4:"Abril",5:"Maio",6:"Junho",7:"Julho",8:"Agosto",9:"Setembro",10:"Outubro",11:"Novembro",12:"Dezembro"};
 const SERVICE_SECRETARY={APA:"SME",Capina:"SME","Manejo e Poda de árvores":"SME","Higienização Escolar":"SME","Gestão de Resíduos":"SME","Controle de Vetores e Pragas":"SME","Gestão de Resíduos Hospitalares":"SMPDA",Dengue:"SMS","Limpeza Hospitalar":"SMS"};
 let payment2026Rows=[],debtRows=[],billed2026Rows=[],period="2026",rankingChart=null,monthlyChart=null,selectedDebtPosition=null,selectedBilledMonth=null,selectedDebtYear=null,serviceDebtDrillOpen=false;
+
+function renderExecutiveContext(a){
+ const snap=window.DAF_DATA, f=selectedFilters(), series=monthlySeries(), last=series.at(-1), prev=series.at(-2), filtered=Boolean(f.secretaria||f.service||f.month);
+ $("receitaReference").textContent=(period==="2026"?(f.month?MONTH_LABELS[f.month]+" de 2026":(series.length?series[0].label+" a "+last.label+" de 2026":"2026")):periodLabel())+(filtered?" · "+[f.secretaria,f.service].filter(Boolean).join(" / "):" · todas as secretarias");
+ $("execTitle").textContent=period==="2026"?"Faturamento e valores em aberto":"Débitos de exercícios anteriores";
+ $("execLead").textContent=period==="2026"&&last&&prev&&prev.value>0&&competenciasConsecutivas(prev.key,last.key)?`${last.label} registrou ${macro(last.value)} de faturamento, ${last.value>=prev.value?"crescimento":"redução"} de ${percent.format(Math.abs(last.value/prev.value-1))} frente a ${prev.label.toLowerCase()}.`:"";
+ const total=debtRows.reduce((v,r)=>v+r.debt,0), atual=debtRows.filter(r=>r.year===2026).reduce((v,r)=>v+r.debt,0), anterior=total-atual;
+ $("historicalScope").textContent="Visão consolidada de todos os exercícios e serviços · base DAF "+(snap.corte||"");
+ $("historicalSummary").innerHTML=[["Total em aberto",total],["Exercícios anteriores",anterior],["Exercício de 2026",atual]].map(([label,value],i)=>`<div><span>${label}</span><strong>${macro(value)}</strong><small>${i&&total>0?percent.format(value/total)+" do total em aberto":"Saldo histórico consolidado"}</small></div>`).join("");
+ $("historicalComposition").innerHTML=total>0&&anterior>=0&&atual>=0?`<div class="debtCompositionBar"><i style="width:${anterior/total*100}%"></i><i style="width:${atual/total*100}%"></i></div><div class="debtCompositionLegend"><span>● Exercícios anteriores · ${percent.format(anterior/total)}</span><span>● 2026 · ${percent.format(atual/total)}</span></div>`:"";
+}
 
 const valueLabelsPlugin={id:"hubValueLabels",afterDatasetsDraw(chart,args,options){
   if(!options?.display)return;
@@ -170,8 +182,8 @@ function distinctInsights(a,positions,services){
     facts.push({type:"Movimento mensal",text:movement});
   }
   const anomaly=services.filter(s=>s.value>0&&(!leader||s.name!==leader.service)).sort((x,y)=>y.value-x.value)[0]||services.filter(s=>s.value>0).sort((x,y)=>y.value-x.value)[0];
-  if(anomaly)facts.push({type:"Ponto de atenção",text:period==="2026"?`${anomaly.name} apresenta ${money.format(anomaly.value)} em ${a.focus==="debt"?"débitos":"faturamento"}.`:`Em ${anomaly.name}, ${percent.format(anomaly.rate)} do saldo líquido registrado (pago + em aberto) permanece em aberto.`});
-  return facts.slice(0,3);
+  if(anomaly)facts.push({type:"Ponto de atenção",text:period==="2026"?`${anomaly.name} apresenta ${money.format(anomaly.value)} em ${a.focus==="debt"?"débitos":"faturamento"}.`:`Em ${anomaly.name}, ${percent.format(anomaly.rate)} do saldo registrado (pago + em aberto) permanece em aberto.`});
+  return facts.filter(x=>period!=="2026"||x.type!=="Movimento mensal").slice(0,3);
 }
 
 function tuneMoneyChart(chart,horizontal=false){
@@ -190,15 +202,17 @@ function render(){
   const servicesWithDebt=new Set(applyFilters(periodDebtRows()).filter(r=>r.debt>0).map(r=>r.service)).size;
 
   HUB.cards.render("kpiGrid",period==="2026"?[
-    {label:"Faturamento bruto acumulado",value:a.billed,note:"Total faturado em 2026 conforme os filtros aplicados",feature:true,color:"blue",customFormatter:v=>money.format(v)},
-    {label:"Débito líquido identificado",value:a.debt,note:"Saldo em aberto localizado na razão de débito",color:"red",customFormatter:v=>money.format(v)},
+    {label:"Faturamento bruto acumulado",value:a.billed,note:"Total faturado em 2026 conforme os filtros aplicados",feature:true,color:"blue",customFormatter:v=>macro(v)},
+    {label:"Débitos em aberto",value:a.debt,note:"Saldo em aberto localizado na razão de débito",color:"red",customFormatter:v=>macro(v)},
+    {label:"Valor pago acumulado",value:a.paid,note:a.paidRecords?"Pagamentos acumulados da base DAF":"Sem informação para este recorte",color:"green",customFormatter:v=>a.paidRecords?macro(v):"Sem informação"},
     {label:"Serviços com débito identificado",value:servicesWithDebt,note:"Clique para ver os serviços e os valores",color:"orange",customFormatter:v=>String(v)}
   ]:[
-    {label:"Faturamento bruto",value:a.billed,note:"Bruto dos lançamentos na base de débitos",feature:true,color:"blue",customFormatter:v=>money.format(v)},
-    {label:"Valor líquido pago",value:a.paid,note:"Pago nos lançamentos da base de débitos",color:"green",customFormatter:v=>money.format(v)},
-    {label:"Débito líquido",value:a.debt,note:"Saldo em aberto no período",color:"red",customFormatter:v=>money.format(v)}
+    {label:"Faturamento bruto",value:a.billed,note:"Bruto dos lançamentos na base de débitos",feature:true,color:"blue",customFormatter:v=>macro(v)},
+    {label:"Valor líquido pago",value:a.paid,note:"Pago nos lançamentos da base de débitos",color:"green",customFormatter:v=>macro(v)},
+    {label:"Débitos em aberto",value:a.debt,note:"Saldo em aberto no período",color:"red",customFormatter:v=>macro(v)}
   ]);
 
+  renderExecutiveContext(a);
   setupServiceDebtDrill(positions);
   $("serviceLeadText").textContent=a.focus==="debt"?"Mostra a unidade com maior saldo em aberto em cada serviço.":"Mostra a unidade com maior faturamento em cada serviço.";
   const services=serviceSummary(positions,a.focus),insights=distinctInsights(a,positions,services);
@@ -207,7 +221,7 @@ function render(){
 }
 
 function setupServiceDebtDrill(positions){
-  const drill=$("serviceDebtDrill"),card=document.querySelector("#kpiGrid > :nth-child(3)"),map=new Map();
+  const drill=$("serviceDebtDrill"),card=document.querySelector("#kpiGrid > :nth-child(4)"),map=new Map();
   if(period!=="2026"){serviceDebtDrillOpen=false;drill.hidden=true;return;}
   positions.filter(r=>r.debt>0).forEach(r=>{if(!map.has(r.service))map.set(r.service,{value:0,units:new Set()});const item=map.get(r.service);item.value+=r.debt;item.units.add(r.unit);});
   const services=[...map].sort((a,b)=>b[1].value-a[1].value);
@@ -226,7 +240,7 @@ function renderRanking(rows,focus){
     $("rankingScope").textContent=selectedDebtPosition.service;
     $("rankingBack").hidden=false;
     if(rankingChart)HUB.charts.destroy(rankingChart);
-    rankingChart=HUB.charts.barHorizontal("rankingChart",{labels:months.map(([month])=>MONTH_LABELS[month]),values:months.map(([,value])=>value)},{label:"Débito líquido",color:HUB.charts.colors.red});
+    rankingChart=HUB.charts.barHorizontal("rankingChart",{labels:months.map(([month])=>MONTH_LABELS[month]),values:months.map(([,value])=>value)},{label:"Débitos em aberto",color:HUB.charts.colors.red});
     tuneMoneyChart(rankingChart,true);
     return;
   }
@@ -235,7 +249,7 @@ function renderRanking(rows,focus){
   $("rankingScope").textContent=`${periodLabel()} · ${rows.length} unidades`;
   $("rankingBack").hidden=true;
   if(rankingChart)HUB.charts.destroy(rankingChart);
-  rankingChart=HUB.charts.barHorizontal("rankingChart",{labels:top.map(r=>r.unit),values:top.map(r=>r[focus])},{label:focus==="debt"?"Débito líquido":"Faturamento",color:HUB.charts.colors.blue});
+  rankingChart=HUB.charts.barHorizontal("rankingChart",{labels:top.map(r=>r.unit),values:top.map(r=>r[focus])},{label:focus==="debt"?"Débitos em aberto":"Faturamento",color:HUB.charts.colors.blue});
   tuneMoneyChart(rankingChart,true);
   if(period==="2026"&&focus==="debt"){
     rankingChart.options.onClick=(event,elements)=>{if(!elements.length)return;const row=top[elements[0].index];selectedDebtPosition={secretaria:row.secretaria,service:row.service,unit:row.unit};renderRanking(rows,focus);};
@@ -269,7 +283,7 @@ function renderMonthly(){
       $("trendBack").textContent="Voltar para anos";
       $("trendBack").hidden=false;
       if(monthlyChart)HUB.charts.destroy(monthlyChart);
-      monthlyChart=HUB.charts.line("monthlyChart",{labels:months.map(([month])=>MONTH_LABELS[month]),values:months.map(([,value])=>value)},{label:"Débito líquido",color:HUB.charts.colors.red});
+      monthlyChart=HUB.charts.line("monthlyChart",{labels:months.map(([month])=>MONTH_LABELS[month]),values:months.map(([,value])=>value)},{label:"Débitos em aberto",color:HUB.charts.colors.red});
       tuneMoneyChart(monthlyChart,false);
       return;
     }
@@ -280,7 +294,7 @@ function renderMonthly(){
     $("trendScope").textContent=years.length?`${years[0][0]} a ${years.at(-1)[0]} · clique no ano`:"Sem dados anuais";
     $("trendBack").hidden=true;
     if(monthlyChart)HUB.charts.destroy(monthlyChart);
-    monthlyChart=HUB.charts.barHorizontal("monthlyChart",{labels:years.map(([year])=>String(year)),values:years.map(([,value])=>value)},{label:"Débito líquido",color:HUB.charts.colors.red});
+    monthlyChart=HUB.charts.barHorizontal("monthlyChart",{labels:years.map(([year])=>String(year)),values:years.map(([,value])=>value)},{label:"Débitos em aberto",color:HUB.charts.colors.red});
     tuneMoneyChart(monthlyChart,true);
     monthlyChart.options.onClick=(event,elements)=>{if(!elements.length)return;selectedDebtYear=years[elements[0].index][0];render();};
     monthlyChart.update();
@@ -427,14 +441,14 @@ function init(){
   Chart.defaults.font.family="Segoe UI, Arial, sans-serif";
   Chart.defaults.color="#c9daed";
   Chart.register(valueLabelsPlugin);
-  HUB.header.render("header",{systemLabel:"HUB COMLURB · INTELIGÊNCIA OPERACIONAL",title:"Performance dos Contratos de Receita",subtitle:"Faturamento e débitos por período, secretaria, serviço, mês e unidade."});HUB.footer.render("footer");
+  HUB.header.render("header",{systemLabel:"HUB COMLURB · INTELIGÊNCIA OPERACIONAL",title:"Balanço de Receita",subtitle:"Gestão financeira"});HUB.footer.render("footer");
   document.querySelectorAll("[data-period]").forEach(btn=>btn.addEventListener("click",()=>{period=btn.dataset.period;selectedDebtPosition=null;selectedBilledMonth=null;selectedDebtYear=null;serviceDebtDrillOpen=false;document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b===btn));$("secretaryFilter").value="";$("serviceFilter").value="";$("monthFilter").value="";populateCascade();render();}));
   $("secretaryFilter").addEventListener("change",()=>{selectedDebtPosition=null;selectedBilledMonth=null;selectedDebtYear=null;$("serviceFilter").value="";$("monthFilter").value="";populateCascade();render();});
   $("serviceFilter").addEventListener("change",()=>{selectedDebtPosition=null;selectedBilledMonth=null;selectedDebtYear=null;$("monthFilter").value="";populateCascade();render();});$("monthFilter").addEventListener("change",()=>{selectedDebtPosition=null;selectedBilledMonth=null;selectedDebtYear=null;render();});
   $("clearFilter").addEventListener("click",()=>{selectedDebtPosition=null;selectedBilledMonth=null;selectedDebtYear=null;serviceDebtDrillOpen=false;$("secretaryFilter").value="";$("serviceFilter").value="";$("monthFilter").value="";period="2026";document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b.dataset.period==="2026"));populateCascade();render();});
   $("rankingBack").addEventListener("click",()=>{selectedDebtPosition=null;render();});
   $("trendBack").addEventListener("click",()=>{selectedBilledMonth=null;selectedDebtYear=null;render();});
-  $("closeServiceDebt").addEventListener("click",()=>{serviceDebtDrillOpen=false;$("serviceDebtDrill").hidden=true;const card=document.querySelector("#kpiGrid > :nth-child(3)");if(card)card.setAttribute("aria-expanded","false");});
+  $("closeServiceDebt").addEventListener("click",()=>{serviceDebtDrillOpen=false;$("serviceDebtDrill").hidden=true;const card=document.querySelector("#kpiGrid > :nth-child(4)");if(card)card.setAttribute("aria-expanded","false");});
   $("toggleDetails").addEventListener("click",()=>{const open=$("detailWrap").classList.toggle("open");$("toggleDetails").textContent=open?"Recolher dados":"Explorar dados";$("toggleDetails").setAttribute("aria-expanded",String(open));});load();
 }
 document.addEventListener("DOMContentLoaded",init);

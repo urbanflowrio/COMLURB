@@ -2275,7 +2275,7 @@ function shareOfMovement(value,total){return total?Math.abs(value/total):0;}
 function init(){
   HUB.header.render('header',{systemLabel:'RELACIONAMENTO COM O CIDADÃO | 1746',title:'Chamados 1746',subtitle:'Volume de chamados, evolução mensal e distribuição por serviço'});
   HUB.footer.render('footer');
-  document.querySelectorAll('.periodBtn').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.periodBtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');period=btn.dataset.period;selectedBairro=null;render();});
+  document.querySelectorAll('.periodBtn').forEach(btn=>btn.onclick=()=>{period=btn.dataset.period;selectedBairro=null;render();});
   document.querySelectorAll('.metricPill').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.metricPill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');mapMetric=btn.dataset.mapmetric;drawMap();});
   document.getElementById('clearAnalyticFilter').onclick=()=>clearFilter();
   document.getElementById('clearAllFilters').onclick=()=>clearFilter();
@@ -2284,10 +2284,11 @@ function init(){
 
 function setFilter(type,subtype=null){filterType=type||null;filterSubtype=subtype||null;selectedBairro=null;document.getElementById('execDetails').open=false;document.getElementById('execAreaDetails').open=false;render();if(subtype)document.getElementById('execTitle')?.focus();}
 function clearFilter(){filterType=null;filterSubtype=null;selectedBairro=null;render();}
-function clearSubtype(){filterSubtype=null;selectedBairro=null;render();}
+function clearSubtype(){const selectedPeriod=period;filterSubtype=null;selectedBairro=null;document.getElementById('execDetails').open=false;document.getElementById('execAreaDetails').open=false;period=selectedPeriod;render();document.getElementById('execTitle')?.focus({preventScroll:true});}
 
 function render(){
-  const x=getSummary();
+  document.querySelectorAll('.periodBtn').forEach(btn=>{const active=btn.dataset.period===period;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});
+  const x=getSummary(period);
   renderFilterContext();renderLead(x);renderKPIs(x);renderExecGrid(x);renderMonthly();renderExecTable(x);renderInsights(x);renderBairroRankings(x);renderDetailCard(getDefaultDetail(x));renderAP(x);renderTable();
   if(!map)initMap();drawMap();
 }
@@ -2299,7 +2300,7 @@ function renderFilterContext(){
   if(!filterType){el.style.display='none';el.innerHTML='';return;}
   el.style.display='flex';
   el.innerHTML=`<span>FILTRO ATIVO</span><b title="${contextLabel()}">${contextLabel()}</b><button type="button" title="Limpar filtro">×</button>`;
-  el.querySelector('button').onclick=clearFilter;
+  const close=el.querySelector('button');close.title=filterSubtype?'Voltar ao serviço':'Limpar filtro';close.setAttribute('aria-label',close.title);close.onclick=filterSubtype?clearSubtype:clearFilter;
 }
 
 function renderLead(x){
@@ -2319,7 +2320,7 @@ function renderLead(x){
     };
     breadcrumbs.append(back,' › ');
     if(filterSubtype){
-      const parent=document.createElement('button');parent.type='button';parent.textContent=filterType;parent.title='Voltar ao serviço';parent.onclick=()=>{setFilter(filterType);document.getElementById('execTitle')?.focus();};
+      const parent=document.createElement('button');parent.type='button';parent.textContent=filterType;parent.title='Voltar ao serviço';parent.onclick=clearSubtype;
       breadcrumbs.append(parent,` › ${filterSubtype}`);
       const up=document.createElement('button');up.type='button';up.className='execDrillUp';up.textContent=`↑ Voltar para ${filterType}`;up.onclick=parent.onclick;
       lead.querySelector('h2').after(up);

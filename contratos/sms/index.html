@@ -446,7 +446,7 @@ function renderSide(rows, t) {
   if ($('metricas')) $('metricas').innerHTML = `
     <div class="rank"><div><b>Containers por unidade</b><br><small>média</small></div><b>${(t.containers / t.unidades).toFixed(1)}</b></div>
     <div class="rank"><div><b>Efetivo por unidade</b><br><small>média</small></div><b>${(t.efetivo / t.unidades).toFixed(0)}</b></div>
-    <div class="rank"><div><b>% RSS sobre total</b><br><small>containers</small></div><b>${((t.rss / t.containers) * 100).toFixed(1)}%</b></div>`;
+    <div class="rank"><div><b>% RSS sobre total</b><br><small>containers</small></div><b>${((t.rss / t.containers) * 100).toLocaleString("pt-BR",{maximumFractionDigits:1})}%</b></div>`;
 }
 
 /* ── Tabela ── */

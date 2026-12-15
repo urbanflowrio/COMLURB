@@ -1075,6 +1075,93 @@ h2 {
 
 /* Padrões 11.1–11.7 | refinamento seletivo 01/12/2026 */
 .kpiExecutive{border-radius:10px;box-shadow:none;background:var(--painel);padding:15px}.kpiExecutive.feature{background:rgba(91,155,213,.07);border-color:var(--linha)}.kpiExecutive .kValue{font-size:clamp(23px,2.1vw,30px);font-weight:700;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}.kpiExecutive .kLabel{font-size:12px;font-weight:600;letter-spacing:normal;text-transform:none}.insightCard{border:0;border-top:1px solid var(--linha);border-radius:0;background:transparent;padding:12px 2px}.insightCard .tag{font-size:12px;text-transform:none;letter-spacing:normal;font-weight:600;color:#8cc8f9}.insightCard b{font-size:15px;font-weight:650}.territorialRow{border:0;border-bottom:1px solid var(--linha);border-radius:0;background:transparent;box-shadow:none}.territorialRow:hover{transform:none;background:rgba(91,155,213,.07)}.dataTable th{letter-spacing:normal;text-transform:none;font-weight:600}.dataTable td{font-variant-numeric:tabular-nums}.territorialRow:focus-visible,.barRow:focus-visible{outline:2px solid #8cc8f9;outline-offset:2px}
+.execOverview{background:#0b192b;border:1px solid #2a4661;border-radius:17px;padding:22px 25px;margin-bottom:16px}
+  #execStrip{display:block;background:none;border:0;box-shadow:none;padding:0;margin:0 0 14px}
+  .execPath{color:#9bc5e8;font-size:12px;font-weight:700}
+  .execTitle{font-size:clamp(24px,3vw,32px);letter-spacing:-.035em;margin:7px 0 4px}
+  .execStory{font-size:clamp(18px,2.1vw,22px);line-height:1.42;color:#dcecff;margin:9px 0 0;max-width:none}.execStory strong{color:#f1f7fd;font-weight:750}
+  .execOverview #kpis{grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #2a4661;border-radius:12px;background:#0d2035;gap:0;margin:0 0 16px}
+  .execOverview .kpiExecutive{background:none;border:0;border-right:1px solid #2a4661;border-radius:0;padding:12px 16px}
+  .execOverview .kpiExecutive:last-child{border:0}
+  .execOverview .execChange .kValue{color:#ffad6f}
+  .execOverview .execChange .kValue.neg{color:#87c5d1}
+  .execGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}
+  .execGrid section{min-width:0;border-top:1px solid #2b4560;padding-top:12px}
+  .execGrid h3{font-size:16px;margin:0 0 8px}
+  .execGrid .chartBox{height:214px;min-height:0}
+  .execMonthlyHead{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
+  #execMonthlyComparison{margin:0;color:#a9c0d6;font-size:12px}
+  #execMonthlyComparison strong{font-size:16px;padding-left:4px}
+  .execOverview .positive{color:#ffad6f}
+  .execOverview .negative{color:#98c8d0}
+  .periodComparison{color:#bfd2e6;font-weight:600}
+  .execTable tbody tr:hover{background:#122840}
+  .execTable td:nth-child(3){font-weight:700;color:#f0f6ff}
+  .execTable td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
+  .execOverview .kpiExecutive.execCurrent{background:#132943}
+  .execCurrent .kValue{font-weight:800}
+  .serviceChevron{display:inline-block;width:19px;color:#eab08a}
+  #execAreaDetails{margin-top:12px;padding-top:12px;border-top:1px solid #2b4560}
+  #execAreaDetails summary{width:max-content;max-width:100%;color:#b9d4eb;font-weight:700;cursor:pointer;padding:12px 0 14px}
+  #execAreaDetails section{overflow-x:auto}
+  .execPath button{background:none;border:0;padding:0;color:#b5d8f7;font:inherit;text-decoration:underline;cursor:pointer}
+  .execPath button:focus-visible,#execAreaDetails summary:focus-visible{outline:2px solid #8cc8f9}
+  .execRate{display:inline-block;min-width:64px;padding:4px 6px;border-radius:5px;background:#132a40}
+
+  .execGrid.typeSelected #execMonthly{grid-column:1/-1}
+  #execHistory:not([hidden]){display:block;margin-top:48px !important;border-top:1px solid #2b4560;padding-top:16px} #execHistory summary{width:max-content;max-width:100%;cursor:pointer;font-weight:700;color:#b9d4eb;padding:12px 0 14px} #execHistory summary:focus-visible{outline:2px solid #8cc8f9} #execHistory .execTable{width:100%} .execGroupedBars{display:grid;gap:4px;min-width:0} .execGroupedBars i{display:block;height:6px;border-radius:3px;background:#a7bed4} .execGroupedBars i:last-child{background:#90c4ed} .execVolumeLegend{display:flex;align-items:center;flex-wrap:wrap;gap:14px;font-size:11px;color:#bdcfe1;margin:0 0 8px}.execLegendItem{display:inline-flex;align-items:center;gap:6px}.execLegendSwatch{display:inline-block;width:10px;height:10px;border-radius:50%;background:#a7bed4}.execLegendSwatch.curr{background:#90c4ed}.execLegendSwatch{width:16px;height:16px}.execLegendItem{gap:4px}#execHistoryChartBox{height:clamp(275px,23vw,370px);position:relative;margin:12px 0 8px} .execHistoryHead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:20px 0 4px}.execHistoryHead .historyValue{font-size:25px;font-weight:800;color:#eef5ff}.execHistoryHead .historyLabel{font-size:12px;color:#a9c0d6}.execHistoryHead .execRate{margin-left:10px;font-size:13px}.execHistoryPlot{max-width:1280px;margin:0 auto;padding:0 8px 12px}#execHistory .execTableWrap{overflow-x:auto}
+  .execRow{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(25px,1fr) auto;align-items:center;gap:9px;padding:7px 3px;border-bottom:1px solid #23394e;font-size:13px}
+  .execRow:last-child{border-bottom:0}
+  .execPairTrack{height:12px;position:relative;background:linear-gradient(#35506a,#35506a) center/100% 1px no-repeat}
+  .execPairTrack i{position:absolute;top:5px;height:2px;background:#86acca}
+  .execPairTrack span{position:absolute;top:6px;width:9px;height:9px;border:1.5px solid #a7bed4;border-radius:50%;background:#0b192b;transform:translate(-50%,-50%)}
+  .execPairTrack span:last-child{background:#90c4ed;border-color:#90c4ed}
+  .execPairValues{display:grid;text-align:right;font-size:11px;white-space:nowrap;color:#bdcfe1}
+  .execPairValues strong{font-size:13px;color:#eef5ff}
+  .execRow button{background:none;border:0;padding:0;color:#dcecff;text-align:left;cursor:pointer;font:inherit;font-weight:650}
+  .execRow button:hover{text-decoration:underline}
+  .execRow button:focus-visible,#execDetails summary:focus-visible{outline:2px solid #8cc8f9}
+  .execBar{height:7px;background:#1b334b;border-radius:5px;overflow:hidden}
+  .execBar i{display:block;height:100%;background:#c58e67;border-radius:5px}
+  .execBar i.neg{background:#87b9c4}
+  .execRow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .execPriority{margin:0 0 28px;border-top:1px solid #2b4560;border-bottom:1px solid #2b4560;padding:20px 0 20px}
+  .execPriority h3{font-size:16px;margin:0 0 10px}
+  .execPriority #insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .execPriority .insightCard{border:0;border-left:1px solid #2b4560;padding:0 0 0 13px}
+  .execPriority .insightCard:first-child{border:0;padding:0}
+  .execPriority .insightCard .tag{color:#9bbad6;margin:0 0 4px;padding:0;border:0;border-radius:0;background:none}
+  .execPriority .insightCard p{margin:5px 0 0;font-size:12px}
+  .execPriority .insightCard .readingUp{color:#f3bd98}
+  .execPriority .insightCard .readingDown{color:#a5ced6}
+  #execDetails{border-top:1px solid #2b4560;margin-top:12px;padding-top:12px} .execGrid + #execHistory[hidden] + #execDetails{margin-top:32px}
+  #execDetails summary{width:max-content;max-width:100%;color:#b9d4eb;font-weight:700;cursor:pointer;padding:12px 0 14px}
+  .execTableWrap{overflow-x:auto}
+  .execTable{width:100%;min-width:520px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .execTable th,.execTable td{border-bottom:1px solid #263d54;text-align:right;padding:9px 8px;font-size:13px}
+  .execTable th{font-size:12px;color:#a9c0d6;font-weight:600}
+  .execTable th:first-child,.execTable td:first-child{text-align:left}
+  .execTable button{background:none;border:0;padding:0;color:#dcecff;font:inherit;text-align:left;cursor:pointer}
+  .execTable button:hover{text-decoration:underline}
+  @media(max-width:670px){.execPriority #insights{grid-template-columns:1fr;gap:8px}.execPriority .insightCard,.execPriority .insightCard:first-child{padding:8px 0 0;border:0;border-top:1px solid #263d54}}
+  @media(max-width:670px){.execOverview{padding:15px 12px}.execGrid{grid-template-columns:minmax(0,1fr)}.execOverview .kpiExecutive{padding:9px 7px}.execOverview .kpiExecutive .kValue{font-size:clamp(14px,4.25vw,24px)}.execOverview .kNote{font-size:10px}}
+/* Consistência editorial dos comparativos: mesma régua de títulos e legendas. */
+.execOverview .execGrid{column-gap:48px;row-gap:32px;align-items:start}
+.execOverview .execGrid > section{padding-top:18px}
+.execOverview .execGrid h3{margin:0 0 14px;line-height:1.35}
+.execOverview .execVolumeLegend{justify-content:flex-start;align-items:center;gap:16px;margin:0 0 20px;min-height:20px;font-size:12px}
+.execOverview .execLegendSwatch{width:14px;height:14px;flex:none}
+.execOverview .execLegendItem{gap:6px}
+.execOverview .execMonthlyHead{align-items:flex-start;min-height:0;gap:8px 16px}
+.execOverview #execMonthlyComparison{line-height:1.35;margin:0 0 14px}
+.execOverview #execMonthlyBox{margin:0;padding:0;min-height:0}
+.execOverview .execRow{padding:10px 3px;gap:12px}
+.execOverview #execHistoryLegend{margin-top:22px}
+.execOverview #execHistoryChartBox{margin-top:0}
+@media(max-width:670px){.execOverview .execGrid{row-gap:28px;column-gap:0}.execOverview .execMonthlyHead{display:block}.execOverview .execVolumeLegend{margin-bottom:16px}}
+.execOverview .execPriority .insightCard p strong:not(.readingDown){color:#ffad6f}.execOverview .execPriority #insights{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.execOverview .execDrillUp{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:4px 0 12px;color:#b5d8f7;font:inherit;font-size:12px;font-weight:650;cursor:pointer}.execOverview .execDrillUp:hover{text-decoration:underline}.execOverview .execDrillUp:focus-visible{outline:2px solid #8cc8f9}
+
 </style>
 </head>
 <body>
@@ -1085,63 +1172,55 @@ h2 {
       <div>
         <div class="eyebrow">PERÍODO DA ANÁLISE</div>
         <div class="sub">Ouvidorias operacionais • exclui registros tratados internamente pela PCO</div>
-        <div class="sub" id="dataCutoff" hidden></div>
+        <div class="sub periodComparison" id="periodComparison"></div><div class="sub" id="dataCutoff" hidden></div>
       </div>
       <div class="moduleControls">
         <div id="filterContext" class="filterContext" style="display:none"></div>
         <button id="clearAllFilters" class="globalClearBtn" type="button" disabled>Limpar filtros</button>
         <div class="periodSwitch">
-          <button class="periodBtn active" type="button" data-period="acumulado" id="btnAcum">Jan a Nov</button>
-          <button class="periodBtn" type="button" data-period="novembro" id="btnMes">Novembro</button>
+          <button class="periodBtn active" type="button" data-period="novembro" id="btnMes">Novembro</button>
+          <button class="periodBtn" type="button" data-period="acumulado" id="btnAcum">Jan a Nov</button>
         </div>
       </div>
     </div>
 
     <section id="screenExecutiva" class="screen active">
-      <div id="execStrip" class="execStrip"></div>
-      <div id="kpis" class="kpisExecutive"></div>
-
-      <div class="dashboardGrid">
-        <div class="panel span8">
-          <div class="panelHead">
-            <div>
-              <h2>Ritmo mensal</h2>
-              <div class="hint">2025 × 2026 e variação anual</div>
+      <div class="execOverview">
+        <div id="execStrip"></div>
+        <div id="kpis" class="kpisExecutive"></div>
+        <section class="execPriority" aria-labelledby="execPriorityTitle">
+          <h3 id="execPriorityTitle">Leituras prioritárias</h3>
+          <div id="insights"></div>
+        </section>
+        <div id="execGrid" class="execGrid">
+          <section id="execTypes"></section>
+          <section id="execAreas" hidden></section>
+          <section id="execMonthly">
+            <div class="execMonthlyHead">
+              <h3 id="execMonthlyTitle">Ouvidorias por mês</h3>
+              <p id="execMonthlyComparison"></p>
             </div>
-          </div>
-          <div class="body"><div class="chartBox"><canvas id="chartMensal" role="img" aria-label="Evolução mensal das ouvidorias em 2025 e 2026"></canvas></div></div>
+            <div id="execMonthlyLegend"></div>
+            <div class="chartBox" id="execMonthlyBox"><canvas id="chartMensal" role="img" aria-label="Evolução mensal dos registros em 2025 e 2026"></canvas></div>
+          </section>
         </div>
-
-        <div class="panel span4">
-          <div class="panelHead">
-            <div>
-              <h2 id="growthTitle">Origem do crescimento</h2>
-              <div id="growthHint" class="hint">Contribuição líquida por tipo</div>
-            </div>
+        <details id="execHistory" hidden>
+          <summary>Histórico mensal</summary>
+          <div class="execHistoryPlot"><div id="execHistoryHead" class="execHistoryHead"></div><div id="execHistoryLegend"></div><div id="execHistoryChartBox"><canvas id="chartHistory" role="img" aria-label="Histórico mensal comparativo de 2025 e 2026"></canvas></div></div>
+        </details>
+        <details id="execDetails">
+          <summary id="execDetailsTitle">Ver comparativo completo por tipo</summary>
+          <div class="execTableWrap" role="region" aria-label="Comparativo completo" tabindex="0">
+            <table class="execTable">
+              <thead><tr><th scope="col" id="execTableName">Tipo</th><th scope="col" id="execTablePrevious"></th><th scope="col" id="execTableCurrent"></th><th scope="col">Diferença</th><th scope="col">Variação</th></tr></thead>
+              <tbody id="execTableRows"></tbody>
+            </table>
           </div>
-          <div class="body"><div class="chartBox"><canvas id="chartContrib" role="img" aria-label="Principais contribuições para a variação das ouvidorias"></canvas></div></div>
-        </div>
-
-        <div class="panel span7">
-          <div class="panelHead">
-            <div>
-              <h2 id="structureTitle">Estrutura dinâmica da demanda</h2>
-              <div id="structureHint" class="hint">Clique em um tipo para aprofundar a análise</div>
-            </div>
-            <div class="drillBadge">CLIQUE PARA FILTRAR</div>
-          </div>
-          <div class="body"><div class="chartBox tall"><canvas id="chartStructure" role="img" aria-label="Distribuição das ouvidorias por tipo e subtipo"></canvas></div></div>
-        </div>
-
-        <div class="panel span5">
-          <div class="panelHead">
-            <div>
-              <h2>Leituras prioritárias</h2>
-              <div class="hint">Volume, aumento em quantidade e variação percentual com base relevante</div>
-            </div>
-          </div>
-          <div class="body"><div id="insights" class="insightGrid" style="grid-template-columns:1fr"></div></div>
-        </div>
+        </details>
+        <details id="execAreaDetails" hidden>
+          <summary>Comparação completa por Área de Planejamento</summary>
+          <div id="execAreaRows"></div>
+        </details>
       </div>
     </section>
 
@@ -2041,7 +2120,7 @@ HUB.loading = {
 <script>
 const GEO = window.OUVIDORIA_DATA.geojson;
 const CUBE = window.OUVIDORIA_CUBE;
-let period = 'acumulado';
+let period;
 let filterType = null;
 let filterSubtype = null;
 let mapMetric = 'v2026';
@@ -2082,6 +2161,7 @@ function prettyPlace(s){return String(s||'').toLocaleLowerCase('pt-BR').replace(
 const MESES_NOMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const MES=(()=>{const m=(CUBE.periods.acumulado.all.mensal||[]);const ult=m[m.length-1]||{};let i=MESES_NOMES.findIndex(n=>norm(n)===norm(ult.mes));if(i<0)i=9;const nome=MESES_NOMES[i];const chaves=Object.keys(CUBE.periods).filter(k=>k!=='acumulado');const key=chaves.find(k=>norm(k)===norm(nome))||chaves[chaves.length-1];return{i,nome,Nome:nome[0].toUpperCase()+nome.slice(1),abrev:nome.slice(0,3),Abrev:nome[0].toUpperCase()+nome.slice(1,3),anterior:MESES_NOMES[(i+11)%12],key};})();
 
+period=MES.key;
 document.getElementById('btnMes')&&(document.getElementById('btnMes').dataset.period=MES.key,document.getElementById('btnMes').textContent=MES.Nome);
 document.getElementById('btnAcum')&&(document.getElementById('btnAcum').textContent='Jan a '+MES.Abrev);
 function currentPeriodText(){return period==='acumulado'?`no acumulado de janeiro a ${MES.nome} de 2026`:`em ${MES.nome} de 2026`;}
@@ -2108,6 +2188,7 @@ function mainDrivers(x){
 // Pacote de confiabilidade 1 (out/2026): competência e data de corte lidas do
 // data-cutoff.json publicado junto com o cubo. Se o arquivo não carregar, a
 // linha permanece oculta: nenhuma data é exibida sem origem.
+function shareOfMovement(value,total){return total?Math.abs(value/total):0;}
 function carregarCorte(){
   const el=document.getElementById('dataCutoff');
   if(!el||typeof fetch!=='function')return;
@@ -2131,20 +2212,21 @@ function init(){
   ]});
   HUB.footer.render('footer');
   carregarCorte();
-  document.querySelectorAll('.periodBtn').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.periodBtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');period=btn.dataset.period;selectedBairro=null;render();});
+  document.querySelectorAll('.periodBtn').forEach(btn=>btn.onclick=()=>{period=btn.dataset.period;selectedBairro=null;render();});
   document.querySelectorAll('.metricPill').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.metricPill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');mapMetric=btn.dataset.mapmetric;drawMap();});
-  document.getElementById('clearAnalyticFilter').onclick=()=>clearFilter();
+  document.getElementById('clearAnalyticFilter').onclick=()=>filterSubtype?clearSubtype():clearFilter();
   document.getElementById('clearAllFilters').onclick=()=>clearFilter();
   render();
 }
 
-function setFilter(type,subtype=null){filterType=type||null;filterSubtype=subtype||null;selectedBairro=null;render();}
+function setFilter(type,subtype=null){filterType=type||null;filterSubtype=subtype||null;selectedBairro=null;document.getElementById('execDetails').open=false;document.getElementById('execAreaDetails').open=false;render();if(subtype)document.getElementById('execTitle')?.focus();}
 function clearFilter(){filterType=null;filterSubtype=null;selectedBairro=null;render();}
-function clearSubtype(){filterSubtype=null;selectedBairro=null;render();}
+function clearSubtype(){const selectedPeriod=period;filterSubtype=null;selectedBairro=null;document.getElementById('execDetails').open=false;document.getElementById('execAreaDetails').open=false;period=selectedPeriod;render();document.getElementById('execTitle')?.focus({preventScroll:true});}
 
 function render(){
-  const x=getSummary();
-  renderFilterContext();renderLead(x);renderKPIs(x);renderMonthly();renderGrowth(x);renderStructure(x);renderInsights(x);renderBairroRankings(x);renderDetailCard(getDefaultDetail(x));renderAP(x);renderTable();
+  document.querySelectorAll('.periodBtn').forEach(btn=>{const active=btn.dataset.period===period;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});
+  const x=getSummary(period);
+  renderFilterContext();renderLead(x);renderKPIs(x);renderExecGrid(x);renderMonthly();renderExecTable(x);renderInsights(x);renderBairroRankings(x);renderDetailCard(getDefaultDetail(x));renderAP(x);renderTable();
   if(!map)initMap();drawMap();
 }
 
@@ -2155,93 +2237,169 @@ function renderFilterContext(){
   if(!filterType){el.style.display='none';el.innerHTML='';return;}
   el.style.display='flex';
   el.innerHTML=`<span>FILTRO ATIVO</span><b title="${contextLabel()}">${contextLabel()}</b><button type="button" title="Limpar filtro">×</button>`;
-  el.querySelector('button').onclick=clearFilter;
+  const close=el.querySelector('button');close.title=filterSubtype?'Voltar ao tipo':'Limpar filtro';close.setAttribute('aria-label',close.title);close.onclick=filterSubtype?clearSubtype:clearFilter;
 }
 
 function renderLead(x){
-  const comps=[...(x.children||[])].filter(d=>Number.isFinite(d.dif));
-  const bairros=[...(x.bairros||[])].filter(d=>d.v2026>0);
-  const direction=x.dif>=0?1:-1;
-  const same=comps.filter(d=>Math.sign(d.dif)===direction&&d.dif!==0).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif));
-  const opposite=comps.filter(d=>Math.sign(d.dif)===-direction&&d.dif!==0).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif));
-  const topBairro=[...bairros].sort((a,b)=>b.v2026-a.v2026)[0];
-  const topIncrease=[...bairros].sort((a,b)=>b.dif-a.dif)[0];
-  const topReduction=[...bairros].sort((a,b)=>a.dif-b.dif)[0];
-  let headline='',detail='';
-
-  if(!filterType){
-    const [a]=mainDrivers(x),pulse=monthlyPulse(x);
-    if(period===MES.key){
-      headline=`${MES.Nome} fechou com <b>${fmt(x.total2026)} ouvidorias operacionais</b>, ${x.dif>=0?'alta':'redução'} de <b>${pctSigned(x.var)}</b> em relação a ${MES.nome} de 2025${pulse?` e ${pulse.dif>=0?'avanço':'recuo'} de <b>${pctSigned(pulse.var)}</b> em relação a ${MES.anterior} de 2026`:''}.`;
-      detail=[a,opposite[0]].filter(Boolean).map(driver=>
-        `<b>${prettyTypeLabel(driver.nome)}</b> teve ${fmt(Math.abs(driver.dif))} ouvidorias a ${driver.dif>0?'mais':'menos'}`
-      ).join(', enquanto ');
-      if(detail) detail+=' em relação ao mesmo mês de 2025.';
-    }else{
-      headline=`De janeiro a ${MES.nome}, o volume chegou a <b>${fmt(x.total2026)} ouvidorias operacionais</b>, ${x.dif>=0?'alta':'redução'} de <b>${pctSigned(x.var)}</b> em relação ao mesmo período de 2025.`;
-      if(a)detail=`<b>${prettyTypeLabel(a.nome)}</b> registrou ${signed(a.dif)} ouvidorias no saldo acumulado`;
-      if(pulse)detail+=`. No mês mais recente, ${MES.nome} ficou <b>${pctSigned(pulse.var)}</b> em relação a ${MES.anterior} de 2026`;
-      detail+='.';
-    }
-    if(topBairro)detail+=` <b>${prettyPlace(topBairro.nome)}</b> manteve o maior volume territorial, com ${fmt(topBairro.v2026)} registros ${currentPeriodText()}.`;
-  }else if(!filterSubtype){
-    if(same.length){
-      const a=same[0];
-      headline=`Em <b>${prettyTypeLabel(filterType)}</b>, <b>${prettyTypeLabel(a.nome)}</b> teve o maior ${direction>0?'aumento':'recuo'} frente a ${previousPeriodText()}: ${signed(a.dif)} registros (${pctSigned(a.var)}).`;
-      if(opposite[0]) detail=`<b>${prettyTypeLabel(opposite[0].nome)}</b> apresentou movimento contrário, com ${signed(opposite[0].dif)} registros. `;
-    }else headline=`A análise está concentrada em <b>${prettyTypeLabel(filterType)}</b> ${currentPeriodText()}.`;
-    if(topBairro) detail+=`No território, <b>${prettyPlace(topBairro.nome)}</b> teve o maior volume, com ${fmt(topBairro.v2026)} registros ${currentPeriodText()}.`;
+  const lead=document.getElementById('execStrip');
+  lead.innerHTML='<div class="execPath"></div><h2 id="execTitle" class="execTitle" tabindex="-1"></h2><p class="execStory"></p>';
+  const breadcrumbs=lead.querySelector('.execPath');
+  if(filterType){
+    const back=document.createElement('button');
+    back.type='button';
+    back.textContent='Todos os tipos';
+    back.onclick=()=>{
+      const service=filterType;
+      clearFilter();
+      document.getElementById('execDetails').open=true;
+      const rowButton=[...document.querySelectorAll('#execTableRows button')].find(button=>button.dataset.service===service);
+      rowButton?.focus();
+    };
+    breadcrumbs.append(back,' › ');
+    if(filterSubtype){
+      const parent=document.createElement('button');parent.type='button';parent.textContent=filterType;parent.title='Voltar ao tipo';parent.onclick=clearSubtype;
+      breadcrumbs.append(parent,` › ${filterSubtype}`);
+      const up=document.createElement('button');up.type='button';up.className='execDrillUp';up.textContent=`↑ Voltar para ${filterType}`;up.onclick=parent.onclick;
+      lead.querySelector('h2').after(up);
+    }else breadcrumbs.append(filterType);
   }else{
-    headline=`Análise de <b>${prettyTypeLabel(filterSubtype)}</b>, dentro de <b>${prettyTypeLabel(filterType)}</b>, ${currentPeriodText()}.`;
-    const parts=[];
-    if(topBairro) parts.push(`<b>${prettyPlace(topBairro.nome)}</b> teve o maior volume, com ${fmt(topBairro.v2026)} registros`);
-    if(direction>0&&topIncrease&&topIncrease.dif>0) parts.push(`<b>${prettyPlace(topIncrease.nome)}</b> registrou o maior aumento frente a ${previousPeriodText()}, com ${signed(topIncrease.dif)} registros`);
-    if(direction<0&&topReduction&&topReduction.dif<0) parts.push(`<b>${prettyPlace(topReduction.nome)}</b> registrou a maior redução frente a ${previousPeriodText()}, com ${signed(topReduction.dif)} registros`);
-    detail=parts.length?parts.join('. ')+'.':'Use o mapa para explorar a distribuição territorial.';
+    breadcrumbs.textContent='Visão Executiva · Todos os tipos';
   }
-  document.getElementById('execStrip').innerHTML=`<div class="execLead"><small>síntese executiva</small><h2>${headline}</h2><p>${detail}</p></div>`;
-}
-function renderKPIs(x){
-  const movementLabel=x.dif>=0?'Aumento':'Redução';
-  const currentLabel=currentPeriodShort();
-  const previousLabel=previousPeriodShort();
-  document.getElementById('kpis').innerHTML=`
-    <div class="kpiExecutive"><div class="kLabel">Período anterior</div><div class="kValue">${fmt(x.total2025)}</div><div class="kNote">${previousLabel}</div></div>
-    <div class="kpiExecutive feature"><div class="kLabel">Período atual</div><div class="kValue">${fmt(x.total2026)}</div><div class="kNote">${currentLabel}</div></div>
-    <div class="kpiExecutive"><div class="kLabel">${movementLabel}</div><div class="kValue ${cssClass(x.dif)}">${signed(x.dif)}</div><div class="kNote">De ${fmt(x.total2025)} em ${previousLabel} para ${fmt(x.total2026)} em ${currentLabel}</div></div>
-    <div class="kpiExecutive"><div class="kLabel">Variação</div><div class="kValue ${cssClass(x.var||0)}">${pctSigned(x.var)}</div><div class="kNote">Variação de ${currentLabel} em relação a ${previousLabel}</div></div>`;
+  const title=lead.querySelector('h2');
+  title.hidden=!filterType;
+  title.textContent=filterSubtype||filterType||'';
+  document.getElementById('periodComparison').textContent=period==='acumulado'
+    ? `Janeiro a ${MES.nome} de 2026 comparado ao mesmo período de 2025`
+    : `${MES.Nome} de 2026 comparado a ${MES.nome} de 2025`;
+  const story=lead.querySelector('.execStory');
+  const [driver]=mainDrivers(x);
+  const movement=x.dif<0?'redução':'aumento';
+  const direction=x.dif<0?-1:1;
+  const inDirection=rows=>rows.filter(row=>Math.sign(row.dif)===direction).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif));
+  const [neighborhood]=inDirection(x.bairros||[]);
+  let headline='',detail='';
+  if(!filterType&&driver&&x.dif){
+    headline=`${driver.nome} respondeu por ${pct(shareOfMovement(driver.dif,x.dif))} dos ${fmt(Math.abs(x.dif))} registros a ${direction>0?'mais':'menos'}`;
+    detail=period==='acumulado'?` no acumulado até ${MES.nome}.`:` em ${MES.nome}.`;
+  }else if(filterType){
+    const pulse=monthlyPulse(x);
+    if(period!=='acumulado'&&pulse&&Number.isFinite(pulse.var)&&pulse.previous>0){
+      const delta=pulse.current-pulse.previous;
+      headline=delta===0?'O volume se manteve estável em relação ao mês anterior.':`O volume ${delta>0?'cresceu':'recuou'} ${pct(Math.abs(pulse.var))} em relação ao mês anterior.`;
+      detail=` Foram ${fmt(pulse.previous)} registros em ${MES.anterior} e ${fmt(pulse.current)} em ${MES.nome} de 2026.`;
+    }else{
+      const months=getSummary('acumulado').mensal||[];
+      const up=months.filter(d=>d.v2026>d.v2025).length,down=months.filter(d=>d.v2026<d.v2025).length;
+      if(months.length){
+        headline=`O volume superou o de 2025 em ${up} de ${months.length} meses comparáveis.`;
+        detail=` Houve redução em ${down} ${down===1?'mês':'meses'} e estabilidade em ${months.length-up-down}.`;
+      }else{
+        headline=x.dif?`O recorte registrou ${fmt(Math.abs(x.dif))} registros a ${direction>0?'mais':'menos'}.`:'O volume de registros ficou igual ao do período de referência.';
+      }
+    }
+  }else{
+    headline=x.dif?`O recorte registrou ${fmt(Math.abs(x.dif))} registros a ${direction>0?'mais':'menos'}.`:'O volume de registros ficou igual ao do período de referência.';
+  }
+  const bold=document.createElement('strong');
+  bold.textContent=headline;
+  story.append(bold,detail);
 }
 
-function destroyChart(k){if(charts[k])charts[k].destroy();}
+function renderKPIs(x){
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpiExecutive"><div class="kLabel">${previousPeriodShort()}</div><div class="kValue">${fmt(x.total2025)}</div></div>
+    <div class="kpiExecutive execCurrent"><div class="kLabel">${currentPeriodShort()}</div><div class="kValue">${fmt(x.total2026)}</div></div>
+    <div class="kpiExecutive execChange"><div class="kLabel">Variação</div><div class="kValue ${x.dif<0?'neg':''}">${pctSigned(x.var)}</div><div class="kNote">${signed(x.dif)} registros</div></div>`;
+}
+
+function execYearLegend(){const legend=document.createElement('div');legend.className='execVolumeLegend';['2025','2026'].forEach((year,index)=>{const item=document.createElement('span'),swatch=document.createElement('i');item.className='execLegendItem';swatch.className='execLegendSwatch'+(index?' curr':'');swatch.setAttribute('aria-hidden','true');item.append(swatch,year);legend.append(item);});return legend;}
+function renderExecRows(target,title,rows,onSelect,compareVolumes=false,grouped=false){
+  target.replaceChildren();
+  const heading=document.createElement('h3');
+  heading.textContent=title;
+  target.append(heading);
+  const top=[...rows].filter(row=>row.dif).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).slice(0,3);
+  if(!top.length){
+    target.append('Sem diferenças no período.');
+    return;
+  }
+  const max=compareVolumes?Math.max(1,...top.flatMap(row=>[row.v2025,row.v2026])):Math.abs(top[0].dif);
+  if(compareVolumes){
+    target.append(execYearLegend());
+  }
+  top.forEach(row=>{
+    const item=document.createElement('div');
+    item.className='execRow';
+    const label=document.createElement(onSelect?'button':'span');
+    label.textContent=filterSubtype&&target.id==='execTypes'?prettyPlace(row.nome):row.nome;
+    if(onSelect){
+      label.type='button';
+      label.onclick=event=>{
+        onSelect(row.nome);
+        if(event.detail===0&&filterType)document.getElementById('execTitle').focus();
+      };
+    }
+    if(grouped){
+      const track=document.createElement('span'),values=document.createElement('span'),difference=document.createElement('strong');
+      track.className='execGroupedBars';
+      track.setAttribute('aria-hidden','true');
+      [row.v2025,row.v2026].forEach(v=>{const bar=document.createElement('i');bar.style.width=(100*v/max)+'%';track.append(bar);});
+      values.className='execPairValues';
+      difference.textContent=signed(row.dif);
+      values.append(`${fmt(row.v2025)} → ${fmt(row.v2026)}`,difference);
+      item.append(label,track,values);target.append(item);return;
+    }
+    if(compareVolumes){
+      const track=document.createElement('span'),join=document.createElement('i');
+      track.className='execPairTrack';
+      track.setAttribute('aria-hidden','true');
+      const before=100*row.v2025/max,after=100*row.v2026/max;
+      join.style.left=Math.min(before,after)+'%';
+      join.style.width=Math.abs(after-before)+'%';
+      track.append(join);
+      [before,after].forEach(position=>{
+        const point=document.createElement('span');
+        point.style.left=position+'%';
+        track.append(point);
+      });
+      const values=document.createElement('span'),difference=document.createElement('strong');
+      values.className='execPairValues';
+      difference.textContent=signed(row.dif);
+      values.append(`${fmt(row.v2025)} → ${fmt(row.v2026)}`,difference);
+      item.append(label,track,values);
+      target.append(item);
+      return;
+    }
+    const bar=document.createElement('span'),fill=document.createElement('i'),value=document.createElement('b');
+    bar.className='execBar';
+    bar.setAttribute('aria-hidden','true');
+    fill.className=row.dif<0?'neg':'';
+    fill.style.width=`${Math.abs(row.dif)/max*100}%`;
+    value.textContent=signed(row.dif);
+    bar.append(fill);
+    item.append(label,bar,value);
+    target.append(item);
+  });
+}
+
+function renderExecGrid(x){
+  document.getElementById('execGrid').classList.toggle('typeSelected',!!filterType);
+  const types=document.getElementById('execTypes');
+  const areas=document.getElementById('execAreas');
+  areas.hidden=!filterType;
+  if(filterSubtype){
+    renderExecRows(types,'Diferença por bairro',x.bairros,null,true,true);
+  }else if(filterType){
+    renderExecRows(types,'Diferença por subtipo',x.children,name=>setFilter(filterType,name),true,true);
+  }else{
+    renderExecRows(types,'Diferença por tipo',x.children,name=>openServiceAnalysis(name),true,true);
+  }
+  if(filterType)renderExecRows(areas,'Diferença por Área de Planejamento',x.ap,null,true,true);
+}
+
+function destroyChart(k){if(charts[k]){charts[k].destroy();delete charts[k];}}
 function chartBase(){return{responsive:true,maintainAspectRatio:false,layout:{padding:{left:8,right:10,top:4,bottom:4}},plugins:{legend:{labels:{color:'#b8c9de',usePointStyle:true,boxWidth:8,padding:16}},tooltip:{backgroundColor:'#0a1b31',titleColor:'#fff',bodyColor:'#dcecff',borderColor:'#294866',borderWidth:1,padding:12}},scales:{x:{ticks:{color:'#b8c9de'},grid:{color:palette.grid}},y:{ticks:{color:'#b8c9de'},grid:{color:palette.grid}}}};}
 
-const barEndLabels={
-  id:'barEndLabels',
-  afterDatasetsDraw(chart,args,opts){
-    const datasetIndex=opts?.datasetIndex ?? 0;
-    const meta=chart.getDatasetMeta(datasetIndex);
-    const data=chart.data.datasets[datasetIndex]?.data||[];
-    const ctx=chart.ctx;ctx.save();ctx.font='800 12px Segoe UI, Arial';ctx.fillStyle='#f7f9ff';ctx.strokeStyle='rgba(6,17,31,.88)';ctx.lineWidth=4;ctx.textBaseline='middle';
-    meta.data.forEach((bar,i)=>{
-      const v=Number(data[i]);if(!Number.isFinite(v))return;
-      const pos=bar.tooltipPosition();
-      const horizontal=chart.options.indexAxis==='y';
-      if(horizontal){
-        const label=signed(v),width=ctx.measureText(label).width;
-        ctx.textAlign='left';
-        const x=v>=0?pos.x+7:Math.max(chart.chartArea.left+4,pos.x-width-7);
-        ctx.fillText(label,x,pos.y);
-      }
-    });ctx.restore();
-  }
-};
-const linePercentLabels={
-  id:'linePercentLabels',
-  afterDatasetsDraw(chart,args,opts){
-    const idx=opts?.datasetIndex ?? 2;const meta=chart.getDatasetMeta(idx);const data=chart.data.datasets[idx]?.data||[];const ctx=chart.ctx;ctx.save();ctx.font='800 10px Segoe UI, Arial';ctx.fillStyle='#ff9a54';ctx.textAlign='center';ctx.textBaseline='bottom';
-    meta.data.forEach((pt,i)=>{const v=Number(data[i]);if(!Number.isFinite(v))return;const p=pt.tooltipPosition();ctx.fillText(`${v>=0?'+':''}${new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(v)}%`,p.x,p.y-7);});ctx.restore();
-  }
-};
 const apValueLabels={
   id:'apValueLabels',
   afterDatasetsDraw(chart){
@@ -2282,121 +2440,177 @@ const apValueLabels={
     ctx.restore();
   }
 };
-const structureValueLabels={
-  id:'structureValueLabels',
-  afterDatasetsDraw(chart){
-    const ctx=chart.ctx;ctx.save();ctx.font='800 10px Segoe UI, Arial';ctx.fillStyle='#dcecff';ctx.textBaseline='middle';
-    chart.data.datasets.forEach((ds,di)=>{const meta=chart.getDatasetMeta(di);meta.data.forEach((bar,i)=>{const v=Number(ds.data[i]);if(!Number.isFinite(v)||v===0)return;const p=bar.tooltipPosition();ctx.textAlign='left';ctx.fillText(fmt(v),p.x+6,p.y);});});ctx.restore();
-  }
-};
-
 function renderMonthly(){
-  destroyChart('monthly');const x=getSummary('acumulado'),a=x.mensal,c=chartBase();
-  charts.monthly=new Chart(document.getElementById('chartMensal'),{data:{labels:a.map(d=>d.mes),datasets:[{type:'bar',label:'2025',data:a.map(d=>d.v2025),backgroundColor:'rgba(184,201,222,.32)',borderColor:'#b8c9de',borderWidth:1,borderRadius:7},{type:'bar',label:'2026',data:a.map(d=>d.v2026),backgroundColor:'rgba(75,134,189,.75)',borderColor:'#5b9bd5',borderWidth:1,borderRadius:7},{type:'line',label:'Variação %',data:a.map(d=>d.var==null?null:d.var*100),yAxisID:'y1',borderColor:'#e87535',backgroundColor:'#e87535',tension:.3,pointRadius:4,pointHoverRadius:6}]},plugins:[linePercentLabels],options:{...c,layout:{padding:{left:8,right:10,top:22,bottom:4}},plugins:{...c.plugins,linePercentLabels:{datasetIndex:2}},scales:{...c.scales,y:{...c.scales.y,beginAtZero:true,ticks:{color:'#b8c9de',callback:v=>fmt(v)}},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{color:'#e87535',callback:v=>`${v}%`}}}}});
+  destroyChart('monthly');destroyChart('history');
+  const a=getSummary('acumulado').mensal;
+  const detail=!!filterType, history=document.getElementById('execHistory');
+  document.getElementById('execMonthly').hidden=detail;
+  history.hidden=!detail;history.open=false;
+  if(detail){
+    const head=document.getElementById('execHistoryHead');head.replaceChildren();const last=a.at(-1);
+    if(last){const left=document.createElement('span'),value=document.createElement('strong'),label=document.createElement('span'),right=document.createElement('span');value.className='historyValue';value.textContent=fmt(last.v2026);label.className='historyLabel';label.textContent=` registros · ${last.mes}/2026`;left.append(value,label);right.className='historyLabel';right.append(`Mesmo mês de 2025: ${fmt(last.v2025)}`,execVariation(last.var));head.append(left,right);}
+    history.ontoggle=()=>{if(history.open&&!history.hidden&&filterType&&!charts.history)drawMonthlyComparison(a,'chartHistory','history');};
+    return;
+  }
+  history.ontoggle=null;
+  const latest=a.at(-1);
+  const comparison=document.getElementById('execMonthlyComparison');
+  comparison.replaceChildren();
+  if(latest){
+    comparison.append(`${latest.mes} de 2026 × ${latest.mes.toLowerCase()} de 2025 `);
+    const badge=document.createElement('strong');
+    badge.className=latest.var<0?'negative':'positive';
+    badge.textContent=pctSigned(latest.var);
+    comparison.append(badge);
+  }
+  document.getElementById('execMonthlyTitle').textContent=`Ouvidorias por mês · ${filterSubtype||filterType||'todos os tipos'}`;
+  drawMonthlyComparison(a,'chartMensal','monthly');
+}
+function drawMonthlyComparison(a,canvasId,key){
+  const c=chartBase(),premium=key==='history';
+  document.getElementById(premium?'execHistoryLegend':'execMonthlyLegend').replaceChildren(execYearLegend());
+  const datasets=[
+    {label:'2025',field:'v2025',color:'#a7bed4'},
+    {label:'2026',field:'v2026',color:'#90c4ed'}
+  ].map(({label,field,color})=>({
+    label,data:a.map(d=>d[field]),borderColor:color,backgroundColor:color,borderWidth:field==='v2026'?(premium?3:2.2):1.5,
+    ...(premium?{tension:.25,borderDash:field==='v2025'?[5,5]:[],fill:field==='v2026',backgroundColor:field==='v2026'?(ctx=>{const area=ctx.chart.chartArea;if(!area)return 'rgba(144,196,237,.12)';const g=ctx.chart.ctx.createLinearGradient(0,area.top,0,area.bottom);g.addColorStop(0,'rgba(144,196,237,.24)');g.addColorStop(1,'rgba(144,196,237,0)');return g;}):color,pointStyle:'circle'}:{}),
+    pointRadius:a.map((_,index)=>index===a.length-1?4:2),pointHoverRadius:5,
+    pointBackgroundColor:a.map((_,index)=>field==='v2026'&&index===a.length-1?'#ffb482':color),
+    pointBorderColor:a.map((_,index)=>field==='v2026'&&index===a.length-1?'#ffb482':color)
+  }));
+  charts[key]=new Chart(document.getElementById(canvasId),{
+    type:'line',data:{labels:a.map(d=>d.mes),datasets},
+    options:{...c,animation:false,interaction:{mode:'index',intersect:false},
+      plugins:{...c.plugins,legend:{display:false},tooltip:{...c.plugins.tooltip,callbacks:{
+        label:({dataset,raw})=>`${dataset.label}: ${fmt(raw)} registros`,
+        footer:items=>{const d=a[items[0].dataIndex];return [`Diferença: ${signed(d.v2026-d.v2025)}`,`Variação: ${pctSigned(d.var)}`];}
+      }}},
+      scales:{x:{...c.scales.x,grid:{display:false},ticks:{...c.scales.x.ticks,maxRotation:0,callback:index=>a[index]?.mes.slice(0,3)}},
+        y:{...c.scales.y,beginAtZero:true,grid:{...c.scales.y.grid,color:premium?'rgba(145,166,186,.10)':palette.grid},ticks:{color:'#b8c9de',maxTicksLimit:premium?5:undefined,callback:v=>fmt(v)}}}
+    }
+  });
 }
 
 function componentsFor(x){
   if(x.children?.length) return [...x.children].filter(d=>d.v2025||d.v2026);
-  return [...x.bairros].filter(d=>d.v2025||d.v2026).sort((a,b)=>b.v2026-a.v2026).slice(0,8);
+  return [...x.bairros].filter(d=>d.v2025||d.v2026);
 }
-function canDrill(){return level()!=='subtipo';}
-function drillItem(item){if(!item)return;if(level()==='all')setFilter(item.nome);else if(level()==='tipo')setFilter(filterType,item.nome);}
-
-function renderGrowth(x){
-  destroyChart('growth');
-  let arr=componentsFor(x).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).slice(0,8);
-  const c=chartBase();
-  document.getElementById('growthTitle').textContent=x.children?.length?(level()==='all'?'Aumento e redução por tipo':'Aumento e redução por subtipo'):'Aumento e redução por bairro';
-  document.getElementById('growthHint').textContent=x.children?.length?(canDrill()?`Diferença em registros entre ${previousPeriodShort()} e ${currentPeriodShort()} • clique para filtrar`:`Diferença em registros entre ${previousPeriodShort()} e ${currentPeriodShort()}`):`Diferença em registros por bairro entre ${previousPeriodShort()} e ${currentPeriodShort()}`;
-  const labels=arr.map(d=>wrapLabel(d.nome,20));
-  const box=document.getElementById('chartContrib').parentElement;box.style.height=`${Math.max(340,arr.length*52+80)}px`;
-  charts.growth=new Chart(document.getElementById('chartContrib'),{type:'bar',data:{labels,datasets:[{label:'Registros a mais / a menos',data:arr.map(d=>d.dif),backgroundColor:arr.map(d=>d.dif>=0?'rgba(232,117,53,.78)':'rgba(120,170,163,.78)'),borderRadius:8,barThickness:20,maxBarThickness:24}]},plugins:[barEndLabels],options:{...c,indexAxis:'y',layout:{padding:{left:8,right:64,top:4,bottom:4}},onClick:(evt,els)=>{if(els.length&&canDrill())drillItem(arr[els[0].index]);},plugins:{...c.plugins,barEndLabels:{datasetIndex:0},legend:{display:false},tooltip:{...c.plugins.tooltip,callbacks:{label:(ctx)=>`${ctx.raw>=0?'Aumento':'Redução'}: ${signed(ctx.raw)} registros`}}},scales:{x:{grace:'18%',ticks:{color:'#b8c9de',callback:v=>signed(v)},grid:{color:palette.grid}},y:{ticks:{color:'#dcecff',autoSkip:false,font:{size:11}},grid:{display:false}}}}});
+function openServiceAnalysis(name){
+  setFilter(name);
+  document.getElementById('execTitle').focus();
 }
 
-function renderStructure(x){
-  destroyChart('structure');
-  let arr=componentsFor(x).sort((a,b)=>b.v2026-a.v2026);
-  const cap=level()==='all'?8:10;
-  if(arr.length>cap)arr=arr.slice(0,cap);
-  const c=chartBase();
-  const isLeaf=!x.children?.length;
-  document.getElementById('structureTitle').textContent=isLeaf?'Concentração territorial do período':level()==='all'?'Composição das ouvidorias':`Subtipos de ${filterType}`;
-  document.getElementById('structureHint').textContent=isLeaf?'Principais bairros por volume • 2025 × 2026':`2025 × 2026 • ${canDrill()?'clique em uma barra para aprofundar':'filtros selecionados'}${level()==='all'?' • demais tipos permanecem disponíveis no Analítico':''}`;
-  const labels=arr.map(d=>wrapLabel(d.nome,24));
-  const box=document.getElementById('chartStructure').parentElement;
-  box.style.height=`${Math.max(440,arr.length*58+100)}px`;
-  charts.structure=new Chart(document.getElementById('chartStructure'),{
-    type:'bar',
-    data:{
-      labels,
-      datasets:[
-        {label:'2025',data:arr.map(d=>d.v2025),backgroundColor:'rgba(184,201,222,.26)',borderColor:'#b8c9de',borderWidth:1,borderRadius:8,barThickness:16,maxBarThickness:20},
-        {label:'2026',data:arr.map(d=>d.v2026),backgroundColor:'rgba(75,134,189,.78)',borderColor:'#5b9bd5',borderWidth:1,borderRadius:8,barThickness:16,maxBarThickness:20}
-      ]
-    },
-    options:{
-      ...c,
-      indexAxis:'y',
-      layout:{padding:{left:8,right:58,top:4,bottom:4}},
-      onClick:(evt,els)=>{if(els.length&&canDrill())drillItem(arr[els[0].index]);},
-      plugins:{
-        ...c.plugins,
-        tooltip:{
-          ...c.plugins.tooltip,
-          callbacks:{
-            afterBody:(items)=>{
-              const i=items?.[0]?.dataIndex;
-              const d=arr[i];
-              return d?`Diferença: ${signed(d.dif)} registros • Variação: ${pctSigned(d.var)}`:'';
-            }
-          }
-        }
-      },
-      scales:{
-        x:{grace:'18%',ticks:{color:'#b8c9de',callback:v=>fmt(v)},grid:{color:palette.grid}},
-        y:{ticks:{color:'#dcecff',autoSkip:false,font:{size:11}},grid:{display:false}}
+function execVariation(value){const flag=document.createElement('span');flag.className=`execRate ${value<0?'negative':value>0?'positive':''}`;flag.textContent=pctSigned(value);return flag;}
+function appendServiceBreakdown(container,title,rows){
+  const section=document.createElement('section');
+  const heading=document.createElement('h4');
+  heading.textContent=title;
+  const table=document.createElement('table');
+  table.className='execTable';
+  table.innerHTML='<thead><tr><th scope="col">Recorte</th><th scope="col">2025</th><th scope="col">2026</th><th scope="col">Diferença</th><th scope="col">Variação</th></tr></thead>';
+  const body=table.createTBody();
+  [...rows].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).forEach(item=>{
+    const row=body.insertRow();
+    [item.nome,fmt(item.v2025),fmt(item.v2026),signed(item.dif)].forEach(value=>{row.insertCell().textContent=value;});row.insertCell().append(execVariation(item.var));
+  });
+  section.append(heading,table);
+  container.append(section);
+}
+
+function renderExecTable(x){
+  const areaDetails=document.getElementById('execAreaDetails');
+  const areaRows=document.getElementById('execAreaRows');
+  areaDetails.hidden=!filterType;
+  areaRows.replaceChildren();
+  if(filterType)appendServiceBreakdown(areaRows,'Áreas de Planejamento',x.ap||[]);
+  const category=filterSubtype?'bairro':filterType?'subtipo':'tipo';
+  document.getElementById('execDetailsTitle').textContent=`Comparação por ${category}`;
+  document.getElementById('execTableName').textContent=category[0].toUpperCase()+category.slice(1);
+  document.getElementById('execTablePrevious').textContent=previousPeriodShort();
+  document.getElementById('execTableCurrent').textContent=currentPeriodShort();
+  const body=document.getElementById('execTableRows');
+  body.replaceChildren();
+  const rows=filterSubtype?x.bairros:x.children;
+  [...rows].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).forEach(item=>{
+    const row=body.insertRow(), name=row.insertCell();
+    let trigger;
+    if(filterSubtype){
+      name.textContent=prettyPlace(item.nome);
+    }else{
+      trigger=document.createElement('button');
+      trigger.type='button';
+      if(!filterType){
+        const chevron=document.createElement('span');
+        chevron.className='serviceChevron';
+        chevron.setAttribute('aria-hidden','true');
+        chevron.textContent='›';
+        trigger.dataset.service=item.nome;
+        trigger.append(chevron,item.nome);
+        trigger.onclick=()=>openServiceAnalysis(item.nome);
+      }else{
+        trigger.textContent=item.nome;
+        trigger.onclick=()=>setFilter(filterType,item.nome);
       }
-    },
-    plugins:[structureValueLabels]
+      name.append(trigger);
+    }
+    row.insertCell().textContent=fmt(item.v2025);
+    row.insertCell().textContent=fmt(item.v2026);
+    row.insertCell().textContent=signed(item.dif);
+    const variation=row.insertCell(), flag=document.createElement('span');
+    flag.className=`execRate ${item.var<0?'negative':item.var>0?'positive':''}`;
+    flag.textContent=pctSigned(item.var);
+    variation.append(flag);
   });
 }
 
 function renderInsights(x){
   const comp=componentsFor(x);if(!comp.length){document.getElementById('insights').innerHTML='';return;}
+  const direction=x.dif>=0?1:-1;
   const vol=[...comp].sort((a,b)=>b.v2026-a.v2026)[0];
   const movement=[...comp].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif))[0];
   const relevant=relevantForRate(comp,x.total2026);
   const positives=relevant.filter(d=>d.var!=null&&d.var>0);
   const negatives=relevant.filter(d=>d.var!=null&&d.var<0);
   const rateTop=positives.length?[...positives].sort((a,b)=>b.var-a.var)[0]:(negatives.length?[...negatives].sort((a,b)=>a.var-b.var)[0]:null);
-  const label=x.children?.length?(level()==='all'?'tipo':'subtipo'):'bairro';
-  const moveTag=movement.dif>=0?'Maior aumento em quantidade':'Maior redução em quantidade';
-  const moveText=movement.dif>=0?`${signed(movement.dif)} registros a mais`:`${fmt(Math.abs(movement.dif))} registros a menos`;
-  const rateTag=rateTop?(rateTop.var>=0?'Maior variação percentual positiva':'Maior variação percentual negativa'):'Variação percentual';
-  const rateText=rateTop?`${pctSigned(rateTop.var)}`:'Sem categoria elegível para destaque.';
+  const volumeTitle=period==='acumulado'?`Mais registros de janeiro a ${MES.nome} de 2026`:`Mais registros em ${MES.nome} de 2026`;
+  const volumeShare=vol.part!=null?` Equivale a <strong class="readingUp">${pct(vol.part)}</strong> do total ${filterSubtype?'desse subtipo':'desse tipo'} ${period==='acumulado'?'no acumulado':'no mês'}.`:'';
+  const moveTag=movement.dif>=0?'Maior aumento em número de registros':'Maior redução em número de registros';
+  const rateTag=rateTop?(rateTop.var>=0?'Maior aumento percentual':'Maior queda percentual'):'Variação percentual';
+  const rateText=rateTop?`De ${fmt(rateTop.v2025)} registros em ${previousPeriodShort()} para ${fmt(rateTop.v2026)} em ${currentPeriodShort()}. <strong class="${rateTop.dif<0?'readingDown':'readingUp'}">${fmt(Math.abs(rateTop.dif))} registros a ${rateTop.dif>0?'mais':'menos'} (${pctSigned(rateTop.var)})</strong>.`:'Sem categoria elegível para destaque.';
   if(!filterType){
     const pulse=monthlyPulse(x);
-    const changes=[...comp].sort((a,b)=>b.dif-a.dif);
-    const increase=changes[0]?.dif>0?changes[0]:null;
-    const decrease=changes.at(-1)?.dif<0?changes.at(-1):null;
-    const recent=pulse
-      ?`O volume passou de <strong>${fmt(pulse.previous)}</strong> em ${MES.anterior} para <strong>${fmt(pulse.current)}</strong> em ${MES.nome} de 2026, variação de <strong>${pctSigned(pulse.var)}</strong> frente ao mês anterior.`
-      :'Comparação mensal indisponível.';
-    const result=period===MES.key?recent:
-      `Entre janeiro e ${MES.nome}, as ouvidorias operacionais ficaram <strong>${pctSigned(x.var)}</strong> em relação ao mesmo período de 2025.`;
-    document.getElementById('insights').innerHTML=
-      `<div class="insightCard"><div class="tag">${period===MES.key?'Variação frente ao mês anterior':'Resultado acumulado'}</div><b>${fmt(x.total2026)} registros</b><p>${result}</p></div>
-       <div class="insightCard"><div class="tag">Maior aumento em quantidade</div><b>${increase?prettyTypeLabel(increase.nome):'Sem aumento'}</b><p>${increase?`${fmt(increase.dif)} ouvidorias operacionais adicionais frente ao mesmo período de 2025.`:''}</p></div>
-       <div class="insightCard"><div class="tag">Maior redução em quantidade</div><b>${decrease?prettyTypeLabel(decrease.nome):'Sem redução'}</b><p>${decrease?`${fmt(-decrease.dif)} ouvidorias operacionais a menos frente ao mesmo período de 2025.`:''}</p></div>`;
+    const [first,second]=mainDrivers(x);
+    const opposite=[...comp].filter(row=>Math.sign(row.dif)===-direction).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif))[0];
+    const drivers=[first,second].filter(Boolean);
+    const combined=drivers.reduce((total,row)=>total+row.dif,0);
+    document.getElementById('insights').innerHTML=`
+      <div class="insightCard"><div class="tag">Mês anterior</div><b>${MES.Nome} × ${MES.anterior}/2026</b><p>${pulse?`De ${fmt(pulse.previous)} para ${fmt(pulse.current)} registros (<strong class="${pulse.var<0?'readingDown':'readingUp'}">${pctSigned(pulse.var)}</strong>).`:'Comparação indisponível.'}</p></div>
+      <div class="insightCard"><div class="tag">Principais contribuições</div><b>${drivers.map(row=>row.nome).join(' e ')||'Sem destaque'}</b><p>${drivers.length&&x.dif?`<strong class="${combined<0?'readingDown':'readingUp'}">${signed(combined)} registros</strong> frente a ${previousPeriodShort()}, ou <strong>${pct(shareOfMovement(combined,x.dif))}</strong> dos ${fmt(Math.abs(x.dif))} registros a ${x.dif<0?'menos':'mais'} no total.`:''}</p></div>
+      <div class="insightCard"><div class="tag">${direction>0?'Maior redução':'Maior aumento'}</div><b>${opposite?.nome||'Sem destaque'}</b><p>${opposite?`<strong class="${opposite.dif<0?'readingDown':'readingUp'}">${signed(opposite.dif)} registros</strong> frente a ${previousPeriodShort()}.`:''}</p></div>`;
     return;
   }
   if(level()==='tipo'&&vol.part>=.9){
     const topTerritory=[...(x.bairros||[])].filter(d=>d.v2026>0).sort((a,b)=>b.dif-a.dif)[0];
     const movementLabel=x.dif>=0?'aumento':'redução';
-    document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Resultado do tipo</div><b>${filterType}</b><p>O volume passou de <strong>${fmt(x.total2025)}</strong> em ${previousPeriodShort()} para <strong>${fmt(x.total2026)}</strong> registros em ${currentPeriodShort()}, ${movementLabel} de <strong>${fmt(Math.abs(x.dif))}</strong> (${pctSigned(x.var)}).</p></div><div class="insightCard"><div class="tag">Concentração interna</div><b>${vol.nome}</b><p>O subtipo concentra <strong>${pct(vol.part)}</strong> das manifestações de ${prettyTypeLabel(filterType)} ${currentPeriodText()}. Os demais subtipos têm participação residual.</p></div><div class="insightCard"><div class="tag">Principal destaque territorial</div><b>${topTerritory?.nome||'Não informado'}</b><p>${topTerritory?`Registrou a maior contribuição territorial para a variação, com <strong>${signed(topTerritory.dif)}</strong> registros frente a ${previousPeriodShort()}.`:'Não há território elegível para destaque neste filtro.'}</p></div>`;
+    document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Resultado do tipo</div><b>${filterType}</b><p>O volume passou de <strong>${fmt(x.total2025)}</strong> em ${previousPeriodShort()} para <strong>${fmt(x.total2026)}</strong> registros em ${currentPeriodShort()}, ${movementLabel} de <strong>${fmt(Math.abs(x.dif))}</strong> (${pctSigned(x.var)}).</p></div><div class="insightCard"><div class="tag">Concentração interna</div><b>${vol.nome}</b><p>O subtipo concentra <strong>${pct(vol.part)}</strong> dos registros de ${prettyTypeLabel(filterType)} ${currentPeriodText()}. ${vol.part<1?' Os demais subtipos têm participação residual.':''}</p></div><div class="insightCard"><div class="tag">Principal destaque territorial</div><b>${topTerritory?prettyPlace(topTerritory.nome):'Não informado'}</b><p>${topTerritory?`Registrou a maior contribuição territorial para a variação, com <strong>${signed(topTerritory.dif)}</strong> registros frente a ${previousPeriodShort()}.`:'Não há território elegível para destaque neste filtro.'}</p></div>`;
     return;
   }
-  document.getElementById('insights').innerHTML=`<div class="insightCard"><div class="tag">Maior volume • ${label}</div><b>${vol.nome}</b><p><strong>${fmt(vol.v2026)}</strong> registros ${currentPeriodText()}.${vol.part!=null?` Representa <strong>${pct(vol.part)}</strong> do volume operacional filtrado.`:''}</p></div><div class="insightCard"><div class="tag">${moveTag} • ${label}</div><b>${movement.nome}</b><p><strong>${moveText}</strong> na comparação entre ${previousPeriodShort()} e ${currentPeriodShort()}. Variação: <strong>${pctSigned(movement.var)}</strong>.</p></div><div class="insightCard"><div class="tag">${rateTag} • ${label}</div><b>${rateTop?.nome||'Não informado'}</b><p><strong>${rateText}</strong> na comparação entre ${previousPeriodShort()} e ${currentPeriodShort()}. Categorias de volume muito pequeno permanecem disponíveis no Analítico.</p></div>`;
+  const cards=[];
+  const card=(tag,name,body)=>`<div class="insightCard"><div class="tag">${tag}</div><b>${filterSubtype?prettyPlace(name):name}</b><p>${body}</p></div>`;
+  const movementText=row=>row.dif===0?`Sem alteração frente a ${previousPeriodShort()}.`:`De ${fmt(row.v2025)} em ${previousPeriodShort()} para ${fmt(row.v2026)} em ${currentPeriodShort()}. <strong class="${row.dif<0?'readingDown':'readingUp'}">${fmt(Math.abs(row.dif))} registros a ${row.dif<0?'menos':'mais'} (${pctSigned(row.var)})</strong>.`;
+  const same=rateTop&&rateTop.nome===movement.nome;
+  cards.push(card(volumeTitle,vol.nome,`<strong class="readingUp">${fmt(vol.v2026)} registros</strong>.${volumeShare}`));
+  cards.push(card(same?(movement.dif>0?'Maior aumento absoluto e percentual':'Maior redução absoluta e percentual'):moveTag,movement.nome,movementText(movement)));
+  if(rateTop&&!same){
+    cards.push(card(rateTag,rateTop.nome,rateText));
+  }else{
+    const distinct=comp.filter(d=>d.nome!==movement.nome&&d.nome!==vol.nome&&d.dif!==0);
+    const opposite=distinct.filter(d=>Math.sign(d.dif)===-Math.sign(movement.dif)).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif))[0];
+    const alternative=opposite||distinct.sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif))[0];
+    if(alternative)cards.push(card(opposite?(alternative.dif<0?'Maior redução entre os demais':'Maior aumento entre os demais'):'Outro movimento relevante',alternative.nome,movementText(alternative)));
+  }
+  document.getElementById('insights').innerHTML=cards.join('');
 }
 function renderBairroRankings(x){const bairros=[...x.bairros].filter(b=>b.v2026>0);const topVol=bairros.slice().sort((a,b)=>b.v2026-a.v2026).slice(0,5);const topGrowth=bairros.slice().sort((a,b)=>b.dif-a.dif).slice(0,5);document.getElementById('rankVolume').innerHTML=buildRank(topVol,'v2026',topVol[0]?.v2026||1);document.getElementById('rankGrowth').innerHTML=buildRank(topGrowth,'dif',topGrowth[0]?.dif||1);}
 function buildRank(arr,metric,maxValue){return arr.map((d,i)=>{const main=metric==='v2026'?fmt(d.v2026):signed(d.dif);const width=Math.max(6,(Math.abs(metric==='v2026'?d.v2026:d.dif)/Math.abs(maxValue||1))*100);return `<div class="rankItem"><div class="rankPos">${i+1}</div><div class="rankName" title="${d.nome}">${d.nome}</div><div class="rankValue">${main}</div><div class="rankDelta ${cssClass(d.dif)}">${pctSigned(d.var)}</div><div class="rankBar"><i style="width:${width}%"></i></div></div>`}).join('');}
@@ -2440,7 +2654,7 @@ function renderTable(){
     head.textContent='Subtipo';
     hint.textContent='Detalhamento do tipo selecionado. Selecione um subtipo para aprofundar a leitura no painel.';
     crumb.innerHTML=`<button type="button" id="crumbAll">Todos os tipos</button><span class="sep">›</span>${filterSubtype?`<button type="button" id="crumbType">${prettyTypeLabel(filterType)}</button><span class="sep">›</span><span class="current">${prettyTypeLabel(filterSubtype)}</span>`:`<span class="current">${prettyTypeLabel(filterType)}</span>`}`;
-    back.style.display='inline-flex';
+    back.style.display='inline-flex';back.textContent=filterSubtype?'Voltar ao tipo':'Voltar aos tipos';
     setTimeout(()=>{const b=document.getElementById('crumbAll');if(b)b.onclick=clearFilter;const t=document.getElementById('crumbType');if(t)t.onclick=clearSubtype;},0);
   }
   const sorted=[...rows].sort((a,b)=>b.v2026-a.v2026);

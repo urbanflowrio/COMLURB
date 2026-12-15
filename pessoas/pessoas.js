@@ -19,7 +19,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const nf = (v) => (v === null || v === undefined ? "•" : Number(v).toLocaleString("pt-BR"));
   const pct = (a, b, d = 1) => (a === null || b === null || a === undefined || b === undefined || !b ? null : (100 * a) / b);
-  const pf = (p, d = 1) => (p === null ? "•" : p.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%");
+  const pf = (p, d = 1) => (p === null ? "•" : p.toLocaleString("pt-BR", { maximumFractionDigits: Math.min(d, 1) }) + "%");
   const SUPR = '<span class="supr" title="Suprimido para proteção estatística">•</span>';
   const garisDe = (u) => (Number.isFinite(u.fam?.[0]) && Number.isFinite(u.fam?.[1]) ? u.fam[0] + u.fam[1] : null);
   const detalheGaris = (u) => `${nf(u.fam?.[0] ?? null)} efetivos · ${nf(u.fam?.[1] ?? null)} temporários`;

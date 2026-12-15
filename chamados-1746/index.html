@@ -1152,7 +1152,7 @@ h2 {
   .execRate{display:inline-block;min-width:64px;padding:4px 6px;border-radius:5px;background:#132a40}
 
   .execGrid.typeSelected #execMonthly{grid-column:1/-1}
-  #execHistory{margin-top:14px} #execHistory summary{cursor:pointer;font-weight:750;color:#dcecff} #execHistory .execTable{width:100%} .execGroupedBars{display:grid;gap:4px;min-width:0} .execGroupedBars i{display:block;height:6px;border-radius:3px;background:#a7bed4} .execGroupedBars i:last-child{background:#90c4ed} .execVolumeLegend{display:flex;align-items:center;flex-wrap:wrap;gap:14px;font-size:11px;color:#bdcfe1;margin:0 0 8px}.execLegendItem{display:inline-flex;align-items:center;gap:6px}.execLegendSwatch{display:inline-block;width:10px;height:10px;border-radius:50%;background:#a7bed4}.execLegendSwatch.curr{background:#90c4ed}.execLegendSwatch{width:16px;height:16px}.execLegendItem{gap:4px}#execHistoryChartBox{height:235px;position:relative;margin:14px 0 18px}#execHistory .execTableWrap{overflow-x:auto}
+  #execHistory{margin-top:14px} #execHistory summary{cursor:pointer;font-weight:750;color:#dcecff} #execHistory .execTable{width:100%} .execGroupedBars{display:grid;gap:4px;min-width:0} .execGroupedBars i{display:block;height:6px;border-radius:3px;background:#a7bed4} .execGroupedBars i:last-child{background:#90c4ed} .execVolumeLegend{display:flex;align-items:center;flex-wrap:wrap;gap:14px;font-size:11px;color:#bdcfe1;margin:0 0 8px}.execLegendItem{display:inline-flex;align-items:center;gap:6px}.execLegendSwatch{display:inline-block;width:10px;height:10px;border-radius:50%;background:#a7bed4}.execLegendSwatch.curr{background:#90c4ed}.execLegendSwatch{width:16px;height:16px}.execLegendItem{gap:4px}#execHistoryChartBox{height:clamp(275px,23vw,370px);position:relative;margin:12px 0 8px} .execHistoryHead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:20px 0 4px}.execHistoryHead .historyValue{font-size:25px;font-weight:800;color:#eef5ff}.execHistoryHead .historyLabel{font-size:12px;color:#a9c0d6}.execHistoryHead .execRate{margin-left:10px;font-size:13px}.execHistoryPlot{max-width:1280px;margin:0 auto;padding:0 8px 12px}#execHistory .execTableWrap{overflow-x:auto}
   .execRow{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(25px,1fr) auto;align-items:center;gap:9px;padding:7px 3px;border-bottom:1px solid #23394e;font-size:13px}
   .execRow:last-child{border-bottom:0}
   .execPairTrack{height:12px;position:relative;background:linear-gradient(#35506a,#35506a) center/100% 1px no-repeat}
@@ -1229,8 +1229,7 @@ h2 {
         </div>
         <details id="execHistory" hidden>
           <summary>Histórico mensal</summary>
-          <div id="execHistoryChartBox"><canvas id="chartHistory" role="img" aria-label="Histórico mensal comparativo de 2025 e 2026"></canvas></div>
-          <div class="execTableWrap" role="region" aria-label="Histórico mensal" tabindex="0"><table class="execTable"><thead><tr><th scope="col">Mês</th><th scope="col">2025</th><th scope="col">2026</th><th scope="col">Variação</th></tr></thead><tbody id="execHistoryRows"></tbody></table></div>
+          <div class="execHistoryPlot"><div id="execHistoryHead" class="execHistoryHead"></div><div id="execHistoryChartBox"><canvas id="chartHistory" role="img" aria-label="Histórico mensal comparativo de 2025 e 2026"></canvas></div><p class="hint">Passe o mouse ou toque em um mês para consultar os valores e a variação.</p></div>
         </details>
         <details id="execDetails">
           <summary id="execDetailsTitle">Ver comparativo completo por serviço</summary>
@@ -2478,9 +2477,9 @@ function renderMonthly(){
   const detail=!!filterType, history=document.getElementById('execHistory');
   document.getElementById('execMonthly').hidden=detail;
   history.hidden=!detail;history.open=false;
-  const rows=document.getElementById('execHistoryRows');rows.replaceChildren();
   if(detail){
-    a.forEach(d=>{const tr=document.createElement('tr');[d.mes,fmt(d.v2025),fmt(d.v2026),pctSigned(d.var)].forEach((v,i)=>{const td=document.createElement(i===0?'th':'td');if(i===0)td.scope='row';if(i===3)td.append(execVariation(d.var));else td.textContent=v;tr.append(td);});rows.append(tr);});
+    const head=document.getElementById('execHistoryHead');head.replaceChildren();const last=a.at(-1);
+    if(last){const left=document.createElement('span'),value=document.createElement('strong'),label=document.createElement('span'),right=document.createElement('span');value.className='historyValue';value.textContent=fmt(last.v2026);label.className='historyLabel';label.textContent=` chamados · ${last.mes}/2026`;left.append(value,label);right.className='historyLabel';right.append(`Mesmo mês de 2025: ${fmt(last.v2025)}`,execVariation(last.var));head.append(left,right);}
     history.ontoggle=()=>{if(history.open&&!history.hidden&&filterType&&!charts.history)drawMonthlyComparison(a,'chartHistory','history');};
     return;
   }
@@ -2499,12 +2498,13 @@ function renderMonthly(){
   drawMonthlyComparison(a,'chartMensal','monthly');
 }
 function drawMonthlyComparison(a,canvasId,key){
-  const c=chartBase();
+  const c=chartBase(),premium=key==='history';
   const datasets=[
     {label:'2025',field:'v2025',color:'#a7bed4'},
     {label:'2026',field:'v2026',color:'#90c4ed'}
   ].map(({label,field,color})=>({
-    label,data:a.map(d=>d[field]),borderColor:color,backgroundColor:color,borderWidth:field==='v2026'?2.2:1.5,
+    label,data:a.map(d=>d[field]),borderColor:color,backgroundColor:color,borderWidth:field==='v2026'?(premium?3:2.2):1.5,
+    ...(premium?{tension:.25,borderDash:field==='v2025'?[5,5]:[],fill:field==='v2026',backgroundColor:field==='v2026'?(ctx=>{const area=ctx.chart.chartArea;if(!area)return 'rgba(144,196,237,.12)';const g=ctx.chart.ctx.createLinearGradient(0,area.top,0,area.bottom);g.addColorStop(0,'rgba(144,196,237,.24)');g.addColorStop(1,'rgba(144,196,237,0)');return g;}):color,pointStyle:'circle'}:{}),
     pointRadius:a.map((_,index)=>index===a.length-1?4:2),pointHoverRadius:5,
     pointBackgroundColor:a.map((_,index)=>field==='v2026'&&index===a.length-1?'#ffb482':color),
     pointBorderColor:a.map((_,index)=>field==='v2026'&&index===a.length-1?'#ffb482':color)
@@ -2514,10 +2514,10 @@ function drawMonthlyComparison(a,canvasId,key){
     options:{...c,animation:false,interaction:{mode:'index',intersect:false},
       plugins:{...c.plugins,tooltip:{...c.plugins.tooltip,callbacks:{
         label:({dataset,raw})=>`${dataset.label}: ${fmt(raw)} chamados`,
-        footer:items=>`Variação frente ao mesmo mês de 2025: ${pctSigned(a[items[0].dataIndex].var)}`
+        footer:items=>{const d=a[items[0].dataIndex];return [`Diferença: ${signed(d.v2026-d.v2025)}`,`Variação: ${pctSigned(d.var)}`];}
       }}},
       scales:{x:{...c.scales.x,grid:{display:false},ticks:{...c.scales.x.ticks,maxRotation:0,callback:index=>a[index]?.mes.slice(0,3)}},
-        y:{...c.scales.y,beginAtZero:true,ticks:{color:'#b8c9de',callback:v=>fmt(v)}}}
+        y:{...c.scales.y,beginAtZero:true,grid:{...c.scales.y.grid,color:premium?'rgba(145,166,186,.10)':palette.grid},ticks:{color:'#b8c9de',maxTicksLimit:premium?5:undefined,callback:v=>fmt(v)}}}
     }
   });
 }

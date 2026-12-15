@@ -363,7 +363,7 @@ td strong{color:white}
     <div class="badges">
       <div class="badge">Ano: <strong id="bAno">N/D</strong></div>
       <div class="badge">Mês: <strong id="bMes">N/D</strong></div>
-      <div class="badge">Tolerância: <strong id="bTol">3,0%</strong></div>
+      <div class="badge">Tolerância: <strong id="bTol">3%</strong></div>
       <div class="badge">Registros: <strong id="bRegs">N/D</strong></div>
     </div>
   </header>
@@ -561,8 +561,8 @@ let dados = [];
 
 const $ = id => document.getElementById(id);
 const brl = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
-const brl2 = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2});
-const pct = v => Number(v||0).toLocaleString("pt-BR",{style:"percent",minimumFractionDigits:1,maximumFractionDigits:1});
+const brl2 = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const pct = v => Number(v||0).toLocaleString("pt-BR",{style:"percent",maximumFractionDigits:1});
 const num = v => Number(v||0).toLocaleString("pt-BR",{maximumFractionDigits:1});
 
 function normalizarNumero(v){

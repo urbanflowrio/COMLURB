@@ -51,11 +51,7 @@ test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
  const amounts=await page.evaluate(()=>{const r=window.DAF_DATA.pagamentosAcumulados.filter(x=>x.servico==='APA'||x.servico.includes('Preparo de Alimentos'));return r.map(x=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(x.pago));});
  expect(amounts.length).toBeGreaterThan(0);
  for(const amount of amounts)await expect(page.locator('#serviceBars .detailTable')).toContainText(amount);
- await page.locator('#dafExpand').click();
- const executive=page.frameLocator('#dafFrame');
- await expect(executive.locator('#kpis .kpi')).toHaveCount(4);
- await expect(executive.locator('.tabs, #investigacao, #metodologia, #goInvestigate')).toHaveCount(0);
- await page.locator('#dafExpand').click();
+ await expect(page.locator('#inteligencia-daf, #dafExpand, #dafFrame')).toHaveCount(0);
  await fit(page);await capture(page,info,'daf');expect(err).toEqual([]);
 });
 test('Home e Boletim: falha de carga não exibe fechamento como vigente',async({page})=>{

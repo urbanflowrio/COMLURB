@@ -407,13 +407,3 @@ function init(){
   load();
 }
 document.addEventListener("DOMContentLoaded",init);
-
-// DAF consolidation: keeps the existing operational view and expands the historical diagnosis in place.
-document.addEventListener('DOMContentLoaded',()=>{
- const btn=document.getElementById('dafExpand'),wrap=document.getElementById('dafFrameWrap'),frame=document.getElementById('dafFrame');
- if(!btn||!wrap||!frame)return;
- function toggle(open){wrap.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'Recolher análise estratégica':'Abrir análise estratégica';if(open&&!frame.src)frame.src=frame.dataset.src;}
- btn.addEventListener('click',()=>toggle(wrap.hidden));
- if(location.hash==='#inteligencia-daf'){toggle(true);document.getElementById('inteligencia-daf').scrollIntoView();}
- window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==frame.contentWindow)return;const d=event.data;if(d&&d.type==='daf-resize'&&Number.isFinite(d.height)){frame.style.height=Math.min(16000,Math.max(500,d.height+16))+'px';}});
-});

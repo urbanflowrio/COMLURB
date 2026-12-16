@@ -105,3 +105,5 @@ A consulta de lançamentos e de débitos por unidade passa a ficar no drill por 
 A consulta usa todas as secretarias e competências do exercício selecionado. Os controles de secretaria, competência e limpeza de filtros foram retirados da abertura. A competência continua acessível ao detalhar uma unidade.
 
 Os atalhos do topo para **Resultado geral: evolução mensal e unidades** e **Serviços com débitos** foram retirados. A consulta por serviço e a análise da Diretoria seguem abaixo dos indicadores.
+
+O bloco **Para aprofundar** foi retirado do painel. O endereço legado `/daf/` leva à página principal do Balanço de Receita. O snapshot financeiro continua na pasta `balanco-receita/inteligencia/`.

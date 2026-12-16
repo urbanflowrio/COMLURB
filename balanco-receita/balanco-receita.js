@@ -11,10 +11,9 @@ let payment2026Rows=[],debtRows=[],billed2026Rows=[],period="2026",selectedDebtY
 
 function renderExecutiveContext(a){
  const snap=window.DAF_DATA, series=monthlySeries(), last=series.at(-1), prev=series.at(-2);
- $("receitaReference").textContent=(period==="2026"&&last?series[0].label+" a "+last.label+" de 2026":periodLabel())+" · todas as secretarias";
  $("execTitle").textContent=period==="2026"?`O faturamento bruto acumulado atingiu ${macro(a.billed)}. Os débitos em aberto somam ${macro(a.debt)}.`:`Os débitos de exercícios anteriores somam ${macro(a.debt)} no recorte selecionado.`;
  $("execLead").textContent=period==="2026"&&last&&prev&&prev.value>0&&competenciasConsecutivas(prev.key,last.key)?`${last.label} registrou ${macro(last.value)} de faturamento, ${last.value>=prev.value?"crescimento":"redução"} de ${percent.format(Math.abs(last.value/prev.value-1))} frente a ${prev.label.toLowerCase()}.`:"";
- $("insightScope").textContent=$("receitaReference").textContent;
+ $("insightScope").textContent=period==="2026"&&last?series[0].label+" a "+last.label.toLowerCase()+" de 2026":periodLabel();
  const total=debtRows.reduce((v,r)=>v+r.debt,0), atual=debtRows.filter(r=>r.year===2026).reduce((v,r)=>v+r.debt,0), anterior=total-atual;
  $("historicalScope").textContent="Todos os exercícios e serviços · "+(snap.corte||"");
  $("historicalTitle").textContent=total>0?`${percent.format(anterior/total)} dos débitos correspondem a exercícios anteriores a 2026.`:"Saldo histórico em aberto";
@@ -402,7 +401,7 @@ function selectExercise(year){
 }
 
 function init(){
-  HUB.header.render("header",{systemLabel:"HUB COMLURB · INTELIGÊNCIA OPERACIONAL",title:"Performance dos Contratos de Receita",subtitle:"Gestão financeira | DAF",homeLabel:"Voltar ao HUB"});HUB.footer.render("footer");
+  HUB.header.render("header",{systemLabel:"HUB COMLURB · INTELIGÊNCIA OPERACIONAL",title:"Performance dos Contratos de Receita",homeLabel:"Voltar ao HUB"});HUB.footer.render("footer");
   document.querySelectorAll("[data-period]").forEach(btn=>btn.addEventListener("click",()=>{period=btn.dataset.period;selectedDebtYear=null;queryService="";queryUnit=null;queryCompetence=null;document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b===btn));populateExerciseFilter();render();}));
   $("exerciseFilter").addEventListener("change",()=>selectExercise(numeric($("exerciseFilter").value)));
   load();

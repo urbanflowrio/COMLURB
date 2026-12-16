@@ -243,9 +243,10 @@ function renderQuery(){
       return;
     }
     const top=ranked.slice(0,2),sum=top.reduce((n,row)=>n+row.value,0);
+    const debtPeriod=period==="2026"?"de 2026":selectedDebtYear?`de ${selectedDebtYear}`:"de exercícios anteriores a 2026";
     container.innerHTML=`<div class="strategyOverview">
       <div class="strategyLead"><h4>Concentração dos débitos</h4>${top.length?`<strong class="strategyNumber">${share(sum)}</strong>`:""}
-      <p>${top.length?`${escapeHTML(top.map(row=>row.name).join(" e "))} ${top.length===1?"responde":"respondem"} por ${macro(sum)} do total em aberto.`:"Sem débitos identificados no recorte."}</p>
+      <p>${top.length?`${escapeHTML(top.map(row=>row.name).join(" e "))} ${top.length===1?"soma":"somam"} ${macro(sum)}, o equivalente a ${share(sum)} dos ${macro(total)} em débitos ${debtPeriod}.`:"Sem débitos identificados no recorte."}</p>
       ${top.length?`<div class="strategySection"><h4>Prioridades de acompanhamento</h4>${top.map(row=>{
         const units=debtUnits(scope.filter(r=>r.service===row.name)),leader=units[0];
         return `<div class="strategyPriority"><b>${escapeHTML(row.name)}</b><p>${leader?`${escapeHTML(leader.unit)} tem o maior saldo do serviço, ${macro(leader.debt)}.`:""} ${units.length} ${units.length===1?"unidade com débito":"unidades com débitos"}.</p></div>`;

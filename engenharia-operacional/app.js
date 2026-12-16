@@ -146,7 +146,7 @@ function statusFontes() {
   if (!cont.length && !err.length && !txt.length) { el.className = 'src-ok'; el.textContent = 'Fontes publicadas carregadas agora: Relatório Mensal DTE, Tabela 1493 e Utilização da Frota.'; }
   else {
     el.className = 'warn';
-    if (cont.length) txt.push(`${lista(cont.map(c => c[0]))}: a fonte publicada não respondeu; a página usa a última leitura de contingência${f.contingenciaLidaEm ? ` (${f.contingenciaLidaEm.split('-').reverse().join('/')} para DTE e 1493; fechamento de outubro de 2026 para a frota)` : ''}.`);
+    if (cont.length) txt.push(`${lista(cont.map(c => c[0]))}: a fonte publicada não respondeu; a página usa a última leitura de contingência${f.contingenciaLidaEm ? ` (DTE: ${(window.ENG_CONTINGENCIA.dteLidoEm || f.contingenciaLidaEm).split('-').reverse().join('/')}; Tabela 1493: ${f.contingenciaLidaEm.split('-').reverse().join('/')}; frota: fechamento de outubro de 2026)` : ''}.`);
     if (err.length) txt.push(`${lista(err.map(c => c[0]))}: sem dado. Os indicadores dessa fonte aparecem como indisponíveis, sem valores zerados.`);
     el.textContent = txt.join(' ');
     if (!cont.length && !err.length) el.textContent = 'Fontes publicadas carregadas agora. ' + txt.join(' ');
@@ -494,3 +494,4 @@ async function iniciar() {
 }
 iniciar();
 })();
+

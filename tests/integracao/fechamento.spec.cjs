@@ -37,8 +37,15 @@ test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
  await expect(page.locator('#kpiGrid > *').nth(2)).toContainText('R$ 170,09 mi');
  await expect(page.locator('#historicalSummary')).toContainText('R$ 54,42 mi');
  await expect(page.locator('#historicalSummary')).toContainText('R$ 29,23 mi');
+ await expect(page.locator('#kpiGrid > *').first()).toContainText('R$ 22,52 mi');
+ await expect(page.locator('#resultDialog')).toBeHidden();
+ await page.locator('#openResult').click();
+ await expect(page.locator('#monthlyChart')).toBeVisible();
+ await page.locator('#closeResult').click();
+ await expect(page.locator('#resultDialog')).toBeHidden();
  await page.locator('#secretaryFilter').selectOption('SME');
- await page.locator('#serviceFilter').selectOption('APA');
+ await page.locator('#serviceNav button[data-value="APA"]').click();
+ await expect(page.locator('#serviceFilter')).toHaveValue('APA');
  await page.locator('#toggleDetails').click();
  await expect(page.locator('#paidColumn')).toHaveText('Valor pago acumulado');
  await expect(page.locator('#detailBody tr').first()).toBeVisible();
@@ -50,7 +57,7 @@ test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
  await expect(page.locator('#detailBody tr').first()).toBeVisible();
  await expect(page.locator('#kpiGrid > *').nth(2)).toContainText('Sem informação');
  const cells=await page.locator('#detailBody tr td:nth-child(5)').allTextContents();expect(cells.every(x=>x==='Sem informação mensal')).toBeTruthy();
- await page.locator('#clearFilter').click();await page.locator('#kpiGrid > .interactiveKpi').click();
+ await page.locator('#clearFilter').click();await page.locator('#openServiceDebt').click();
  await expect(page.locator('#serviceDebtDrill')).toBeVisible();
  await page.locator('#closeServiceDebt').click();await expect(page.locator('#serviceDebtDrill')).toBeHidden();
  await fit(page);await capture(page,info,'daf');expect(err).toEqual([]);

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#06111f">
   <title>Performance dos Contratos de Receita · HUB COMLURB</title>
   <link rel="stylesheet" href="../assets/css/hub-premium.css">
-  <link rel="stylesheet" href="./balanco-receita.css?v=20261215-exec">
+  <link rel="stylesheet" href="./balanco-receita.css?v=20261216-ipl">
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="../assets/components/hub-core.js"></script>
@@ -19,24 +19,12 @@
 <div class="app">
   <div id="header"></div>
 
-  <section class="receitaHero">
-    <span class="eyebrow">GESTÃO FINANCEIRA | CONTRATOS DE RECEITA</span>
-    <h1>Performance dos contratos de receita</h1>
-    <p>Evolução do faturamento, valores em aberto e concentração dos débitos por serviço e unidade.</p>
-    <div class="receitaPeriodRow"><span id="receitaReference">Competência em conferência</span>    <div class="periodField">
-      <span>Período</span>
-      <div class="periodSwitch" role="group" aria-label="Período da análise">
-        <button type="button" data-period="2026" class="active">2026</button>
-        <button type="button" data-period="prior">Anteriores</button>
-      </div>
-    </div>
-</div>
-  </section>
-
   <div id="dataAlert" class="dataAlert" hidden>Não foi possível atualizar a base neste momento.</div>
 
-  <main id="dashboard">
+  <main id="dashboard" class="financeEditorial">
+    <section class="resultIntro"><h2 class="editorialLabel">Resultado</h2><p id="receitaReference" class="reference">Competência em conferência</p><h2 id="execTitle" class="resultHeadline"></h2><p id="execLead" class="execLead"></p></section>
     <section id="kpiGrid" class="kpis receitaKpis" aria-label="Indicadores financeiros"></section>
+    <div class="resultActions"><button type="button" class="detailButton" id="openResult">Resultado geral: evolução mensal e unidades</button><button type="button" class="detailButton interactiveKpi" id="openServiceDebt" aria-expanded="false">Serviços com débitos</button></div>
     <section id="serviceDebtDrill" class="kpiDrill" hidden>
       <header>
         <div><span>Serviços com valores em aberto</span><h2>Detalhamento dos débitos</h2></div>
@@ -45,16 +33,11 @@
       <div id="serviceDebtList" class="serviceDebtList"></div>
     </section>
 
-    <section class="execRead">
-      <div>
-        <span class="eyebrow">Leitura executiva</span>
-        <h2 id="execTitle">Principais pontos de atenção</h2><p id="execLead" class="execLead"></p>
-        <ul id="insightList" class="insightList"></ul>
-      </div>
-    </section>
+    
 
     <section class="historicalOverview" aria-labelledby="historicalTitle"><span class="eyebrow">Concentração dos débitos</span><h2 id="historicalTitle">Saldo histórico em aberto</h2><p class="historicalScope" id="historicalScope"></p><div id="historicalSummary" class="historicalSummary"></div><div id="historicalComposition" class="historicalComposition"></div></section>
-    <section class="analysisGrid">
+    <section class="execRead"><h2 class="editorialLabel">Leituras prioritárias</h2><p id="insightScope" class="reference"></p><ul id="insightList" class="insightList"></ul></section>
+    <dialog id="resultDialog" aria-labelledby="resultDialogTitle"><div class="dialogHead"><h2 id="resultDialogTitle">Resultado geral</h2><button id="closeResult" type="button" class="detailButton">Fechar</button></div><section class="analysisGrid">
     <section class="receitaPanel trendPanel">
       <header class="panelHead">
         <div><span>Evolução mensal</span><h2 id="trendTitle">Faturamento ao longo do ano</h2></div>
@@ -73,11 +56,18 @@
 
     </section>
 
+    </dialog>
     <header class="sectionHead">
       <div><span>Consulta por serviço e unidade</span><h2>Situação financeira por serviço</h2></div>
       <p id="serviceLeadText">Mostra a unidade com maior saldo em aberto em cada serviço.</p>
     </header>
-    <section class="receitaToolbar consultaToolbar" aria-label="Filtros da análise">    <label class="serviceField">
+    <div class="financeQuery"><section class="receitaToolbar consultaToolbar" aria-label="Filtros da análise"><div class="periodField">
+      <span>Período</span>
+      <div class="periodSwitch" role="group" aria-label="Período da análise">
+        <button type="button" data-period="2026" class="active">2026</button>
+        <button type="button" data-period="prior">Anteriores</button>
+      </div>
+    </div>    <label class="serviceField">
       <span>Secretaria</span>
       <select id="secretaryFilter"><option value="">Todas as secretarias</option></select>
     </label>
@@ -91,7 +81,7 @@
     </label>
     <button id="clearFilter" class="clearBtn" type="button">Limpar filtro</button>
 </section>
-    <section class="receitaPanel servicePanel"><div id="serviceBars" class="serviceBars"></div></section>
+    <div class="financeQueryLayout"><nav id="serviceNav" aria-label="Serviços"></nav><div class="financeQueryBody"><h3 id="queryTitle">Visão geral</h3><p id="queryScope" class="reference"></p><div id="queryTotals" class="queryTotals"></div><section class="receitaPanel servicePanel"><div id="serviceBars" class="serviceBars"></div></section><div id="queryDetail"></div></div></div></div>
 
     <section class="receitaPanel detailPanel">
       <header class="panelHead">
@@ -107,7 +97,7 @@
     </section>
 
     <section class="receitaPanel dafConsolidated" id="inteligencia-daf" aria-label="Inteligência financeira DAF">
-      <header class="panelHead dafHead"><div><span>Inteligência financeira · DAF</span><h2>Exposição histórica e prioridades de investigação</h2><p>Leitura consolidada da base DAF até a última competência disponível. Saldo histórico em aberto separado do fluxo de faturamento corrente.</p></div><button type="button" id="dafExpand" class="detailButton" aria-expanded="false" aria-controls="dafFrameWrap">Abrir análise estratégica</button></header>
+      <header class="panelHead dafHead"><div><span>Inteligência financeira · DAF</span><h2>Para aprofundar</h2><p>Leitura consolidada da base DAF até a última competência disponível. Saldo histórico em aberto separado do fluxo de faturamento corrente.</p></div><button type="button" id="dafExpand" class="detailButton" aria-expanded="false" aria-controls="dafFrameWrap">Abrir análise estratégica</button></header>
       <div id="dafFrameWrap" class="dafFrameWrap" hidden><iframe id="dafFrame" title="Análise estratégica DAF — saldos, prioridades e lançamentos" data-src="./inteligencia/index.html?v=20261125-out" loading="lazy"></iframe></div>
     </section>
   </main>
@@ -115,6 +105,6 @@
   <div id="footer"></div>
 </div>
 <script src="./inteligencia/data.js?v=20261203-pagos"></script>
-<script src="./balanco-receita.js?v=20261215-exec"></script>
+<script src="./balanco-receita.js?v=20261216-ipl"></script>
 </body>
 </html>

@@ -67,6 +67,8 @@ jobs:
             relatorio-integrado.json
             relatorio-fontes.json
           retention-days: 90
+      - name: Conferencia da atualizacao parcial de novembro
+        run: node testes/testar-atualizacao-parcial.cjs
       - name: Testes de integracao
         run: npm run test:integracao
       - name: Regressao existente

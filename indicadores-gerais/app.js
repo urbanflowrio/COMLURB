@@ -1154,7 +1154,13 @@
       const fontesAtivas = fontesHoraExtra.filter(rows => rows.length > 0).length;
       const registros2026 = DATA.filter(r => clean(r.Ano) === ANO_FIXO).length;
       const dataStatus = document.getElementById('dataStatus');
-      if (dataStatus) dataStatus.textContent = '';
+      if (dataStatus) {
+        const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+        const base = linhas.filter(r => clean(r.Ano) === ANO_FIXO && norm(r.Diretoria) === 'COMLURB' && ['','-'].includes(clean(r['Superint.'])) && ['','-'].includes(clean(r['Gerência'])));
+        const ultimo = meses.reduce((i,m,j) => base.some(r => numeroFlexivel(r[m]) !== null) ? j : i, -1);
+        const comResultado = ultimo >= 0 ? base.filter(r => numeroFlexivel(r[meses[ultimo]]) !== null).length : 0;
+        dataStatus.textContent = ultimo >= 0 ? `${meses[ultimo]}/${ANO_FIXO}: ${comResultado} de ${base.length} indicadores corporativos têm resultado mensal; ${base.length - comResultado} aguardam atualização dessa competência. Os indicadores conservam a última referência disponível.` : 'Resultados mensais ainda não disponíveis.';
+      }
     } catch (error) {
       const el = document.getElementById('errorState'); el.hidden = false; el.textContent = `Não foi possível carregar a base publicada: ${error.message}`;
       const dataStatus = document.getElementById('dataStatus');

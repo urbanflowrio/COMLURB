@@ -11,9 +11,9 @@ const SERVICE_SECRETARY={APA:"SME",Capina:"SME","Manejo e Poda de árvores":"SME
 let payment2026Rows=[],debtRows=[],billed2026Rows=[],period="2026",rankingChart=null,monthlyChart=null,selectedDebtPosition=null,selectedBilledMonth=null,selectedDebtYear=null,queryService="",queryUnit=null,queryCompetence=null;
 
 function renderExecutiveContext(a){
- const snap=window.DAF_DATA, f=selectedFilters(), series=monthlySeries(), ix=f.month&&period==="2026"?series.findIndex(x=>Number(x.key)===f.month):series.length-1, last=series[ix], prev=series[ix-1];
- $("receitaReference").textContent=(period==="2026"?(f.month?MONTH_LABELS[f.month]+" de 2026":(series.length?series[0].label+" a "+last.label+" de 2026":"2026")):periodLabel())+" · "+(f.secretaria||"todas as secretarias");
- $("execTitle").textContent=period==="2026"?`O faturamento bruto ${f.month?"no mês":"acumulado"} atingiu ${macro(a.billed)}. Os débitos em aberto somam ${macro(a.debt)}.`:`Os débitos de exercícios anteriores somam ${macro(a.debt)} no recorte selecionado.`;
+ const snap=window.DAF_DATA, series=monthlySeries(), last=series.at(-1), prev=series.at(-2);
+ $("receitaReference").textContent=(period==="2026"&&last?series[0].label+" a "+last.label+" de 2026":periodLabel())+" · todas as secretarias";
+ $("execTitle").textContent=period==="2026"?`O faturamento bruto acumulado atingiu ${macro(a.billed)}. Os débitos em aberto somam ${macro(a.debt)}.`:`Os débitos de exercícios anteriores somam ${macro(a.debt)} no recorte selecionado.`;
  $("execLead").textContent=period==="2026"&&last&&prev&&prev.value>0&&competenciasConsecutivas(prev.key,last.key)?`${last.label} registrou ${macro(last.value)} de faturamento, ${last.value>=prev.value?"crescimento":"redução"} de ${percent.format(Math.abs(last.value/prev.value-1))} frente a ${prev.label.toLowerCase()}.`:"";
  $("insightScope").textContent=$("receitaReference").textContent;
  const total=debtRows.reduce((v,r)=>v+r.debt,0), atual=debtRows.filter(r=>r.year===2026).reduce((v,r)=>v+r.debt,0), anterior=total-atual;
@@ -97,8 +97,7 @@ function parseBilled2026(text){
 function escapeHTML(value){return String(value??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));}
 function totals(rows){return rows.reduce((a,r)=>({billed:a.billed+r.billed,paid:a.paid+r.paid,debt:a.debt+r.debt,launches:a.launches+(r.launches||0),paidRecords:a.paidRecords+(r.paidProvided?1:0)}),{billed:0,paid:0,debt:0,launches:0,paidRecords:0});}
 
-function selectedFilters(){return{secretaria:$("secretaryFilter").value,month:numeric($("monthFilter").value)};}
-function applyFilters(rows,f=selectedFilters()){return rows.filter(r=>(!f.secretaria||r.secretaria===f.secretaria)&&(!f.service||r.service===f.service)&&(!f.month||r.month===f.month));}
+function applyFilters(rows,f={}){return rows.filter(r=>(!f.secretaria||r.secretaria===f.secretaria)&&(!f.service||r.service===f.service)&&(!f.month||r.month===f.month));}
 function periodDebtRows(){return period==="2026"?debtRows.filter(r=>r.year===2026):debtRows.filter(r=>r.year<2026&&(!selectedDebtYear||r.year===selectedDebtYear));}
 function periodBilledRows(){return period==="2026"?billed2026Rows:debtRows.filter(r=>r.year<2026&&(!selectedDebtYear||r.year===selectedDebtYear));}
 function periodLabel(){return period==="2026"?"2026":selectedDebtYear?String(selectedDebtYear):"Anteriores a 2026";}
@@ -118,7 +117,7 @@ function mergePositions(billed,debt){
 
 function aggregatePrior(rows){return mergePositions([],rows.map(r=>({...r,billed:0}))).map(x=>{const original=rows.filter(r=>r.secretaria===x.secretaria&&r.service===x.service&&r.unit===x.unit);x.billed=original.reduce((a,r)=>a+r.billed,0);return x;});}
 
-function buildAnalysis(f=selectedFilters()){
+function buildAnalysis(f={}){
   const filteredDebt=applyFilters(periodDebtRows(),f);
   if(period==="2026"){
     const filteredBilled=applyFilters(periodBilledRows(),f);
@@ -147,11 +146,11 @@ function serviceSummary(positions,focus){
   }).sort((a,b)=>b.value-a.value);
 }
 
-function filteredIgnoringMonth(rows,f=selectedFilters()){
+function filteredIgnoringMonth(rows,f={}){
   return rows.filter(r=>(!f.secretaria||r.secretaria===f.secretaria)&&(!f.service||r.service===f.service));
 }
 
-function monthlySeries(f=selectedFilters()){
+function monthlySeries(f={}){
   const source=period==="2026"?filteredIgnoringMonth(billed2026Rows,f):filteredIgnoringMonth(periodDebtRows(),f);
   const values=new Map();
   source.forEach(r=>{
@@ -170,8 +169,7 @@ function distinctInsights(a,positions,services){
     const top3=positions.slice(0,3).reduce((sum,r)=>sum+r[a.focus],0)/total;
     facts.push({type:"Concentração",text:`As três maiores unidades somam ${percent.format(top3)} do ${a.focus==="debt"?"débito":"faturamento"}. ${leader.unit} tem o maior valor, com ${money.format(leader[a.focus])}.`});
   }
-  const series=monthlySeries(),selectedMonth=numeric($("monthFilter").value);
-  let idx=selectedMonth&&period==="2026"?series.findIndex(x=>numeric(x.key)===selectedMonth):series.length-1;
+  const series=monthlySeries(),idx=series.length-1;
   if(period==="2026"&&idx>0&&series[idx-1].value>0&&competenciasConsecutivas(series[idx-1].key,series[idx].key)){
     const change=series[idx].value/series[idx-1].value-1;
     const movement=Math.abs(change)<0.0005
@@ -197,12 +195,12 @@ function tuneMoneyChart(chart,horizontal=false){
 
 function render(){
   const a=buildAnalysis(),positions=a.positions.slice().sort((x,y)=>y[a.focus]-x[a.focus]);
-  const f=selectedFilters(), series=monthlySeries(), latest=f.month?series.find(x=>Number(x.key)===f.month):series.at(-1), previous=latest?series[series.indexOf(latest)-1]:null;
+  const series=monthlySeries(), latest=series.at(-1), previous=series.at(-2);
   const servicesWithDebt=new Set(applyFilters(periodDebtRows()).filter(r=>r.debt>0).map(r=>r.service)).size;
 
   const figures=period==="2026"?[
     {label:latest?"Faturamento de "+latest.label.toLowerCase():"Faturamento mensal",value:latest?.value??0,note:latest&&previous&&previous.value>0&&competenciasConsecutivas(previous.key,latest.key)?percent.format(latest.value/previous.value-1)+" ante "+previous.label.toLowerCase():"Sem comparação disponível",feature:true,color:"blue",customFormatter:v=>latest?macro(v):"Sem informação"},
-    {label:f.month?"Faturamento do recorte":"Faturamento acumulado",value:a.billed,note:f.month?MONTH_LABELS[f.month]+" de 2026":"Janeiro a "+(series.at(-1)?.label||"").toLowerCase()+" de 2026",color:"blue",customFormatter:v=>macro(v)},
+    {label:"Faturamento acumulado",value:a.billed,note:"Janeiro a "+(series.at(-1)?.label||"").toLowerCase()+" de 2026",color:"blue",customFormatter:v=>macro(v)},
     {label:"Valor pago acumulado",value:a.paid,note:a.paidRecords?"Exercício de 2026":"Sem informação para este recorte",color:"green",customFormatter:v=>a.paidRecords?macro(v):"Sem informação"},
     {label:"Débitos em aberto de 2026",value:a.debt,note:servicesWithDebt+" serviços com débito identificado",color:"red",customFormatter:v=>macro(v)}
   ]:[
@@ -321,7 +319,7 @@ function queryFigure(label,value){
 }
 
 function renderQuery(){
-  const f=selectedFilters(),scope=applyFilters(periodDebtRows(),f);
+  const scope=periodDebtRows();
   const total=totals(scope).debt;
   const balances=serviceSummary(mergePositions([],scope),"debt");
   const ranked=balances.filter(row=>row.value>0);
@@ -330,7 +328,7 @@ function renderQuery(){
   const current=ranked.find(row=>row.name===queryService);
   $("queryTitle").textContent=queryCompetence?competenceLabel(queryCompetence):queryUnit?.unit||queryService||"Visão geral";
   const cut=window.DAF_DATA?.corte;
-  $("queryScope").textContent=[periodLabel(),f.month?MONTH_LABELS[f.month]:null,f.secretaria||"Todas as secretarias",cut?"Posição em "+cut:null].filter(Boolean).join(" · ");
+  $("queryScope").textContent=[periodLabel(),"Todas as secretarias",cut?"Posição em "+cut:null].filter(Boolean).join(" · ");
 
   const path=$("queryPath");
   path.hidden=!queryService;
@@ -340,7 +338,7 @@ function renderQuery(){
   path.querySelector('[data-up="unit"]')?.addEventListener("click",()=>openQuery(queryService,queryUnit));
 
   if(!queryService){
-    const available=new Set([...balances.map(row=>row.name),...applyFilters(periodBilledRows(),f).map(row=>row.service)]);
+    const available=new Set([...balances.map(row=>row.name),...periodBilledRows().map(row=>row.service)]);
     for(const row of ranked)available.delete(row.name);
     const otherBars=[...available].sort((a,b)=>a.localeCompare(b,"pt-BR")).map(name=>{
       const recorded=balances.find(row=>row.name===name);
@@ -371,8 +369,8 @@ function renderQuery(){
   const units=debtUnits(rows),leader=units[0],value=totals(rows).debt;
   const rank=current?1+ranked.filter(row=>row.value>current.value).length:null;
   const topThree=units.slice(0,3);
-  const serviceFilter={...f,service:queryService};
-  const series=monthlySeries(serviceFilter).filter(row=>!f.month||Number(row.key.slice(-2))===f.month);
+  const serviceFilter={service:queryService};
+  const series=monthlySeries(serviceFilter);
   const analysis=buildAnalysis(serviceFilter);
   const hasBilling=applyFilters(periodBilledRows(),serviceFilter).length>0;
   const paidLabel=period==="2026"?"Valor pago acumulado":"Valor pago nos lançamentos";
@@ -424,17 +422,11 @@ function queryPositions(rows,launches=false){
 }
 
 function fillSelect(id,items,placeholder,current,label=value=>value){const select=$(id);select.innerHTML=`<option value="">${placeholder}</option>`+items.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(label(value))}</option>`).join("");select.value=items.includes(current)?current:"";}
-function filterUniverse(){return period==="2026"?[...billed2026Rows,...debtRows.filter(r=>r.year===2026)]:periodDebtRows();}
-function populateCascade(){
+function populateExerciseFilter(){
   const older=period!=="2026";
   $("exerciseField").hidden=!older;
   const years=[...new Set(debtRows.filter(r=>r.year<2026).map(r=>r.year))].sort((a,b)=>b-a).map(String);
   fillSelect("exerciseFilter",years,"Todos os anteriores",String(selectedDebtYear||""));
-  const base=filterUniverse(),currentSecretary=$("secretaryFilter").value;
-  const secretaries=[...new Set(base.map(r=>r.secretaria))].sort((a,b)=>a.localeCompare(b,"pt-BR"));fillSelect("secretaryFilter",secretaries,"Todas as secretarias",currentSecretary);
-  const secretary=$("secretaryFilter").value,currentMonth=$("monthFilter").value;
-  const monthBase=base.filter(r=>!secretary||r.secretaria===secretary);
-  const months=[...new Set(monthBase.map(r=>r.month).filter(Boolean))].sort((a,b)=>a-b).map(String);fillSelect("monthFilter",months,"Todos os meses",currentMonth,value=>MONTH_LABELS[value]);
 }
 
 function validarSnapshot(snapshot){
@@ -503,7 +495,7 @@ async function load(){
     debtRows=[];billed2026Rows=[];return;
   }
   $("dataAlert").hidden=true;
-  populateCascade();render();
+  populateExerciseFilter();render();
 }
 
 function selectExercise(year){
@@ -511,7 +503,7 @@ function selectExercise(year){
   selectedDebtPosition=null;
   queryUnit=null;
   queryCompetence=null;
-  populateCascade();
+  populateExerciseFilter();
   render();
 }
 
@@ -521,11 +513,8 @@ function init(){
   Chart.defaults.color="#c9daed";
   Chart.register(valueLabelsPlugin);
   HUB.header.render("header",{systemLabel:"HUB COMLURB · INTELIGÊNCIA OPERACIONAL",title:"Performance dos Contratos de Receita",subtitle:"Gestão financeira | DAF",homeLabel:"Voltar ao HUB"});HUB.footer.render("footer");
-  document.querySelectorAll("[data-period]").forEach(btn=>btn.addEventListener("click",()=>{period=btn.dataset.period;selectedDebtPosition=null;selectedBilledMonth=null;selectedDebtYear=null;queryService="";queryUnit=null;queryCompetence=null;document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b===btn));$("secretaryFilter").value="";$("monthFilter").value="";populateCascade();render();}));
-  $("secretaryFilter").addEventListener("change",()=>{selectedDebtPosition=null;selectedBilledMonth=null;queryUnit=null;queryCompetence=null;populateCascade();render();});
+  document.querySelectorAll("[data-period]").forEach(btn=>btn.addEventListener("click",()=>{period=btn.dataset.period;selectedDebtPosition=null;selectedBilledMonth=null;selectedDebtYear=null;queryService="";queryUnit=null;queryCompetence=null;document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b===btn));populateExerciseFilter();render();}));
   $("exerciseFilter").addEventListener("change",()=>selectExercise(numeric($("exerciseFilter").value)));
-  $("monthFilter").addEventListener("change",()=>{selectedDebtPosition=null;selectedBilledMonth=null;queryUnit=null;queryCompetence=null;render();});
-  $("clearFilter").addEventListener("click",()=>{selectedDebtPosition=null;selectedBilledMonth=null;selectedDebtYear=null;queryService="";queryUnit=null;queryCompetence=null;$("secretaryFilter").value="";$("monthFilter").value="";period="2026";document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b.dataset.period==="2026"));populateCascade();render();});
   $("openResult").addEventListener("click",()=>{$("resultDialog").showModal();render();});
   $("closeResult").addEventListener("click",()=>$("resultDialog").close());
   $("resultDialog").addEventListener("close",()=>{selectedDebtPosition=null;selectedBilledMonth=null;});

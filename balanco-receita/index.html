@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#06111f">
   <title>Performance dos Contratos de Receita · HUB COMLURB</title>
   <link rel="stylesheet" href="../assets/css/hub-premium.css">
-  <link rel="stylesheet" href="./balanco-receita.css?v=20261216-consulta-v5">
+  <link rel="stylesheet" href="./balanco-receita.css?v=20261216-consulta-v6">
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="../assets/components/hub-core.js"></script>
@@ -60,15 +60,6 @@
       </div>
     </div>
     <label class="serviceField" id="exerciseField" hidden><span>Exercício</span><select id="exerciseFilter"><option value="">Todos os anteriores</option></select></label>
-    <label class="serviceField">
-      <span>Secretaria</span>
-      <select id="secretaryFilter"><option value="">Todas as secretarias</option></select>
-    </label>
-    <label class="serviceField monthField">
-      <span>Competência</span>
-      <select id="monthFilter"><option value="">Todos os meses</option></select>
-    </label>
-    <button id="clearFilter" class="clearBtn" type="button">Limpar filtro</button>
 </section>
     <div class="financeQueryBody" id="serviceQuery">
       <nav id="queryPath" aria-label="Navegação da consulta"></nav>
@@ -87,6 +78,6 @@
   <div id="footer"></div>
 </div>
 <script src="./inteligencia/data.js?v=20261203-pagos"></script>
-<script src="./balanco-receita.js?v=20261216-consulta-v5"></script>
+<script src="./balanco-receita.js?v=20261216-consulta-v6"></script>
 </body>
 </html>

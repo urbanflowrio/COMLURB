@@ -43,7 +43,7 @@ test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
  await expect(page.locator('#monthlyChart')).toBeVisible();
  await page.locator('#closeResult').click();
  await expect(page.locator('#resultDialog')).toBeHidden();
- await page.locator('#secretaryFilter').selectOption('SME');
+ await expect(page.locator('#secretaryFilter, #monthFilter, #clearFilter')).toHaveCount(0);
  await page.locator('#serviceBars button[data-service="APA"]').click();
  await expect(page.locator('#queryTitle')).toHaveText('APA');
  await expect(page.locator('#serviceFilter, #serviceNav')).toHaveCount(0);
@@ -55,14 +55,7 @@ test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
  const amounts=await page.evaluate(()=>{const r=window.DAF_DATA.pagamentosAcumulados.filter(x=>x.servico==='APA'||x.servico.includes('Preparo de Alimentos'));return r.map(x=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(x.pago));});
  expect(amounts.length).toBeGreaterThan(0);
  for(const amount of amounts)await expect(page.locator('#serviceBars .detailTable')).toContainText(amount);
- const month=await page.locator('#monthFilter option').nth(1).getAttribute('value');
- await page.locator('#monthFilter').selectOption(month);
- await page.getByText('Lançamentos e base analítica', { exact: true }).click();
- await expect(page.locator('#kpiGrid > *').nth(2)).toContainText('Sem informação');
- const cells=await page.locator('#serviceBars .detailTable tbody td:nth-child(4)').allTextContents();
- expect(cells.length).toBeGreaterThan(0);
- expect(cells.every(x=>x==='Sem informação')).toBeTruthy();
- await page.locator('#clearFilter').click();await page.locator('#openServiceDebt').click();
+ await page.locator('#openServiceDebt').click();
  await expect(page.locator('#queryTitle')).toBeFocused();
  await page.locator('#dafExpand').click();
  const executive=page.frameLocator('#dafFrame');

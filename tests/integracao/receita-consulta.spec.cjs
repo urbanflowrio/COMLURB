@@ -82,27 +82,19 @@ test('Receita: participação, filtros e retorno entre níveis', async ({ page }
   await audit({ drill: true });
   expect(tested.size).toBe(9);
   const exercise = page.locator('#exerciseFilter');
-  const secretary = page.locator('#secretaryFilter');
-  const month = page.locator('#monthFilter');
+  await expect(page.locator('#secretaryFilter, #monthFilter, #clearFilter')).toHaveCount(0);
   await exercise.selectOption('2025');
-  await audit({ year: 2025 });
-  await secretary.selectOption('SME');
-  await audit({ year: 2025, secretary: 'SME' });
-  const firstMonth = await month.locator('option').nth(1).getAttribute('value');
-  await month.selectOption(firstMonth);
-  await audit({ year: 2025, secretary: 'SME', month: Number(firstMonth), drill: true });
+  await audit({ year: 2025, drill: true });
   await bars.first().click();
   await expect(exercise).toHaveValue('2025');
-  await expect(secretary).toHaveValue('SME');
-  await expect(month).toHaveValue(firstMonth);
   const serviceName = await title.textContent();
   await page.locator('.financeQuery').screenshot({ path: info.outputPath('receita-servico.png') });
   await page.getByText('Concentração dos débitos por unidade', { exact: true }).click();
   await page.locator('[data-unit-index]').first().click();
   const unitName = await title.textContent();
   await page.getByText('Detalhamento por competência', { exact: true }).click();
-  await expect(page.locator('[data-competence]')).toHaveCount(1);
-  await page.locator('[data-competence]').click();
+  await expect(page.locator('[data-competence]').first()).toBeVisible();
+  await page.locator('[data-competence]').first().click();
   await page.getByText('Lançamentos da competência', { exact: true }).click();
   await expect(page.locator('.queryTable tbody tr').first()).toBeVisible();
   await path.getByRole('button', { name: unitName, exact: true }).click();
@@ -111,18 +103,11 @@ test('Receita: participação, filtros e retorno entre níveis', async ({ page }
   await expect(title).toHaveText(serviceName);
   await path.getByRole('button', { name: 'Visão geral' }).click();
   await expect(exercise).toHaveValue('2025');
-  await expect(secretary).toHaveValue('SME');
-  await expect(month).toHaveValue(firstMonth);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     await page.evaluate(() => document.documentElement.clientWidth)
   );
 
-  await page.locator('#clearFilter').click();
-  await month.selectOption('10');
-  await audit({ year: 2026, month: 10 });
-  await bars.first().click();
-  await page.getByText('Evolução mensal do faturamento', { exact: true }).click();
-  await expect(page.locator('#serviceBars')).toContainText('Valor pago acumulado: Sem informação');
-  await expect(page.locator('.strategyMonthly > div')).toHaveCount(1);
+  await page.locator('[data-period="2026"]').click();
+  await audit({ year: 2026 });
   expect(errors).toEqual([]);
 });

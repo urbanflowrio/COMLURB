@@ -101,3 +101,5 @@ A publicação foi confirmada em [GitHub Pages](https://github.com/urbanflowrio/
 ### Simplificação da consulta financeira · 16/12/2026
 
 A consulta de lançamentos e de débitos por unidade passa a ficar no drill por serviço. Foram retirados o bloco separado **Base analítica** e, em **Para aprofundar**, as abas **Investigar a exposição** e **Entenda os indicadores**, além do atalho para a investigação. A análise consolidada da Diretoria permanece em **Para aprofundar**. A metodologia e os critérios de conciliação seguem no README e na auditoria financeira.
+
+A consulta usa todas as secretarias e competências do exercício selecionado. Os controles de secretaria, competência e limpeza de filtros foram retirados da abertura. A competência continua acessível ao detalhar uma unidade.

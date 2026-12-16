@@ -113,7 +113,7 @@ function abertura(IND) {
   const iE = etr._a.ult, iS = selvol._a.ult, iP = prop._a.ult;
   const comp1493 = iS != null && iS < M.months.length - 1 ? `Tabela 1493 sem ${MESL[mMes(iS + 1)]}` : '';
   const frotaSel = M.sel['Frota COMLURB'];
-  const selExtra = iS != null && iS > 0 && [frotaSel[iS], frotaSel[iS - 1]].every(Number.isFinite) ? `inclui alternativos; frota COMLURB: ${nf(frotaSel[iS])} t ${sinal(frotaSel[iS] - frotaSel[iS - 1])}${nf(Math.abs(pctVar(frotaSel[iS], frotaSel[iS - 1])), 1)}%` : 'inclui frota COMLURB e alternativos';
+  const selExtra = iS != null && iS > 0 && [frotaSel[iS], frotaSel[iS - 1]].every(Number.isFinite) ? `inclui alternativos; em ${MESL[mMes(iS)]}, frota COMLURB: ${nf(frotaSel[iS])} t (${sinal(frotaSel[iS] - frotaSel[iS - 1])}${nf(Math.abs(pctVar(frotaSel[iS], frotaSel[iS - 1])), 1)}%)` : 'inclui frota COMLURB e alternativos';
   const pr = M.propria, propExtra = iP != null ? { dePrev: pr['Frota total'][iP - 1] != null ? ` de ${nf(pr['Frota total'][iP - 1])}` : '', val: ` <small>de ${nf(pr['Frota total'][iP])}</small>`, base: `em ${MESL[mMes(iP)]}, ${[['Caminhões', 'caminhões'], ['Triciclos', 'triciclos'], ['Pás carregadeiras internas', 'pás']].filter(([k]) => pr[k][iP]).map(([k, n]) => nf(pr[k][iP]) + ' ' + (pr[k][iP] === 1 ? n.replace(/ões$/, 'ão').replace(/s$/, '') : n)).join(', ').replace(/, ([^,]*)$/, ' e $1')}` } : null;
   $('cards').innerHTML = [
     card('dest', 'etr', 'Recebimento nas estações de transferência', 'Destinação e Biogás', M.etr.Total, 't', iE),

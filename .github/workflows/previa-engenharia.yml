@@ -29,6 +29,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Validar relatório DTE de novembro e precisão
+        run: node engenharia-operacional/testes/dte-novembro-2026.cjs
       - name: Instalar Playwright
         run: |
           python3 -m pip install --break-system-packages playwright==1.63.0
@@ -63,3 +65,4 @@ jobs:
           name: engenharia-testes
           path: resultados/
           retention-days: 14
+

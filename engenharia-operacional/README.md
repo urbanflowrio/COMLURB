@@ -7,8 +7,8 @@ Painel executivo do HUB COMLURB para destinação e biogás, coleta seletiva, ut
 - `index.html`: estrutura e estilo da página.
 - `carga.js`: leitura das fontes. O bloco 1 copia literalmente as funções de leitura do painel anterior (CSV publicado, rota gviz, JSONP e contingência da frota). O bloco 2 monta o modelo da página e aplica as correções descritas abaixo. **É aqui que se configuram as abas da Tabela 1493.**
 - `app.js`: cartões, manchete, comparativos, insights, consulta por indicador e seção "Para aprofundar". Todo número e texto é calculado a cada abertura; não é preciso editar o HTML a cada mês.
-- `precisao-dte.js` e `precisao-1493.js`: valores integrais lidos em 11/12/2026, usados só quando o valor publicado é igual ao integral arredondado (mesma regra de `TRATOR_CORTE_PRECISAO`).
-- `contingencia.js`: cópia do Relatório DTE e da Tabela 1493 lida em 11/12/2026, usada só se a fonte publicada não responder.
+- `precisao-dte.js`: valores integrais da aba geral, conciliados com o relatório de novembro em 16/12/2026. `precisao-1493.js` mantém sua leitura própria de 11/12/2026. A precisão só é aplicada quando o publicado coincide com o integral arredondado.
+- `contingencia.js`: DTE atualizado até novembro de 2026 em 16/12/2026; a Tabela 1493 conserva a própria leitura. Usado só se a fonte publicada não responder. `dteLidoEm` identifica a data específica do DTE.
 - `fleet-snapshot.js` e `fleet-snapshot-complemento.js`: contingência da Utilização da Frota (complemento auditado de agosto a outubro de 2026).
 - `testes/`: cenários com fontes simuladas, teste com fontes reais e comparativo do leitor da frota (ver `testes/README.md`).
 - `VALIDACAO_2026-12-11.md`: relatório de validação que antecedeu a substituição.
@@ -63,4 +63,13 @@ Ver `testes/README.md`. O workflow `.github/workflows/previa-engenharia.yml` rod
 
 ## Publicação
 
+### Atualização DTE de novembro de 2026
+
+Fonte: `DTE - RELATÓRIO MENSAL DTE 2611.xlsx`, conciliado com a aba `geral` em 16/12/2026. A janela mantém maio/2025 a novembro/2026. Os cabeçalhos usam competências mensais reais; a ordem dos blocos da aba geral foi preservada. Valores integrais disponíveis de novembro/2025 a novembro/2026 foram atualizados, sem inventar precisão para maio a outubro/2025.
+
+As estações receberam 259.706,434 t em novembro, contra 271.764,07 t em outubro. O total confere com as cinco estações. A frota própria segue com 14 de 74 veículos em operação. Cada indicador das demais fontes conserva sua competência; novembro do DTE não libera comparações de frota operacional incompleta nem altera a cobertura histórica.
+
+Validação local: `node engenharia-operacional/testes/dte-novembro-2026.cjs`. Confere 29 resultados, incluindo novembro, somas das estações com precisão integral e rejeição de precisão antiga quando a fonte muda. Os textos executivos são recalculados por `app.js`, sem números fixados no HTML.
+
 Preservar os caminhos do módulo. O link da Home e do Boletim Executivo aponta para `engenharia-operacional/`.
+

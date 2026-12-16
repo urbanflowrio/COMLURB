@@ -115,7 +115,7 @@ CHECKS = {
   'parcial': lambda r: [('estações em outubro', tem(r['cards'][0], 'Competência: outubro de 2026')),
     ('aviso de parcial', tem(r['card0'][2], 'parcial', '3 de 5')),
     ('equipamentos em novembro', tem(r['cards'][3], 'Competência: novembro de 2026'))],
-  'falha': lambda r: [('aviso de contingência', tem(r['status'], 'contingência')), ('manchete preservada', tem(r['headline'], '271.764 t')), ('aviso na consulta', tem(r['card0'][2], 'contingência'))],
+  'falha': lambda r: [('aviso de contingência', tem(r['status'], 'contingência')), ('manchete de novembro preservada', tem(r['headline'], '259.706 t em novembro de 2026')), ('aviso na consulta', tem(r['card0'][2], 'contingência'))],
   'falha_dte': lambda r: [('DTE sem dado', tem(r['cards'][0], 'Sem dado') and tem(r['cards'][3], 'Sem dado')), ('seletiva mantida', tem(r['cards'][1], '13.924')), ('sem zeros', '0 t' not in r['cards'][0])],
   'falha_total': lambda r: [('estado vazio', r['estado'] == 'vazio'), ('mensagem sem zeros', tem(r['headline'], 'Nenhum valor é exibido como zero'))],
   'chuva': lambda r: [('precipitação pelo apoio (INMET fora)', r['chuva_fonte'] == 'Open-Meteo (apoio)' and tem(r['chuva'], 'Open-Meteo'))],

@@ -13,7 +13,7 @@ let payment2026Rows=[],debtRows=[],billed2026Rows=[],period="2026",rankingChart=
 function renderExecutiveContext(a){
  const snap=window.DAF_DATA, f=selectedFilters(), series=monthlySeries(), ix=f.month&&period==="2026"?series.findIndex(x=>Number(x.key)===f.month):series.length-1, last=series[ix], prev=series[ix-1], filtered=Boolean(f.secretaria||f.service||f.month);
  $("receitaReference").textContent=(period==="2026"?(f.month?MONTH_LABELS[f.month]+" de 2026":(series.length?series[0].label+" a "+last.label+" de 2026":"2026")):periodLabel())+(filtered?" · "+[f.secretaria,f.service].filter(Boolean).join(" / "):" · todas as secretarias");
- $("execTitle").textContent=period==="2026"?`O faturamento bruto ${f.month?"no mês":"acumulado"} atingiu ${macro(a.billed)}. Os débitos identificados no recorte somam ${macro(a.debt)}.`:`Os débitos de exercícios anteriores somam ${macro(a.debt)} no recorte selecionado.`;
+ $("execTitle").textContent=period==="2026"?`O faturamento bruto ${f.month?"no mês":"acumulado"} atingiu ${macro(a.billed)}. Os débitos em aberto somam ${macro(a.debt)}.`:`Os débitos de exercícios anteriores somam ${macro(a.debt)} no recorte selecionado.`;
  $("execLead").textContent=period==="2026"&&last&&prev&&prev.value>0&&competenciasConsecutivas(prev.key,last.key)?`${last.label} registrou ${macro(last.value)} de faturamento, ${last.value>=prev.value?"crescimento":"redução"} de ${percent.format(Math.abs(last.value/prev.value-1))} frente a ${prev.label.toLowerCase()}.`:"";
  $("insightScope").textContent=$("receitaReference").textContent;
  const total=debtRows.reduce((v,r)=>v+r.debt,0), atual=debtRows.filter(r=>r.year===2026).reduce((v,r)=>v+r.debt,0), anterior=total-atual;
@@ -204,7 +204,7 @@ function render(){
   const f=selectedFilters(), series=monthlySeries(), latest=f.month?series.find(x=>Number(x.key)===f.month):series.at(-1), previous=latest?series[series.indexOf(latest)-1]:null;
   const servicesWithDebt=new Set(applyFilters(periodDebtRows()).filter(r=>r.debt>0).map(r=>r.service)).size;
 
-  HUB.cards.render("kpiGrid",period==="2026"?[
+  const figures=period==="2026"?[
     {label:latest?"Faturamento de "+latest.label.toLowerCase():"Faturamento mensal",value:latest?.value??0,note:latest&&previous&&previous.value>0&&competenciasConsecutivas(previous.key,latest.key)?percent.format(latest.value/previous.value-1)+" ante "+previous.label.toLowerCase():"Sem comparação disponível",feature:true,color:"blue",customFormatter:v=>latest?macro(v):"Sem informação"},
     {label:f.month?"Faturamento do recorte":"Faturamento acumulado",value:a.billed,note:f.month?MONTH_LABELS[f.month]+" de 2026":"Janeiro a "+(series.at(-1)?.label||"").toLowerCase()+" de 2026",color:"blue",customFormatter:v=>macro(v)},
     {label:"Valor pago acumulado",value:a.paid,note:a.paidRecords?"Exercício de 2026":"Sem informação para este recorte",color:"green",customFormatter:v=>a.paidRecords?macro(v):"Sem informação"},
@@ -213,7 +213,8 @@ function render(){
     {label:"Faturamento bruto",value:a.billed,note:"Bruto dos lançamentos na base de débitos",feature:true,color:"blue",customFormatter:v=>macro(v)},
     {label:"Valor líquido pago",value:a.paid,note:"Pago nos lançamentos da base de débitos",color:"green",customFormatter:v=>macro(v)},
     {label:"Débitos em aberto",value:a.debt,note:"Saldo em aberto no período",color:"red",customFormatter:v=>macro(v)}
-  ]);
+  ];
+  $("kpiGrid").innerHTML=figures.map(k=>`<div class="financeFigure${k.color==="red"?" attention":""}"><div class="figLabel">${escapeHTML(k.label)}</div><div class="figValue">${escapeHTML(k.customFormatter(k.value))}</div><div class="figNote">${escapeHTML(k.note)}</div></div>`).join("");
 
   renderExecutiveContext(a);
   setupServiceDebtDrill(positions);
@@ -224,7 +225,7 @@ function render(){
  const change=latest.value/previous.value-1;
  insights.unshift({type:"Faturamento",value:(change>0?"+":change<0?"−":"")+percent.format(Math.abs(change)),tone:change<0?"attention":"positive",text:`De ${macro(previous.value)} para ${macro(latest.value)} entre ${previous.label.toLowerCase()} e ${latest.label.toLowerCase()} de 2026.`});
  }
- if(whole&&global.corte==="outubro/2026"){const total=debtRows.reduce((v,r)=>v+r.debt,0),prior=51290000;insights.splice(1,0,{type:"Débitos em aberto",value:"+ "+macro(total-prior),tone:"attention",text:"Aumento aproximado do saldo histórico entre setembro e outubro de 2026 (referência de setembro arredondada no boletim institucional)."});}
+ if(whole&&global.corte==="outubro/2026"){const total=debtRows.reduce((v,r)=>v+r.debt,0),prior=51290000;insights.splice(1,0,{type:"Débitos em aberto",value:"+"+macro(total-prior),tone:"attention",text:"Aumento aproximado do saldo histórico entre setembro e outubro de 2026 (referência de setembro arredondada no boletim institucional)."});}
  const displayed=insights.slice(0,2);
   $("insightList").innerHTML=displayed.length?displayed.map(x=>`<li><b>${escapeHTML(x.type)}</b>${x.value?`<strong class="priorityValue ${x.tone}">${escapeHTML(x.value)}</strong>`:""}<span>${escapeHTML(x.text)}</span></li>`).join(""):'<li class="emptyState">Não há dados comparáveis para os filtros aplicados.</li>';
   renderQuery(a,services);if($("resultDialog").open){renderRanking(positions,a.focus);renderMonthly();}renderServices(services,a.focus);renderTable(positions);

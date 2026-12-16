@@ -73,3 +73,14 @@ Validação local: `node engenharia-operacional/testes/dte-novembro-2026.cjs`. C
 
 Preservar os caminhos do módulo. O link da Home e do Boletim Executivo aponta para `engenharia-operacional/`.
 
+
+
+## Ajustes da auditoria de novembro (16/12/2026)
+
+A auditoria independente da carga confirmou 1.547 números do DTE contra o XLSX e 637 pares série/mês contra o modelo. Os 110 pares da Tabela 1493 de janeiro a novembro apresentaram oito diferenças de precisão em novembro. A leitura integral agora cobre novembro: total 14.074,42 t; frota COMLURB 1.521,12 t; alternativos não cadastrados 12.553,30 t. Diferenças outubro–novembro: +150,29 t no total, −56,47 t na frota e +206,76 t nos alternativos. Arredondar somente depois da diferença: +150, −56 e +207 t. A contingência de 2026 também foi atualizada; 2025 preserva a data própria.
+
+A síntese e o cartão de seletiva distinguem o total (+1,1%) da frota COMLURB (−3,6%). O detalhamento explica por que os alternativos respondem por 138% da diferença: a frota caiu. A utilização sobe de 61,71815095% para 63,79734094% porque a capacidade estimada cai mais que o peso; não atribuir automaticamente ganho de produtividade.
+
+Por decisão da usuária, usar o índice oficial da 1493: 21,76565018% em novembro (21,8% na tela). Na aba 2026: N31=(34,94%*N13)+N21; N32=N21/N31. Inclui frota COMLURB e alternativos. O HUB descreve essa fórmula e identifica a série como coleta seletiva total; não substitui por 34,94%*(domiciliar+seletiva).
+
+Pendências das fontes continuam registradas: DTE × 1493 para ETR (diferença novembro 2.485,718 t), tipos de coleta sem decompor todo o recebimento e composição do acumulado de chorume. Não alterar os valores oficiais por inferência nem atribuir causa à precipitação. A auditoria não dispõe das horas brutas para refazer cada percentual dos equipamentos.

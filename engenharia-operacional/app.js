@@ -112,10 +112,12 @@ function abertura(IND) {
   };
   const iE = etr._a.ult, iS = selvol._a.ult, iP = prop._a.ult;
   const comp1493 = iS != null && iS < M.months.length - 1 ? `Tabela 1493 sem ${MESL[mMes(iS + 1)]}` : '';
+  const frotaSel = M.sel['Frota COMLURB'];
+  const selExtra = iS != null && iS > 0 && [frotaSel[iS], frotaSel[iS - 1]].every(Number.isFinite) ? `inclui alternativos; frota COMLURB: ${nf(frotaSel[iS])} t ${sinal(frotaSel[iS] - frotaSel[iS - 1])}${nf(Math.abs(pctVar(frotaSel[iS], frotaSel[iS - 1])), 1)}%` : 'inclui frota COMLURB e alternativos';
   const pr = M.propria, propExtra = iP != null ? { dePrev: pr['Frota total'][iP - 1] != null ? ` de ${nf(pr['Frota total'][iP - 1])}` : '', val: ` <small>de ${nf(pr['Frota total'][iP])}</small>`, base: `em ${MESL[mMes(iP)]}, ${[['Caminhões', 'caminhões'], ['Triciclos', 'triciclos'], ['Pás carregadeiras internas', 'pás']].filter(([k]) => pr[k][iP]).map(([k, n]) => nf(pr[k][iP]) + ' ' + (pr[k][iP] === 1 ? n.replace(/ões$/, 'ão').replace(/s$/, '') : n)).join(', ').replace(/, ([^,]*)$/, ' e $1')}` } : null;
   $('cards').innerHTML = [
     card('dest', 'etr', 'Recebimento nas estações de transferência', 'Destinação e Biogás', M.etr.Total, 't', iE),
-    card('sel', 'selvol', 'Volume da coleta seletiva', 'Coleta Seletiva', M.sel.Total, 't', iS, { base: 'inclui frota COMLURB e alternativos', comp: comp1493 }),
+    card('sel', 'selvol', 'Volume da coleta seletiva', 'Coleta Seletiva', M.sel.Total, 't', iS, { base: selExtra, comp: comp1493 }),
     card('frota', 'propria', 'Frota própria em operação', 'Utilização da Frota', pr['Em operação'], 'veic', iP, propExtra),
     dest ? card('equip', dest[2], 'Destaque de equipamentos: ' + FRASE[dest[0]].replace(/^(dos|das) /, ''), 'Equipamentos e Infraestrutura', dest[1], 'pct', iEq, { base: 'horas utilizadas sobre horas estimadas' }) : card('equip', 'corte', 'Equipamentos', 'Equipamentos e Infraestrutura', M.corte.Total, 'pct', null)
   ].join('');
@@ -125,7 +127,7 @@ function abertura(IND) {
   const partes = [];
   if (iE != null && iE > 0) { const t = M.etr.Total, d = t[iE] - t[iE - 1]; partes.push(`<strong>As estações de transferência receberam ${nf(t[iE])} t em ${mLong(iE)}, ${nf(Math.abs(Math.round(d)))} t ${maisMenos(d)} que em ${MESL[mMes(iE - 1)]} (${sinal(d)}${nf(Math.abs(pctVar(t[iE], t[iE - 1])), 1)}%).</strong>`); }
   const seg = [];
-  if (iS != null && iS > 0) { const t = M.sel.Total, q = pctVar(t[iS], t[iS - 1]); seg.push(`A coleta seletiva somou ${nf(t[iS])} t${iS !== iE ? ' em ' + mLong(iS) : ''}, ${altaQueda(q)} de ${nf(Math.abs(q), 1)}%`); }
+  if (iS != null && iS > 0) { const t = M.sel.Total, q = pctVar(t[iS], t[iS - 1]); const df = [frotaSel[iS], frotaSel[iS - 1]].every(Number.isFinite) && frotaSel[iS - 1] > 0 ? pctVar(frotaSel[iS], frotaSel[iS - 1]) : null; seg.push(`A coleta seletiva total somou ${nf(t[iS])} t${iS !== iE ? ' em ' + mLong(iS) : ''}, ${altaQueda(q)} de ${nf(Math.abs(q), 1)}%${q > 0 && df < 0 ? `; na frota COMLURB, o volume caiu ${nf(Math.abs(df), 1)}%` : ''}`); }
   if (dest) { const s = dest[1], d = s[iEq] - s[iEq - 1]; seg.push(`a utilização ${FRASE[dest[0]]} ${verbo(d)} de ${nf(s[iEq - 1], 1)}% para ${nf(s[iEq], 1)}% das horas estimadas${iEq !== iE ? ' em ' + mLong(iEq) : ''}`); }
   if (seg.length) partes.push(' ' + cap(seg.join(', e ')) + '.');
   $('headline').innerHTML = partes.join('') || 'As fontes não trouxeram um mês completo para comparar.';
@@ -146,7 +148,7 @@ function statusFontes() {
   if (!cont.length && !err.length && !txt.length) { el.className = 'src-ok'; el.textContent = 'Fontes publicadas carregadas agora: Relatório Mensal DTE, Tabela 1493 e Utilização da Frota.'; }
   else {
     el.className = 'warn';
-    if (cont.length) txt.push(`${lista(cont.map(c => c[0]))}: a fonte publicada não respondeu; a página usa a última leitura de contingência${f.contingenciaLidaEm ? ` (DTE: ${(window.ENG_CONTINGENCIA.dteLidoEm || f.contingenciaLidaEm).split('-').reverse().join('/')}; Tabela 1493: ${f.contingenciaLidaEm.split('-').reverse().join('/')}; frota: fechamento de outubro de 2026)` : ''}.`);
+    if (cont.length) txt.push(`${lista(cont.map(c => c[0]))}: a fonte publicada não respondeu; a página usa a última leitura de contingência${f.contingenciaLidaEm ? ` (DTE: ${(window.ENG_CONTINGENCIA.dteLidoEm || f.contingenciaLidaEm).split('-').reverse().join('/')}; Tabela 1493/2025: ${f.contingenciaLidaEm.split('-').reverse().join('/')}; Tabela 1493/2026: ${(window.ENG_CONTINGENCIA.ind2026LidoEm || f.contingenciaLidaEm).split('-').reverse().join('/')}; frota: fechamento de outubro de 2026)` : ''}.`);
     if (err.length) txt.push(`${lista(err.map(c => c[0]))}: sem dado. Os indicadores dessa fonte aparecem como indisponíveis, sem valores zerados.`);
     el.textContent = txt.join(' ');
     if (!cont.length && !err.length) el.textContent = 'Fontes publicadas carregadas agora. ' + txt.join(' ');
@@ -207,6 +209,11 @@ function leituraIndicador(ind, i) {
     const soma = variacao(a.s) + variacao(b.s);
     return `Em ${mLong(i)}, ${a.name} e ${b.name} receberam juntas ${nf(soma)} t a mais, ${nf(soma / variacao(s) * 100)}% da alta ante o mês anterior.`;
   }
+  if (ind.id === 'etr' && linhas.length && variacao(s) < 0) {
+    const menor = altas[altas.length - 1];
+    const todosCaem = linhas.every(r => variacao(r.s) < 0);
+    return `${todosCaem ? 'As cinco estações receberam menos resíduos. ' : ''}${menor.name} concentrou ${nf(variacao(menor.s) / variacao(s) * 100, 1)}% da queda, com ${nf(-variacao(menor.s))} t a menos.`;
+  }
   if (ind.id === 'tipo' && altas.length >= 2 && variacao(altas[1].s) > 0) {
     const [a, b] = altas;
     return `As maiores altas vieram de ${a.name.toLowerCase()} (+${nf(variacao(a.s))} t) e ${b.name.toLowerCase()} (+${nf(variacao(b.s))} t).`;
@@ -221,7 +228,7 @@ function leituraIndicador(ind, i) {
   }
   if (ind.id === 'selvol' && altas.length && variacao(s) > 0 && variacao(altas[0].s) > 0 && linhas.length === ind.rows.length) {
     const maior = altas[0], soma = linhas.reduce((total, r) => total + variacao(r.s), 0);
-    if (Math.abs(soma - variacao(s)) <= 2) return `${maior.name} respondeu por ${nf(variacao(maior.s) / variacao(s) * 100)}% da diferença no volume da coleta seletiva.`;
+    if (Math.abs(soma - variacao(s)) <= 2) { const plural = maior.name === 'Alternativos não cadastrados'; const quedaFrota = linhas.find(r => r.name === 'Frota COMLURB'); return `${maior.name} ${plural ? 'responderam' : 'respondeu'} por ${nf(variacao(maior.s) / variacao(s) * 100)}% da diferença no volume da coleta seletiva.${quedaFrota && variacao(quedaFrota.s) < 0 ? ` A participação supera 100% porque a frota COMLURB coletou ${nf(-variacao(quedaFrota.s))} t a menos.` : ''}`; }
   }
   if (['corte', 'pas123', 'pas45'].includes(ind.id) && altas.length >= 2) {
     const menor = altas[altas.length - 1];
@@ -229,6 +236,9 @@ function leituraIndicador(ind, i) {
   }
   if (ind.id === 'biogas') {
     const purificacao = M.biogas['Para purificação'];
+    if ([purificacao[i], purificacao[i - 1], s[i], s[i - 1]].every(v => Number.isFinite(v) && v > 0) && variacao(s) < 0 && variacao(purificacao) < 0) {
+      return `No CTR Seropédica, a geração de biogás caiu ${nf(-pctVar(s[i], s[i - 1]), 1)}% e o volume destinado à purificação caiu ${nf(-pctVar(purificacao[i], purificacao[i - 1]), 1)}%.`;
+    }
     if ([purificacao[i], purificacao[i - 1]].every(v => Number.isFinite(v) && v > 0) && variacao(s) > 0 && variacao(purificacao) < 0) {
       return `A geração de biogás aumentou, mas o volume destinado à purificação caiu ${nf(-pctVar(purificacao[i], purificacao[i - 1]), 1)}%.`;
     }
@@ -494,4 +504,5 @@ async function iniciar() {
 }
 iniciar();
 })();
+
 

@@ -261,6 +261,7 @@
 <div id="errorState" class="emptyBlock" style="display:none"></div>
 
 <main id="conteudo" style="display:none">
+<p id="partialAR" class="small" style="margin:8px 0 18px;line-height:1.5"></p>
 
   <!-- SITUAÇÃO DAS METAS -->
   <div class="situacaoHead">
@@ -745,9 +746,10 @@ function processar(){
     // Nos volumes, a série mensal pode datar o acumulado já exibido
     // somente quando o valor da linha mapeada coincide com ele.
     const acumuladoGeral=calcValue(get(linha,["Acumulado"]),d.unidade);
-    if(volumeLinear&&!d.mesReferencia&&d.atual!==null&&acumuladoGeral!==null&&Math.abs(d.atual-acumuladoGeral)<1e-9){
+    if((volumeLinear||["E02","E04","C01","C02"].includes(codigo))&&!d.mesReferencia&&d.atual!==null&&acumuladoGeral!==null&&Math.abs(d.atual-acumuladoGeral)<1e-9){
       d.mesReferencia=competenciaAR(linha,true);
     }
+    if(["C01","C02"].includes(codigo)&&!d.periodoIPL&&d.mesReferencia)d.periodoIPL=`Acumulado até ${MESES[d.mesReferencia-1]}/2026`;
     d.meta=calcValue(d.metaRaw,d.unidade);
     d.volumeLinear=volumeLinear&&!isPercent(d.unidade)&&!norm(d.unidade).includes("posi");
     d.referenciaRitmo=d.volumeLinear&&d.mesReferencia&&d.meta>0?d.meta*d.mesReferencia/12:null;
@@ -1180,6 +1182,9 @@ async function init(){
     processar();
     render();
     $("loading").style.display="none";
+    const ultimo = Math.max(0,...DATA.map(d=>d.mesReferencia||0));
+    const atualizados = DATA.filter(d=>d.mesReferencia===ultimo&&Number.isFinite(d.atual)).length;
+    $("partialAR").textContent=ultimo?`Atualização parcial até ${MESES[ultimo-1]}/2026: ${atualizados} indicadores têm resultado com essa referência. Os demais conservam a última competência disponível, identificada em cada resultado.`:'Resultados ainda sem competência confirmada.';
     $("conteudo").style.display="block";
     HUB.footer.updateTimestamp();
   }catch(e){

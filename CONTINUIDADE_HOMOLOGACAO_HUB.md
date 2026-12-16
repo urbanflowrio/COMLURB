@@ -107,3 +107,9 @@ A consulta usa todas as secretarias e competências do exercício selecionado. O
 Os atalhos do topo para **Resultado geral: evolução mensal e unidades** e **Serviços com débitos** foram retirados. A consulta por serviço e a análise da Diretoria seguem abaixo dos indicadores.
 
 O bloco **Para aprofundar** foi retirado do painel. O endereço legado `/daf/` leva à página principal do Balanço de Receita. O snapshot financeiro continua na pasta `balanco-receita/inteligencia/`.
+
+## Atualização parcial com todos os resultados disponíveis — 16/12/2026
+
+Por solicitação de Greicy, incorporar os resultados já disponíveis sem bloquear o HUB pelos pendentes. Home e Boletim usam a camada `boletim-executivo/atualizacao.js`, com referências por componente e estado `atualizacao_parcial`. Outubro continua preservado em snapshot e arquivo histórico. Não interpretar a competência da atualização como fechamento completo de todos os módulos.
+
+Indicadores corporativos: 40 de 69 linhas COMLURB/2026 têm novembro, 29 pendentes. Governança deve informar essa cobertura e conservar competência por indicador. AR acompanha os acumulados oficiais; C01/C02/C03 até novembro, 12 regiões de Remoção ainda até outubro. Engenharia e 1746 em novembro, fotografia de Pessoas em 01/12, DAF ainda em outubro conforme a fonte consultada. Ver detalhes e procedimento em `boletim-executivo/ATUALIZACAO_PARCIAL_2026-11.md`.

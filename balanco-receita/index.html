@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#06111f">
   <title>Performance dos Contratos de Receita · HUB COMLURB</title>
   <link rel="stylesheet" href="../assets/css/hub-premium.css">
-  <link rel="stylesheet" href="./balanco-receita.css?v=20261216-estrategia-v3">
+  <link rel="stylesheet" href="./balanco-receita.css?v=20261216-consulta-v4">
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="../assets/components/hub-core.js"></script>
@@ -24,16 +24,8 @@
   <main id="dashboard" class="financeEditorial">
     <section class="resultIntro"><h2 class="editorialLabel">Resultado</h2><p id="receitaReference" class="reference">Competência em conferência</p><h2 id="execTitle" class="resultHeadline"></h2><p id="execLead" class="execLead"></p></section>
     <section id="kpiGrid" class="financeFigures" aria-label="Indicadores financeiros"></section>
-    <div class="resultActions"><button type="button" class="detailButton" id="openResult">Resultado geral: evolução mensal e unidades</button><button type="button" class="detailButton interactiveKpi" id="openServiceDebt" aria-expanded="false">Serviços com débitos</button></div>
-    <section id="serviceDebtDrill" class="kpiDrill" hidden>
-      <header>
-        <div><span>Serviços com valores em aberto</span><h2>Detalhamento dos débitos</h2></div>
-        <button id="closeServiceDebt" type="button">Fechar</button>
-      </header>
-      <div id="serviceDebtList" class="serviceDebtList"></div>
-    </section>
+    <div class="resultActions"><button type="button" class="detailButton" id="openResult">Resultado geral: evolução mensal e unidades</button><button type="button" class="detailButton" id="openServiceDebt">Serviços com débitos</button></div>
 
-    
 
     <section class="historicalOverview" aria-labelledby="historicalTitle"><span class="eyebrow">Saldo histórico em aberto</span><h2 id="historicalTitle">Saldo histórico em aberto</h2><p class="historicalScope" id="historicalScope"></p><div id="historicalSummary" class="historicalSummary"></div><div id="historicalComposition" class="historicalComposition"></div></section>
     <section class="execRead"><h2 class="editorialLabel">Leituras prioritárias</h2><p id="insightScope" class="reference"></p><ul id="insightList" class="insightList"></ul></section>
@@ -58,8 +50,7 @@
 
     </dialog>
     <header class="sectionHead">
-      <div><span>Consulta por serviço e unidade</span><h2>Situação financeira por serviço</h2></div>
-      <p id="serviceLeadText">Mostra a unidade com maior saldo em aberto em cada serviço.</p>
+      <div><span>Consulta por serviço</span><h2>Situação financeira por serviço</h2></div>
     </header>
     <div class="financeQuery"><section class="receitaToolbar consultaToolbar" aria-label="Filtros da análise"><div class="periodField">
       <span>Período</span>
@@ -67,21 +58,25 @@
         <button type="button" data-period="2026" class="active">2026</button>
         <button type="button" data-period="prior">Anteriores</button>
       </div>
-    </div>    <label class="serviceField">
+    </div>
+    <label class="serviceField" id="exerciseField" hidden><span>Exercício</span><select id="exerciseFilter"><option value="">Todos os anteriores</option></select></label>
+    <label class="serviceField">
       <span>Secretaria</span>
       <select id="secretaryFilter"><option value="">Todas as secretarias</option></select>
     </label>
-    <label class="serviceField">
-      <span>Serviço</span>
-      <select id="serviceFilter"><option value="">Todos os serviços</option></select>
-    </label>
     <label class="serviceField monthField">
-      <span>Mês</span>
+      <span>Competência</span>
       <select id="monthFilter"><option value="">Todos os meses</option></select>
     </label>
     <button id="clearFilter" class="clearBtn" type="button">Limpar filtro</button>
 </section>
-    <div class="financeQueryLayout"><nav id="serviceNav" aria-label="Serviços"></nav><div class="financeQueryBody"><h3 id="queryTitle">Visão geral</h3><p id="queryScope" class="reference"></p><div id="queryTotals" class="queryTotals"></div><section class="receitaPanel servicePanel"><div id="serviceBars" class="serviceBars"></div></section><div id="queryDetail"></div></div></div></div>
+    <div class="financeQueryBody" id="serviceQuery">
+      <nav id="queryPath" aria-label="Navegação da consulta"></nav>
+      <h3 id="queryTitle" tabindex="-1">Visão geral</h3>
+      <p id="queryScope" class="reference"></p>
+      <div id="serviceBars" class="serviceBars"></div>
+    </div>
+    </div>
 
     <section class="receitaPanel detailPanel">
       <header class="panelHead">
@@ -105,6 +100,6 @@
   <div id="footer"></div>
 </div>
 <script src="./inteligencia/data.js?v=20261203-pagos"></script>
-<script src="./balanco-receita.js?v=20261216-estrategia-v3"></script>
+<script src="./balanco-receita.js?v=20261216-consulta-v4"></script>
 </body>
 </html>

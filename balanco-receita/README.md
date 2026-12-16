@@ -2,6 +2,25 @@
 
 Módulo financeiro do HUB COMLURB para leitura do faturamento e dos débitos de 2026 e dos exercícios anteriores.
 
+
+## Consulta estratégica vigente · revisão de 16/12/2026
+
+A página abre em **Visão geral**. As barras de **Participação nos débitos** são botões e substituem a visão geral pela leitura do serviço escolhido. O atalho **Serviços com débitos** leva à mesma consulta. O caminho **Visão geral › Serviço › Unidade › Competência** permite subir um ou mais níveis. O título recebe o foco ao navegar. Exercício, secretaria e competência permanecem selecionados ao entrar e voltar. A opção **Anteriores** reúne exercícios anteriores a 2026 e permite escolher um ano. As opções de competência são derivadas do exercício e da secretaria. O serviço fica restrito à consulta, enquanto os indicadores do topo continuam no recorte dos filtros.
+
+A fonte carregada é o snapshot financeiro versionado em `inteligencia/data.js`. A consulta soma o débito líquido dos lançamentos com a mesma combinação de exercício, secretaria e competência. O denominador da participação é a soma de **todos** os débitos nesse recorte. A seleção de serviço altera somente o numerador. As barras preenchidas representam os serviços com saldo positivo. Um serviço com faturamento e sem lançamento de débito fica disponível ao final da consulta com a indicação Sem registro. O comprimento e o texto percentual usam a mesma escala, em relação ao total do recorte. A posição compara saldos positivos antes do arredondamento, com a mesma posição em caso de empate. Cada unidade é identificada pela combinação de secretaria e unidade padronizada dentro do serviço. A concentração da primeira unidade e das até três maiores usa o saldo do serviço como denominador. Para acompanhar os maiores saldos na visão geral, a leitura mostra o número de unidades com débitos e a unidade líder de cada um dos dois principais serviços.
+
+Competência indica o mês do lançamento. A posição do saldo é a data de corte do snapshot. O detalhamento histórico lista valores por competência dentro dessa posição. As informações ficam inicialmente recolhidas. A competência da unidade mostra os lançamentos com contrato, nota fiscal e débito da fonte. A evolução do faturamento usa os valores faturados oficiais de 2026. O pago de 2026 usa somente os registros de pagamento acumulado vinculados à unidade e ao serviço. Quando há filtro de competência, o pago mensal aparece como **Sem informação**. Nos exercícios anteriores, faturamento e pagamento da base analítica referem-se aos lançamentos disponíveis da base de débitos. Dados ausentes recebem **Sem informação**. A comparação aproximada entre datas de fechamento foi removida da leitura prioritária. O controle de carga e a conciliação em centavos seguem a regra anterior.
+
+A organização segue as consultas do IPL, com superfície azul institucional, divisórias discretas, barras horizontais, valores alinhados e largura integral da seção. Até 900 px a síntese e as barras aparecem em coluna. Até 520 px a barra ocupa a linha abaixo dos números. Os valores macro têm até duas casas, os percentuais até uma e os valores monetários detalhados são exibidos em reais inteiros. O arredondamento é de apresentação.
+
+O snapshot de outubro de 2026 concilia 411 lançamentos, 542 linhas de faturamento, 10 competências, R$ 222.449.536,44 de faturamento, R$ 170.091.311,28 de pagamentos acumulados e R$ 25.184.312,06 de débitos de 2026. O saldo histórico líquido é R$ 54.416.708,29, dos quais R$ 29.232.396,23 são de exercícios anteriores. A diferença contábil de R$ 2,07 registrada na auditoria de 02/12 permanece sem ajuste. A validação desta revisão usa o snapshot oficial versionado. A auditoria anterior documenta a comparação com a planilha autenticada.
+
+Veja as evidências e o vínculo com o histórico de commits em [Continuidade da homologação](../CONTINUIDADE_HOMOLOGACAO_HUB.md).
+
+## Histórico operacional
+
+As seções abaixo registram a trajetória do módulo. Para a versão vigente, prevalecem as regras acima.
+
 ## Arquivos
 
 - `index.html`: estrutura da página;

@@ -6,13 +6,11 @@
   <meta name="theme-color" content="#06111f">
   <title>Performance dos Contratos de Receita · HUB COMLURB</title>
   <link rel="stylesheet" href="../assets/css/hub-premium.css">
-  <link rel="stylesheet" href="./balanco-receita.css?v=20261216-consulta-v6">
+  <link rel="stylesheet" href="./balanco-receita.css?v=20261216-consulta-v7">
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="../assets/components/hub-core.js"></script>
   <script src="../assets/components/hub-utils.js"></script>
   <script src="../assets/components/hub-layout.js"></script>
-  <script src="../assets/components/hub-charts.js"></script>
   <script src="../assets/components/hub-cards.js"></script>
 </head>
 <body>
@@ -24,31 +22,10 @@
   <main id="dashboard" class="financeEditorial">
     <section class="resultIntro"><h2 class="editorialLabel">Resultado</h2><p id="receitaReference" class="reference">Competência em conferência</p><h2 id="execTitle" class="resultHeadline"></h2><p id="execLead" class="execLead"></p></section>
     <section id="kpiGrid" class="financeFigures" aria-label="Indicadores financeiros"></section>
-    <div class="resultActions"><button type="button" class="detailButton" id="openResult">Resultado geral: evolução mensal e unidades</button><button type="button" class="detailButton" id="openServiceDebt">Serviços com débitos</button></div>
 
 
     <section class="historicalOverview" aria-labelledby="historicalTitle"><span class="eyebrow">Saldo histórico em aberto</span><h2 id="historicalTitle">Saldo histórico em aberto</h2><p class="historicalScope" id="historicalScope"></p><div id="historicalSummary" class="historicalSummary"></div><div id="historicalComposition" class="historicalComposition"></div></section>
     <section class="execRead"><h2 class="editorialLabel">Leituras prioritárias</h2><p id="insightScope" class="reference"></p><ul id="insightList" class="insightList"></ul></section>
-    <dialog id="resultDialog" aria-labelledby="resultDialogTitle"><div class="dialogHead"><h2 id="resultDialogTitle">Resultado geral</h2><button id="closeResult" type="button" class="detailButton">Fechar</button></div><section class="analysisGrid">
-    <section class="receitaPanel trendPanel">
-      <header class="panelHead">
-        <div><span>Evolução mensal</span><h2 id="trendTitle">Faturamento ao longo do ano</h2></div>
-        <div class="panelActions"><small id="trendScope">Aguardando dados</small><button id="trendBack" class="drillBack" type="button" hidden>Voltar para evolução mensal</button></div>
-      </header>
-      <div class="chartBody trendChartBody"><canvas id="monthlyChart" role="img" aria-labelledby="trendTitle"></canvas></div>
-    </section>
-
-    <section class="receitaPanel concentrationPanel">
-      <header class="panelHead concentrationHead">
-        <div><span>Concentração financeira</span><h2 id="rankingTitle">Onde está o débito</h2></div>
-        <div class="panelActions"><small id="rankingScope">Aguardando dados</small><button id="rankingBack" class="drillBack" type="button" hidden>Voltar para unidades</button></div>
-      </header>
-      <div class="chartBody rankingChartBody"><canvas id="rankingChart" role="img" aria-labelledby="rankingTitle"></canvas></div>
-    </section>
-
-    </section>
-
-    </dialog>
     <header class="sectionHead">
       <div><span>Consulta por serviço</span><h2>Situação financeira por serviço</h2></div>
     </header>
@@ -78,6 +55,6 @@
   <div id="footer"></div>
 </div>
 <script src="./inteligencia/data.js?v=20261203-pagos"></script>
-<script src="./balanco-receita.js?v=20261216-consulta-v6"></script>
+<script src="./balanco-receita.js?v=20261216-consulta-v7"></script>
 </body>
 </html>

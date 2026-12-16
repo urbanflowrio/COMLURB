@@ -38,11 +38,7 @@ test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
  await expect(page.locator('#historicalSummary')).toContainText('R$ 54,42 mi');
  await expect(page.locator('#historicalSummary')).toContainText('R$ 29,23 mi');
  await expect(page.locator('#kpiGrid > *').first()).toContainText('R$ 22,52 mi');
- await expect(page.locator('#resultDialog')).toBeHidden();
- await page.locator('#openResult').click();
- await expect(page.locator('#monthlyChart')).toBeVisible();
- await page.locator('#closeResult').click();
- await expect(page.locator('#resultDialog')).toBeHidden();
+ await expect(page.locator('#resultActions, #openResult, #openServiceDebt, #resultDialog')).toHaveCount(0);
  await expect(page.locator('#secretaryFilter, #monthFilter, #clearFilter')).toHaveCount(0);
  await page.locator('#serviceBars button[data-service="APA"]').click();
  await expect(page.locator('#queryTitle')).toHaveText('APA');
@@ -55,8 +51,6 @@ test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
  const amounts=await page.evaluate(()=>{const r=window.DAF_DATA.pagamentosAcumulados.filter(x=>x.servico==='APA'||x.servico.includes('Preparo de Alimentos'));return r.map(x=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(x.pago));});
  expect(amounts.length).toBeGreaterThan(0);
  for(const amount of amounts)await expect(page.locator('#serviceBars .detailTable')).toContainText(amount);
- await page.locator('#openServiceDebt').click();
- await expect(page.locator('#queryTitle')).toBeFocused();
  await page.locator('#dafExpand').click();
  const executive=page.frameLocator('#dafFrame');
  await expect(executive.locator('#kpis .kpi')).toHaveCount(4);

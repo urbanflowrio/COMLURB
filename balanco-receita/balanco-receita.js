@@ -96,8 +96,6 @@ function parseBilled2026(text){
 
 function escapeHTML(value){return String(value??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));}
 function totals(rows){return rows.reduce((a,r)=>({billed:a.billed+r.billed,paid:a.paid+r.paid,debt:a.debt+r.debt,launches:a.launches+(r.launches||0),paidRecords:a.paidRecords+(r.paidProvided?1:0)}),{billed:0,paid:0,debt:0,launches:0,paidRecords:0});}
-function priorRate(row){return row.debt/Math.max(1,row.debt+row.paid);}
-function currentRate(row){return period==="2026"?row.debt/Math.max(1,row.billed):priorRate(row);}
 
 function selectedFilters(){return{secretaria:$("secretaryFilter").value,month:numeric($("monthFilter").value)};}
 function applyFilters(rows,f=selectedFilters()){return rows.filter(r=>(!f.secretaria||r.secretaria===f.secretaria)&&(!f.service||r.service===f.service)&&(!f.month||r.month===f.month));}
@@ -222,7 +220,7 @@ function render(){
  }
  const displayed=insights.slice(0,2);
   $("insightList").innerHTML=displayed.length?displayed.map(x=>`<li><b>${escapeHTML(x.type)}</b>${x.value?`<strong class="priorityValue ${x.tone}">${escapeHTML(x.value)}</strong>`:""}<span>${escapeHTML(x.text)}</span></li>`).join(""):'<li class="emptyState">Não há dados comparáveis para os filtros aplicados.</li>';
-  renderQuery();if($("resultDialog").open){renderRanking(positions,a.focus);renderMonthly();}renderTable(positions);
+  renderQuery();if($("resultDialog").open){renderRanking(positions,a.focus);renderMonthly();}
 }
 
 function renderRanking(rows,focus){
@@ -425,12 +423,6 @@ function queryPositions(rows,launches=false){
   return `<div class="queryTable"><table class="detailTable"><thead><tr><th>Secretaria</th><th>Unidade</th>${launches?"<th>Contrato</th><th>Nota fiscal</th>":"<th>Faturamento</th><th>"+paid+"</th>"}<th>Débito em aberto</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escapeHTML(r.secretaria)}</td><td>${escapeHTML(r.unit)}</td>${launches?`<td>${escapeHTML(r.contract||"Sem informação")}</td><td>${escapeHTML(r.note||"Sem informação")}</td>`:`<td>${period==="2026"&&!r.billedProvided?"Sem informação":money.format(r.billed)}</td><td>${r.paidProvided?money.format(r.paid):"Sem informação"}</td>`}<td>${money.format(r.debt)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
-function renderTable(rows){
-  $("statusColumn").textContent=period==="2026"?"Situação":"Em aberto";
-  $("paidColumn").textContent=period==="2026"?"Valor pago acumulado":"Valor pago";
-  $("detailBody").innerHTML=rows.map(r=>`<tr><td>${escapeHTML(r.secretaria)}</td><td>${escapeHTML(r.service)}</td><td><b>${escapeHTML(r.unit)}</b></td><td>${escapeHTML(money.format(r.billed))}</td><td>${r.paidProvided?escapeHTML(money.format(r.paid)):period==="2026"&&selectedFilters().month?"Sem informação mensal":"Sem informação"}</td><td><b>${escapeHTML(money.format(r.debt))}</b></td><td>${period==="2026"?(r.debt>0?"Débito identificado":"Sem débito identificado"):escapeHTML(percent.format(currentRate(r)))}</td></tr>`).join("");
-}
-
 function fillSelect(id,items,placeholder,current,label=value=>value){const select=$(id);select.innerHTML=`<option value="">${placeholder}</option>`+items.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(label(value))}</option>`).join("");select.value=items.includes(current)?current:"";}
 function filterUniverse(){return period==="2026"?[...billed2026Rows,...debtRows.filter(r=>r.year===2026)]:periodDebtRows();}
 function populateCascade(){
@@ -540,7 +532,7 @@ function init(){
   $("rankingBack").addEventListener("click",()=>{selectedDebtPosition=null;render();});
   $("trendBack").addEventListener("click",()=>{selectedBilledMonth=null;selectExercise(null);});
   $("openServiceDebt").addEventListener("click",()=>openQuery());
-  $("toggleDetails").addEventListener("click",()=>{const open=$("detailWrap").classList.toggle("open");$("toggleDetails").textContent=open?"Recolher dados":"Explorar dados";$("toggleDetails").setAttribute("aria-expanded",String(open));});load();
+  load();
 }
 document.addEventListener("DOMContentLoaded",init);
 

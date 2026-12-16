@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#06111f">
   <title>Performance dos Contratos de Receita · HUB COMLURB</title>
   <link rel="stylesheet" href="../assets/css/hub-premium.css">
-  <link rel="stylesheet" href="./balanco-receita.css?v=20261216-ipl">
+  <link rel="stylesheet" href="./balanco-receita.css?v=20261216-editorial-v2">
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="../assets/components/hub-core.js"></script>
@@ -23,7 +23,7 @@
 
   <main id="dashboard" class="financeEditorial">
     <section class="resultIntro"><h2 class="editorialLabel">Resultado</h2><p id="receitaReference" class="reference">Competência em conferência</p><h2 id="execTitle" class="resultHeadline"></h2><p id="execLead" class="execLead"></p></section>
-    <section id="kpiGrid" class="kpis receitaKpis" aria-label="Indicadores financeiros"></section>
+    <section id="kpiGrid" class="financeFigures" aria-label="Indicadores financeiros"></section>
     <div class="resultActions"><button type="button" class="detailButton" id="openResult">Resultado geral: evolução mensal e unidades</button><button type="button" class="detailButton interactiveKpi" id="openServiceDebt" aria-expanded="false">Serviços com débitos</button></div>
     <section id="serviceDebtDrill" class="kpiDrill" hidden>
       <header>
@@ -35,7 +35,7 @@
 
     
 
-    <section class="historicalOverview" aria-labelledby="historicalTitle"><span class="eyebrow">Concentração dos débitos</span><h2 id="historicalTitle">Saldo histórico em aberto</h2><p class="historicalScope" id="historicalScope"></p><div id="historicalSummary" class="historicalSummary"></div><div id="historicalComposition" class="historicalComposition"></div></section>
+    <section class="historicalOverview" aria-labelledby="historicalTitle"><span class="eyebrow">Saldo histórico em aberto</span><h2 id="historicalTitle">Saldo histórico em aberto</h2><p class="historicalScope" id="historicalScope"></p><div id="historicalSummary" class="historicalSummary"></div><div id="historicalComposition" class="historicalComposition"></div></section>
     <section class="execRead"><h2 class="editorialLabel">Leituras prioritárias</h2><p id="insightScope" class="reference"></p><ul id="insightList" class="insightList"></ul></section>
     <dialog id="resultDialog" aria-labelledby="resultDialogTitle"><div class="dialogHead"><h2 id="resultDialogTitle">Resultado geral</h2><button id="closeResult" type="button" class="detailButton">Fechar</button></div><section class="analysisGrid">
     <section class="receitaPanel trendPanel">
@@ -105,6 +105,6 @@
   <div id="footer"></div>
 </div>
 <script src="./inteligencia/data.js?v=20261203-pagos"></script>
-<script src="./balanco-receita.js?v=20261216-ipl"></script>
+<script src="./balanco-receita.js?v=20261216-editorial-v2"></script>
 </body>
 </html>

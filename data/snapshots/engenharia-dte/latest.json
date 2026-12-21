@@ -1,11 +1,11 @@
 {
   "snapshotVersion": "1.0.0",
   "moduloId": "engenharia-dte",
-  "path": "snapshots/engenharia-dte/periodos/2025-05..2026-05/2026-11-23T22-27-33-338Z__3cc27e4ed948.json",
-  "hash": "sha256:3cc27e4ed948898480f945a56cb30199d728371b05cbfebb72a384f91b47f1ed",
+  "path": "snapshots/engenharia-dte/periodos/2025-05..2026-05/2026-12-21T20-04-08-723Z__7bee6115cf44.json",
+  "hash": "sha256:7bee6115cf449849e8979202c6e6f152d3cf5c89f29d8b5126a082518ad4c265",
   "referencePeriod": "2025-05..2026-05",
-  "capturedAt": "2026-11-23T22:27:33.338Z",
-  "updatedAt": "2026-11-23T22:27:33.364Z",
+  "capturedAt": "2026-12-21T20:04:08.723Z",
+  "updatedAt": "2026-12-21T20:04:08.750Z",
   "schemaVersion": "series_operacionais.dte.v1",
   "domain": "series_operacionais"
 }

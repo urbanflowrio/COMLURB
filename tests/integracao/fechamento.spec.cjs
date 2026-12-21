@@ -5,11 +5,11 @@ async function fit(page){const sizes=await page.evaluate(()=>({width:document.do
 test('Home e navegação para Boletim, com destaques do fechamento',async({page},info)=>{
  const err=errors(page);await page.goto('/');
  await expect(page.locator('.monthly-stat strong').first()).not.toHaveText('Sem informação');
- const data=await page.evaluate(()=>({d:window.HUB_MONTHLY_SNAPSHOT,x:window.HUB_MONTHLY_DERIVE(window.HUB_MONTHLY_SNAPSHOT,window.HUB_MONTHLY_EDITORIAL)}));
+ const data=await page.evaluate(()=>({d:window.HUB_MONTHLY_SNAPSHOT,u:window.HUB_ATUALIZACAO_MENSAL,x:window.HUB_MONTHLY_DERIVE(window.HUB_MONTHLY_SNAPSHOT,window.HUB_MONTHLY_EDITORIAL,window.HUB_ATUALIZACAO_MENSAL)}));
  await expect(page.locator('.monthly-stat strong')).toHaveText(data.x.values);
  await expect(page.locator('.monthly-top span').last()).toHaveText(data.x.competencia);
  await expect(page.locator('.monthly-stat').first()).toContainText('Ouvidorias operacionais');
- if(data.d.competencia==='2026-10')expect(data.x.values).toEqual(['−15,9%','+4,7%','R$ 22,52 mi']);
+ expect(data.d.competencia).toBe('2026-10');expect(data.u.competencia).toBe('2026-11');expect(data.x.values).toEqual(['+3,8%','−4,4%','Pendente']);
  await fit(page);await capture(page,info,'home');
  await page.locator('.monthly-feature').click();await expect(page).toHaveURL(/boletim-executivo\//);
  await expect(page.locator('#metrics')).toContainText('Governança Corporativa');
@@ -55,7 +55,7 @@ test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
  await fit(page);await capture(page,info,'daf');expect(err).toEqual([]);
 });
 test('Home e Boletim: falha de carga não exibe fechamento como vigente',async({page})=>{
- await page.route('**/boletim-executivo/snapshot.js*',r=>r.abort());
+ await page.route('**/boletim-executivo/atualizacao.js*',r=>r.abort());
  await page.goto('/');await expect(page.locator('.monthly-stat strong')).toHaveText(['Sem informação','Sem informação','Sem informação']);
- await page.goto('/boletim-executivo/');await expect(page.locator('#metrics')).toContainText('Fechamento indisponível');
+ await page.goto('/boletim-executivo/');await expect(page.locator('#metrics')).toContainText('Atualização indisponível');
 });

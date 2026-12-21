@@ -72,11 +72,12 @@
     {
       "id": "boletim",
       "name": "Boletim Executivo",
-      "mode": "fechamento_integrado",
-      "file": "boletim-executivo/snapshot.js",
-      "global": "HUB_MONTHLY_SNAPSHOT",
+      "mode": "atualizacao_parcial",
+      "file": "boletim-executivo/atualizacao.js",
+      "global": "HUB_ATUALIZACAO_MENSAL",
       "field": "competencia",
-      "kind": "mes"
+      "kind": "mes",
+      "note": "Atualização parcial de novembro; referências por componente. Snapshot histórico de outubro preservado."
     },
     {
       "id": "home",

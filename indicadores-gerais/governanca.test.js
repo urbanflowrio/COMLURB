@@ -144,12 +144,12 @@ teste('sintese não repete a piora do único grupo já citado na abertura', () =
     kpi('Operação', 'green'), kpi('Operação', 'green')
   ];
   const situacao = API.gerarSituacaoCorporativa(kpis);
-  assert.ok(situacao.subtext.includes('Atendimento ao Cidadão'));
+  assert.ok(situacao.subtext.includes('Relacionamento com o Cidadão'));
   assert.ok(situacao.subtext.includes('piora'));
 
   const sintese = API.gerarSinteseExecutiva(kpis, situacao);
-  const repeteMesmoFato = sintese.some(l => l.includes('Atendimento ao Cidadão') && l.includes('piora'));
-  assert.strictEqual(repeteMesmoFato, false, 'a sintese não deve repetir "Atendimento ao Cidadão ... piora" já dito na abertura');
+  const repeteMesmoFato = sintese.some(l => l.includes('Relacionamento com o Cidadão') && l.includes('piora'));
+  assert.strictEqual(repeteMesmoFato, false, 'a sintese não deve repetir "Relacionamento com o Cidadão ... piora" já dito na abertura');
 });
 
 teste('sintese pode citar piora de um grupo que NÃO foi nomeado na abertura', () => {
@@ -160,7 +160,7 @@ teste('sintese pode citar piora de um grupo que NÃO foi nomeado na abertura', (
     kpi('Segurança', 'orange', false)
   ];
   const situacao = API.gerarSituacaoCorporativa(kpis);
-  assert.ok(situacao.subtext.includes('Atendimento ao Cidadão'));
+  assert.ok(situacao.subtext.includes('Relacionamento com o Cidadão'));
   assert.ok(!situacao.subtext.includes('Segurança') && !situacao.subtext.includes('Pessoas e Segurança'));
 
   const sintese = API.gerarSinteseExecutiva(kpis, situacao);

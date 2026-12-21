@@ -223,3 +223,7 @@ Integração intermodular tecnicamente encerrada no escopo definido: conciliaç�
 ### Revisão de apresentação autorizada — 15/12/2026
 
 AR: commit e9be9dd7a0eaaaeacb01e49c83ee3a3efbda9a03 altera formatação percentual e rótulos, sem mudar os limites numéricos de metas. SHA-256 anterior a8796d2f289028bc687e6811ad492ff2603faf62c2e2f78501d22df84a438c47; novo 7d039bc2c5ea52bdf0ae13fb562e999e441dc377eca11c4245db04a06ec3da08, observado no CI. Atualizar expectativa da suíte 7B mantendo controle de integridade; aprovação da regressão posterior ainda deve ser confirmada.
+
+## Atualização parcial autorizada em 16/12/2026
+
+Solicitação de Greicy: incorporar todos os resultados já disponíveis, com pendências e referências explícitas. AR: competência dos acumulados percentuais identificada somente quando coincide com a linha oficial mapeada; nenhum resultado ou meta recalculado. Nova baseline de `ar/index.html`: SHA-256 `7879da69008f4379695df07a9a1d5fe0f767a545e2ed763b3532201e0377dd22`. O teste mantém verificação exata; demais hashes protegidos não foram alterados. Home e Boletim usam atualização parcial de novembro; snapshot de outubro preservado.

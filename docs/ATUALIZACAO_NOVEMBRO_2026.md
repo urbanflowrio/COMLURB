@@ -69,3 +69,9 @@ Valores anteriores e novos por mês, com a competência e o recorte identificado
 ## Próxima competência
 
 Antes de publicar, obter extrações oficiais novas, comparar conteúdos mesmo quando a URL não muda, preservar 2025 e as referências congeladas do 1746, registrar alterações de 2026 e a competência de cada série. Se a fonte não confirmar o mês, manter a referência anterior rotulada. Atualizar snapshot, textos executivos e versionamento de cache; verificar todos os módulos. Não confundir teste local ou conector Sheets com execução do Apps Script.
+
+### Verificação pós-publicação
+
+- Publicação GitHub Pages confirmada; recarregamento HTTP confirmou home, boletim, snapshot e contingência de novembro.
+- [Regressão e integração desktop/celular](https://github.com/urbanflowrio/COMLURB/actions/runs/51984932332): aprovadas. Os controles de consolidação agora verificam o financeiro de outubro separadamente e mantêm novembro como pendente; a fotografia SIPE atual foi conciliada aos agregados públicos. Nenhuma autorização automática de novos fechamentos foi criada.
+- Releitura do CSV público: 46/69 indicadores com novembro. A linha 1319 inicialmente tinha formatação inteira, expondo 5,58% como 6% e 4,79% como 5%; ajustado somente o formato numérico de H:R e T da linha 1319 para duas casas decimais. Valores brutos permanecem 5,58 e 4,79, e a fórmula E02 retorna 4,79% e 126,05% de atingimento. A interface pública depende da atualização do CSV do Google.

@@ -1,5 +1,5 @@
 # HUB COMLURB | Manual de metodologia e manutenção do Boletim Executivo
-Versão 1.0 • 01/12/2026 • Referência validada no código: competência outubro/2026.
+Versão 1.1 • 26/12/2026 • Referência do boletim: novembro/2026, parcial. Histórico e decisões: [Atualização de novembro](../docs/ATUALIZACAO_NOVEMBRO_2026.md).
 
 ## 1. Finalidade e escopo
 O boletim é uma síntese gerencial mensal, não uma reprodução dos painéis detalhados. Este manual registra as decisões aprovadas e as regras observadas nos seis módulos de boletim-executivo/index.html. As regras transversais devem orientar o HUB; fórmulas internas de outros painéis não auditadas aqui não são consideradas verificadas. Preservar os demais módulos ao alterar um componente.
@@ -96,3 +96,7 @@ O Boletim de outubro foi conferido com as exportações autenticadas de SARC, DT
 ### Preparação de nova competência
 
 Execute `node automacao/consolidar-boletim.cjs --competencia-candidata AAAA-MM` para obter um candidato parcial. A rotina calcula os canais 1746 quando o mês existe no cubo oficial e só incorpora o financeiro de uma DAF com a mesma competência. A fotografia de Pessoas é apresentada para conferência com a data original. SARC, AR, DTE e Governança ficam pendentes enquanto fonte e mapeamento da competência não forem validados. O relatório não grava dados do Boletim ou da Home. A conclusão exige os demais componentes e revisão editorial. Para novembro de 2026, o 1746 está disponível, a DAF publicada é de outubro e a fotografia atual de Pessoas é de 01/12.
+
+
+## Atualização parcial autorizada em 26/12/2026
+A publicação dos resultados disponíveis não autoriza declarar o fechamento integral. Usar `finance.period` para a referência financeira anterior; verificar valores da fonte na competência dessa referência e registrar pendência do mês principal. `people.date` é a data efetiva da fotografia. A home calcula a variação da taxa de ouvidorias operacionais por chamado, não a variação do número de ouvidorias. As chaves legadas `oct`/`sep` passam a representar a competência principal e sua anterior. As rotinas de candidato mantêm a exigência de validação e não autorizam publicação automática.

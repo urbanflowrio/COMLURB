@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict'),{inspect,finance,reconcile}=require('../automacao/consolidar-boletim.cjs');
 const {combine}=require('../automacao/relatorio-integrado.cjs');
 const r=inspect();assert.deepEqual(r.erros,[]);
-assert.equal(r.componentes.finance.estado,'calculado');assert.equal(r.componentes.citizen.estado,'calculado');
-assert.equal(r.componentes.citizen.dados.omb,2267);assert.equal(r.componentes.finance.dados.pagos,170091311.28);
+assert.equal(r.competencia,'2026-11');assert.equal(r.componentes.finance.estado,'calculado_referencia_anterior');assert.equal(r.componentes.finance.referencia,'2026-10');assert(r.pendencias.includes('Financeiro da competência'));assert.equal(r.componentes.citizen.estado,'calculado');assert.equal(r.componentes.people.estado,'conciliado');assert.equal(r.componentes.people.data,'2026-12-01');
+assert.deepEqual(r.componentes.citizen.dados,{calls:30819,priorCalls:22724,omb:2757,priorOmb:2656});assert.equal(r.componentes.finance.dados.pagos,170091311.28);
 assert.throws(()=>finance({corte:'outubro/2026'},'2026-11'));
 const f=r.componentes.finance.dados,c=r.componentes.citizen.dados;
 assert.deepEqual(reconcile({finance:f,citizen:{...c,omb:0}},f,c),['citizen.omb']);

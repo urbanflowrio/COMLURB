@@ -8,8 +8,8 @@ test('Home e navegação para Boletim, com destaques do fechamento',async({page}
  const data=await page.evaluate(()=>({d:window.HUB_MONTHLY_SNAPSHOT,x:window.HUB_MONTHLY_DERIVE(window.HUB_MONTHLY_SNAPSHOT,window.HUB_MONTHLY_EDITORIAL)}));
  await expect(page.locator('.monthly-stat strong')).toHaveText(data.x.values);
  await expect(page.locator('.monthly-top span').last()).toHaveText(data.x.competencia);
- await expect(page.locator('.monthly-stat').first()).toContainText('Ouvidorias operacionais');
- if(data.d.competencia==='2026-10')expect(data.x.values).toEqual(['−15,9%','+4,7%','R$ 22,52 mi']);
+ await expect(page.locator('.monthly-stat').first()).toContainText('Taxa de ouvidorias operacionais');
+ if(data.d.competencia==='2026-11'){expect(data.x.values).toEqual(['−23,5%','−4,4%','R$ 22,52 mi']);await expect(page.locator('.monthly-stat small').last()).toContainText('Outubro de 2026 · última competência');}
  await fit(page);await capture(page,info,'home');
  await page.locator('.monthly-feature').click();await expect(page).toHaveURL(/boletim-executivo\//);
  await expect(page.locator('#metrics')).toContainText('Governança Corporativa');
@@ -25,7 +25,11 @@ test('Boletim: seis abas e destinos',async({page},info)=>{
   const link=page.locator('#metrics a').filter({hasText:'Abrir painel'}).first();
   await expect(link).toHaveAttribute('href',new RegExp(target));
   const href=await link.getAttribute('href');const res=await page.request.get(new URL(href,page.url()).href);expect(res.ok()).toBeTruthy();
-  if(id==='citizen')await expect(page.locator('#metrics')).toContainText('Ouvidorias operacionais');
+  if(id==='citizen'){await expect(page.locator('#metrics')).toContainText('Ouvidorias operacionais');await expect(page.locator('#metrics')).toContainText('30.819');await expect(page.locator('#metrics')).toContainText('2.757');}
+  if(id==='ar'){await expect(page.locator('#metrics')).toContainText('196.744');await expect(page.locator('#metrics')).toContainText('42.405');await expect(page.locator('#metrics')).toContainText('Novembro pendente');}
+  if(id==='dte'){await expect(page.locator('#metrics')).toContainText('276.305 t');await expect(page.locator('#metrics')).toContainText('14.074 t');await expect(page.locator('#metrics')).toContainText('74,3%');}
+  if(id==='people')await expect(page.locator('#metrics')).toContainText('01/12/2026');
+  if(id==='finance')await expect(page.locator('#metrics')).toContainText('Última competência outubro/2026');
   await fit(page);await capture(page,info,'boletim-'+id);
  }expect(err).toEqual([]);
 });

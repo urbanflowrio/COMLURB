@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Confere o Boletim de outubro de 2026 com exportações privadas de SARC e DTE."""
+"""Confere o Boletim com exportações privadas de SARC e DTE; preserva pendências por competência."""
 
 import argparse
 import json
@@ -64,11 +64,12 @@ def sarc_report(snapshot, index):
             missing.append({"indicador": name, "motivo": "sem correspondência inequívoca na COMLURB"})
             continue
         row = rows[0]
-        for field, col in (("sep", 15), ("oct", 16), ("acc", 19), ("meta", 20)):
+        month = int(snapshot["competencia"][-2:])
+        for field, col in (("sep", 5 + month), ("oct", 6 + month), ("acc", 19), ("meta", 20)):
             checks.append((name, field, item.get(field), number(row[col])))
         if item.get("prior") is not None:
             prior = index[(2025, key(name))]
-            checks.append((name, "prior", item["prior"], number(prior[0][16]) if len(prior) == 1 else None))
+            checks.append((name, "prior", item["prior"], number(prior[0][6 + month]) if len(prior) == 1 else None))
     result = compare(checks)
     result["pendencias"].extend(missing)
     return result
@@ -98,7 +99,7 @@ def ar_report(snapshot, sheet, index):
         label.removeprefix(prefix): rows[0]
         for (year, label), rows in index.items()
         if year == 2026 and label.startswith(prefix) and not label.endswith("subprefeituras")
-        and len(rows) == 1 and all(number(rows[0][col]) is not None for col in (16, 19, 20))
+        and len(rows) == 1 and all(number(rows[0][col]) is not None for col in (6 + int(snapshot["competencia"][-2:]), 19, 20))
     }
     if len(regions) == 12:
         missed = sorted(region for region, row in regions.items() if row[19] < row[20])
@@ -114,31 +115,42 @@ def ar_report(snapshot, sheet, index):
 
 
 def dte_report(snapshot, sheet):
-    rows = list(sheet.iter_rows(max_row=259, max_col=19, values_only=True))
+    rows = list(sheet.iter_rows(max_row=259, values_only=True))
     header = rows[2]
-    if [(header[col].year, header[col].month) for col in (17, 18)] != [(2026, 9), (2026, 10)]:
+    year, month = map(int, snapshot["competencia"].split("-"))
+    cols = {(v.year, v.month): i for i, v in enumerate(header) if hasattr(v, "year") and hasattr(v, "month")}
+    prev = (year, month - 1) if month > 1 else (year - 1, 12)
+    required = [prev, (year, month), (year - 1, month)]
+    if not all(k in cols for k in required):
         raise ValueError("Competências DTE incompatíveis")
     checks = []
+    missing = []
     for item in snapshot["dte"]:
+        if item.get("source") == "Tabela 1493":
+            missing.append({"indicador": item["name"], "motivo": "Verificar Tabela 1493 separadamente (não pertence à planilha DTE)"})
+            continue
         row = rows[item["sourceRow"] - 1]
-        for field, col in (("sep", 17), ("oct", 18), ("prior", 6)):
+        for field, col in zip(("sep", "oct", "prior"), (cols[k] for k in required)):
             if field == "prior" and "prior" not in item:
                 continue
             value = number(row[col])
             if value is not None and item["unit"] == "%":
                 value *= 100
             checks.append((item["name"], field, item.get(field), value))
-    return compare(checks)
+    result = compare(checks)
+    result["pendencias"].extend(missing)
+    return result
 
 
 def read_snapshot(snapshot_path):
     raw = snapshot_path.read_text(encoding="utf-8").strip()
     prefix = "window.HUB_MONTHLY_SNAPSHOT="
-    if not raw.startswith(prefix):
+    if prefix not in raw:
         raise ValueError("Formato de snapshot inválido")
-    snapshot = json.JSONDecoder().raw_decode(raw.removeprefix(prefix))[0]
-    if snapshot["competencia"] != "2026-10":
-        raise ValueError("Mapeamento homologável somente para outubro de 2026")
+    snapshot = json.JSONDecoder().raw_decode(raw.split(prefix, 1)[1])[0]
+    year, month = map(int, snapshot["competencia"].split("-"))
+    if year != 2026 or month not in (10, 11):
+        raise ValueError("Mapeamento homologável somente para outubro e novembro de 2026")
     return snapshot
 
 

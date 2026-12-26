@@ -76,7 +76,7 @@ function historicalPeople(snapshot, file){
  return {estado:errors.length?'divergente':'conciliado',data:published.meta.referencia,campos:Object.keys(fields),erros:errors};
 }
 function historicalFinance(snapshot, reference){
- assert.equal(snapshot.competencia,'2026-10','DAF histórico: campos legados vinculados a outubro de 2026');
+ assert.equal(snapshot.finance.period||snapshot.competencia,'2026-10','DAF histórico: campos legados vinculados a outubro de 2026');
  for(const key of ['url','sheet','row']){
   assert.equal(reference.source?.[key],snapshot.historicalSources.finance[key],'DAF histórico: origem incompatível');
  }
@@ -98,12 +98,12 @@ function inspect(dir=root, historicalFile, peopleFile, dafWorkbook){
  const editorial=load(dir,'boletim-executivo/snapshot.js','HUB_MONTHLY_EDITORIAL');
  if(editorial?.competencia!==snap.competencia)report.erros.push('editorial.competencia');
  let f,c;
- try{f=finance(load(dir,'balanco-receita/inteligencia/data.js','DAF_DATA'),snap.competencia);report.componentes.finance={estado:'calculado',dados:f};}catch(e){report.componentes.finance={estado:'pendente',motivo:e.message};}
+ try{const ref=normalize(snap.finance.period||snap.competencia,'mes');assert(ref<=snap.competencia,'DAF: referência posterior à competência');f=finance(load(dir,'balanco-receita/inteligencia/data.js','DAF_DATA'),ref);const atual=ref===snap.competencia;report.componentes.finance={estado:atual?'calculado':'calculado_referencia_anterior',referencia:ref,dados:f};if(!atual)report.pendencias.push('Financeiro da competência');}catch(e){report.componentes.finance={estado:'pendente',motivo:e.message};}
  try{c=citizen(load(dir,'chamados-1746/chamados_cube.js','CHAMADOS_CUBE'),load(dir,'ouvidoria/ouvidoria_cube.js','OUVIDORIA_CUBE'),snap.competencia,inspect1746(dir));report.componentes.citizen={estado:'calculado',dados:c};}catch(e){report.componentes.citizen={estado:'pendente',motivo:e.message};}
  if(f&&c)report.erros.push(...reconcile(snap,f,c));
  else if(f)report.erros.push(...reconcile(snap,f,snap.citizen));
  else if(c)report.erros.push(...reconcile(snap,snap.finance,c));
- try{const p=peopleReference(dir,snap);report.componentes.people=p;report.erros.push(...p.erros);}catch(e){report.componentes.people={estado:'pendente',motivo:e.message};}
+ try{const currentFile=path.join(dir,'pessoas','dados-pessoas.js');const current=load(dir,'pessoas/dados-pessoas.js','PESSOAS_DADOS');const p=current?.meta?.referencia===snap.people.date?historicalPeople(snap,currentFile):peopleReference(dir,snap);report.componentes.people=p;report.erros.push(...p.erros);if(p.estado==='conciliado')report.pendencias=report.pendencias.filter(item=>item!=='Pessoas histórico');}catch(e){report.componentes.people={estado:'pendente',motivo:e.message};}
  if(historicalFile||dafWorkbook){
   try{
    const reference=historicalFile

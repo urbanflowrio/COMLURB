@@ -75,3 +75,36 @@ Antes de publicar, obter extrações oficiais novas, comparar conteúdos mesmo q
 - Publicação GitHub Pages confirmada; recarregamento HTTP confirmou home, boletim, snapshot e contingência de novembro.
 - [Regressão e integração desktop/celular](https://github.com/urbanflowrio/COMLURB/actions/runs/51984932332): aprovadas. Os controles de consolidação agora verificam o financeiro de outubro separadamente e mantêm novembro como pendente; a fotografia SIPE atual foi conciliada aos agregados públicos. Nenhuma autorização automática de novos fechamentos foi criada.
 - Releitura do CSV público: 46/69 indicadores com novembro. A linha 1319 inicialmente tinha formatação inteira, expondo 5,58% como 6% e 4,79% como 5%; ajustado somente o formato numérico de H:R e T da linha 1319 para duas casas decimais. Valores brutos permanecem 5,58 e 4,79, e a fórmula E02 retorna 4,79% e 126,05% de atingimento. A interface pública depende da atualização do CSV do Google.
+
+
+## Rechecagem de continuidade — 26/12/2026
+
+Verificação adicional, somente documental, após a publicação de novembro (commit `a1e6af8765c76a01ba48fed36f0b9192fbdf051b`). Releitura autenticada das fontes e do `boletim-executivo/snapshot.js`: 69/69 indicadores consolidados com correspondência nominal; 207/207 valores coincidentes entre SARC e snapshot (novembro, outubro e acumulado, incluindo ausências). Cobertura mantida em 46/69 (66,7%). Não foram identificados novos resultados oficiais aptos à incorporação nesta rechecagem.
+
+### Controle exato das 23 pendências SARC
+
+Todos os indicadores abaixo têm última competência outubro de 2026, com novembro em branco. As linhas são da aba geral, recorte Ano=2026, Diretoria=COMLURB, Superint.=-, Gerência=-. Revalidar a chave completa em futuras atualizações, pois números de linha podem mudar.
+
+| Grupo | Linhas | Indicador / recorte | Quantidade |
+|---|---|---|---:|
+| Pessoal | 141, 261 | Absenteísmo; Absenteísmo - Gerenciável | 2 |
+| Segurança do trabalho | 466, 469 | Taxa de Frequência de Acidentes; Taxa de Gravidade de Acidentes | 2 |
+| Praças | 660 | Praças | 1 |
+| Grandes geradores | 1320–1321 | Cadastro de Grandes Geradores; Cadastro de Grandes Geradores com segregação de resíduos | 2 |
+| Atendimento | 1322–1325 | Performance de Atendimento da Remoção Gratuita; de Capina em Logradouro; de Controle de Roedores e Caramujos; de Poda de Árvore | 4 |
+| AR E06 – remoção de resíduos | 1326–1337 | Barra da Tijuca, Centro, Ilhas, Jacarepaguá, Tijuca, Zona Norte I/II/III, Zona Oeste I/II/III, Zona Sul | 12 |
+| Total | | | 23 |
+
+A linha 1338 (Performance de Atendimento de Remoção de Resíduos - Subprefeituras) tem novembro = 88,75% e acumulado = 85,09%. Não substitui as 12 regionais e não permite apurar E06. A produção de manejo arbóreo (17.650) não substitui a performance de atendimento da poda. O Controle de Praças Cadastradas contém cadastro territorial, não uma comprovação do total de revitalizações realizadas em novembro. A taxa de gravidade (linha 469) segue com acumulado oficial zero apesar dos valores mensais positivos; não interpretar como ausência de acidentes nem recalcular sem validação metodológica.
+
+### Financeiro
+
+A [planilha gerencial DAF](https://docs.google.com/spreadsheets/d/1fWsN8qeTKwbbZJBLykiqvfJAbQ5Bp6Ye8qWX8FhenrI/edit) confirma novembro em branco na aba Valores Faturados 2026 e corte janeiro–outubro na Visão Geral 2026. Total faturado R$ 222.449.536,44; pagamentos R$ 170.091.311,28; saldo líquido a pagar R$ 25.184.312,06. Não confundir os índices de eficiência de arrecadação já informados para novembro no SARC (66,4% e 18,5%) com o fechamento financeiro DAF. Permanecem exigidos os demonstrativos oficiais de novembro conforme `balanco-receita/ROTINA_MENSAL_DAF.md`.
+
+### Conciliação entre fontes de ETR
+
+A [DTE](https://docs.google.com/spreadsheets/d/1C7DmR7Vj30iyQcPxcNV6jfOcQ9CSGihOUhcDtBaF6uc/edit), aba geral, linha 9 (ETR Total -t), confirma 259.706,434 t em novembro, valor publicado no boletim; a [Tabela 1493](https://docs.google.com/spreadsheets/d/1n3wLH624SjgB12Hr3P-5oeIqhXnfFMhSY22gDJcxl2Y/edit), aba 2026, linha 9 (Município do Rio de Janeiro - Destinado nas Estações de Transferência), apresenta 262.192,152 t. Diferença de 2.485,718 t (+0,96% em relação à DTE). Escopo/metodologia ainda devem ser conciliados com a área responsável antes de qualquer substituição. A Tabela 1493 confirma coleta seletiva 14.074,42 t, captura do potencial reciclável 21,76565%, resíduos coletados 276.305,272 t e recuperação 5,57755%; os arredondamentos publicados são coerentes.
+
+### Próxima execução
+
+Priorizar E01, E04, E06 e DAF assim que as fontes de novembro forem recebidas; em seguida, demais pendências. Separar evidência de disponibilidade, validação de escopo e publicação. Nenhuma alteração de dados, interface ou histórico congelado do 1746 foi necessária nesta rechecagem.

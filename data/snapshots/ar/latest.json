@@ -1,11 +1,11 @@
 {
   "snapshotVersion": "1.0.0",
   "moduloId": "ar",
-  "path": "snapshots/ar/periodos/2026/2026-12-15T08-18-56-333Z__127ff33bc6a4.json",
-  "hash": "sha256:127ff33bc6a4c6d83bf2511c72eda353aae6f425f4a92b1b8ca92bf10ca162ad",
+  "path": "snapshots/ar/periodos/2026/2026-12-28T21-22-23-460Z__32c8a93816d4.json",
+  "hash": "sha256:32c8a93816d46f1c5235f81287be70a2da621ea796761d62f9c5df79af861fdd",
   "referencePeriod": "2026",
-  "capturedAt": "2026-12-15T08:18:56.333Z",
-  "updatedAt": "2026-12-15T08:18:56.335Z",
+  "capturedAt": "2026-12-28T21:22:23.460Z",
+  "updatedAt": "2026-12-28T21:22:23.462Z",
   "schemaVersion": "indicadores.v1",
   "domain": "indicadores_metas"
 }

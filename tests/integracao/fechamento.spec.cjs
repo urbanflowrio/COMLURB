@@ -12,25 +12,23 @@ test('Home e navegação para Boletim, com destaques do fechamento',async({page}
  if(data.d.competencia==='2026-11'){expect(data.x.values).toEqual(['−23,5%','−4,4%','R$ 22,52 mi']);await expect(page.locator('.monthly-stat small').last()).toContainText('Outubro de 2026 · última competência');}
  await fit(page);await capture(page,info,'home');
  await page.locator('.monthly-feature').click();await expect(page).toHaveURL(/boletim-executivo\//);
- await expect(page.locator('#metrics')).toContainText('Governança Corporativa');
+ await expect(page.locator('h1')).toContainText('Boletim Executivo');
+ await expect(page.locator('h1')).toContainText('Novembro de 2026');
  expect(err).toEqual([]);
 });
-test('Boletim: seis abas e destinos',async({page},info)=>{
- const err=errors(page);await page.goto('/boletim-executivo/');
- const pairs=[['sarc','Governança Corporativa','indicadores-gerais'],['ar','Acordo de Resultados','ar'],['dte','Desempenho da Operação Urbana','engenharia-operacional'],['people','Gestão Estratégica de Pessoas','pessoas'],['finance','Performance dos Contratos de Receita','balanco-receita'],['citizen','Relacionamento com o Cidadão','1746-resumo-executivo']];
- for(const [id,title,target] of pairs){
-  const btn=page.locator('[data-tab="'+id+'"]');await btn.click();
-  await expect(btn).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('#metrics')).toContainText(title);
-  const link=page.locator('#metrics a').filter({hasText:'Abrir painel'}).first();
-  await expect(link).toHaveAttribute('href',new RegExp(target));
-  const href=await link.getAttribute('href');const res=await page.request.get(new URL(href,page.url()).href);expect(res.ok()).toBeTruthy();
-  if(id==='citizen'){await expect(page.locator('#metrics')).toContainText('Ouvidorias operacionais');await expect(page.locator('#metrics')).toContainText('30.819');await expect(page.locator('#metrics')).toContainText('2.757');}
-  if(id==='ar'){await expect(page.locator('#metrics')).toContainText('196.744');await expect(page.locator('#metrics')).toContainText('42.405');await expect(page.locator('#metrics')).toContainText('Novembro pendente');}
-  if(id==='dte'){await expect(page.locator('#metrics')).toContainText('276.305 t');await expect(page.locator('#metrics')).toContainText('14.074 t');await expect(page.locator('#metrics')).toContainText('74,3%');}
-  if(id==='people')await expect(page.locator('#metrics')).toContainText('01/12/2026');
-  if(id==='finance')await expect(page.locator('#metrics')).toContainText('Última competência outubro/2026');
-  await fit(page);await capture(page,info,'boletim-'+id);
+test('Boletim: destaques, cinco abas e destinos',async({page},info)=>{
+ const err=errors(page);await page.goto('/boletim-executivo/');await expect(page.getByRole('alert')).toHaveCount(0);
+ for(const text of ['30.819','83,6%','11 de 12','R$ 54,42 mi','196.744','42.405 t'])await expect(page.locator('main')).toContainText(text);
+ const body=await page.locator('body').innerText();expect(body).not.toMatch(/orçament|custeio|fonte 141|versão interna|simulação/i);
+ const tabs=[['Governança Corporativa','indicadores-gerais','18,5%'],['Operação Urbana','engenharia-operacional','259.706 t'],['Pessoas','pessoas','18.542'],['Contratos de Receita','balanco-receita','Outubro de 2026, último fechamento disponível'],['Cidadão (1746)','1746-resumo-executivo','2.757']];
+ await expect(page.getByRole('tab')).toHaveCount(tabs.length);
+ for(const [name,target,text] of tabs){
+  const tab=page.getByRole('tab',{name,exact:true});await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected','true');
+  const panel=page.getByRole('tabpanel');await expect(panel).toHaveCount(1);await expect(panel).toContainText(text);
+  const href=await panel.getByRole('link',{name:'Abrir painel'}).getAttribute('href');expect(href).toContain(target);
+  const res=await page.request.get(new URL(href,page.url()).href);expect(res.ok()).toBeTruthy();
+  await fit(page);await capture(page,info,'boletim-'+target);
  }expect(err).toEqual([]);
 });
 test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
@@ -61,5 +59,5 @@ test('DAF: filtros, pagamento acumulado e detalhamento',async({page},info)=>{
 test('Home e Boletim: falha de carga não exibe fechamento como vigente',async({page})=>{
  await page.route('**/boletim-executivo/snapshot.js*',r=>r.abort());
  await page.goto('/');await expect(page.locator('.monthly-stat strong')).toHaveText(['Sem informação','Sem informação','Sem informação']);
- await page.goto('/boletim-executivo/');await expect(page.locator('#metrics')).toContainText('Fechamento indisponível');
+ await page.goto('/boletim-executivo/');await expect(page.getByRole('alert')).toContainText('não correspondem a esse mês');
 });
